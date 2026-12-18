@@ -10,8 +10,10 @@ function accueilEtat(){
  pn.textContent=p?"Ces formules sont destinées aux entreprises. Pour les particuliers, BatiDoc est gratuit.":a?(ATXT||"Vous êtes connecté."):"5 jours d’essai gratuit sur toutes les formules.";
  document.querySelectorAll("[data-pl]").forEach(function(b){
   if(!b.dataset.t)b.dataset.t=b.textContent;
-  if(a){b.textContent=p?"Pour les entreprises":"Bientôt disponible";b.setAttribute("aria-disabled","true");b.removeAttribute("href");b.style.opacity=".55";b.style.pointerEvents="none"}
-  else{b.textContent=b.dataset.t;b.setAttribute("href","#espace");b.removeAttribute("aria-disabled");b.style.opacity="";b.style.pointerEvents=""}})}
+  var abonne=typeof ABO!="undefined"&&ABO&&ABO.stripe_subscription_id&&ABO.statut!="annule";
+  if(a&&p){b.textContent="Pour les entreprises";b.setAttribute("aria-disabled","true");b.removeAttribute("href");delete b.dataset.payer;delete b.dataset.portail;b.style.opacity=".55";b.style.pointerEvents="none"}
+  else if(a){b.removeAttribute("aria-disabled");b.style.opacity="";b.style.pointerEvents="";b.setAttribute("href","#espace");if(abonne){b.textContent=ABO.formule==b.dataset.f?"Votre formule actuelle":"Changer de formule";delete b.dataset.payer;b.dataset.portail="1"}else{b.textContent="Choisir "+b.dataset.n;b.dataset.payer=b.dataset.f;delete b.dataset.portail}}
+  else{b.textContent=b.dataset.t;b.setAttribute("href","#espace");delete b.dataset.payer;delete b.dataset.portail;b.removeAttribute("aria-disabled");b.style.opacity="";b.style.pointerEvents=""}})}
 function estPart(){return!!S&&((S.user&&S.user.user_metadata)||{}).type=="particulier"}
 route=function(){var h=location.hash,a=!!S,p=estPart(),prot=["#espace","#marches","#dossier","#annonces"];
  if(h=="#particulier"){if(a){location.hash="#annonces";return}WHO="p";setWho();h="#connexion"}
@@ -32,11 +34,7 @@ async function boot(){
  P.forEach(function(p){$("e_"+p).value=E[COL[p]]||""});
  var c=await SB.from("catalogue_base").select("corps_metier,designation,unite,prix_indicatif").order("corps_metier");
  if(c.data&&c.data.length){C=c.data.map(function(x){return[x.corps_metier,x.designation,x.unite,+x.prix_indicatif]});cats=["Tous"].concat(C.map(function(x){return x[0]}).filter(function(v,i,a){return a.indexOf(v)==i}));cur="Tous";chips();cat()}
- var a=await SB.from("abonnements").select("statut,essai_fin").eq("entreprise_id",id).single(),ok=await SB.rpc("acces_actif",{eid:id});
- AB=!!ok.data;var b=$("abo");b.hidden=false;
- if(!AB){b.textContent="Votre essai est terminé. Choisissez une formule pour continuer à enregistrer vos documents.";ATXT=b.textContent}
- else if(a.data&&a.data.statut=="essai"){b.textContent="Essai gratuit : "+Math.max(1,Math.ceil((new Date(a.data.essai_fin)-Date.now())/864e5))+" jour(s) restant(s), avec accès à toutes les fonctions.";ATXT=b.textContent}
- else b.hidden=true;
+ await chargerAbo(id);
  await docs();$("num").value=nextNum();tot();fillM();accueilEtat();if(location.hash=="#marches"){marches();alertes();dossiers()}if(location.hash=="#dossier")ouvrirDossier()}
 $("c_in").onclick=async function(){var r=await SB.auth.signInWithPassword({email:$("c_mail").value.trim(),password:$("c_pw").value});if(r.error){msg("E-mail ou mot de passe incorrect.");return}msg("");location.hash="#espace"};
 $("c_up").onclick=async function(){var nm=$("c_nom").value.trim();if(!nm){msg(WHO=="p"?"Indiquez votre nom.":"Indiquez le nom de votre entreprise.");return}

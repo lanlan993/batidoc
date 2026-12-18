@@ -13,13 +13,14 @@ Site statique, sans étape de construction. Scripts classiques (pas de modules) 
 1. `js/catalogue.js` : catalogue par défaut (121 prestations, 18 corps de métier), remplacé par `catalogue_base` une fois connecté.
 2. `js/devis.js` : outils communs (`$`, `esc`, `eur`), éditeur de devis et factures.
 3. `js/compte.js` : client Supabase, état global (`S` session, `E` entreprise, `AB` accès actif), navigation `route()`, inscription (entreprise ou particulier), `boot()`.
-4. `js/documents.js` : devis et factures enregistrés en ligne, émission des factures.
-5. `js/marches.js` : marchés (vignettes Tous / Publics / Privés), suivi, alertes, « Je suis intéressé », signalements.
-6. `js/annonces.js` : page « Mes annonces » (particuliers et entreprises).
-7. `js/dossiers.js` : dossiers de réponse.
-8. `js/demarrage.js` : écoute de la connexion et premier affichage. Doit rester en dernier.
+4. `js/abonnement.js` : encart d'abonnement de « Mon espace » (`ABO`, `FO` formule, `niveauEquipe()`), boutons `data-payer` / `data-portail`, retour de paiement.
+5. `js/documents.js` : devis et factures enregistrés en ligne, émission des factures.
+6. `js/marches.js` : marchés (vignettes Tous / Publics / Privés), suivi, alertes, « Je suis intéressé », signalements.
+7. `js/annonces.js` : page « Mes annonces » (particuliers et entreprises).
+8. `js/dossiers.js` : dossiers de réponse.
+9. `js/demarrage.js` : écoute de la connexion, premier affichage, retour de paiement. Doit rester en dernier.
 
-Styles dans `css/style.css`. Après une modification de CSS ou de JS, augmenter le numéro `?v=` dans `index.html` pour que les téléphones ne gardent pas l'ancienne version en cache.
+Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `supabase/functions/` : les redéployer avec l'outil Supabase après modification (le dépôt GitHub ne les met pas en ligne). Après une modification de CSS ou de JS, augmenter le numéro `?v=` dans `index.html` pour que les téléphones ne gardent pas l'ancienne version en cache.
 
 ## Tests (à lancer avant chaque envoi)
 - `npm install` une fois, puis `npm test` : tests hors ligne (affichage, calcul des devis, TVA, navigation, menu mobile). Quelques secondes, sans Internet ni compte.
@@ -36,13 +37,21 @@ Styles dans `css/style.css`. Après une modification de CSS ou de JS, augmenter 
 - Marchés privés (annonces) : publiées par des particuliers ou des entreprises, visibles seulement dans l'application par les entreprises ayant un accès actif. 30 jours maximum, 10 annonces en ligne par personne, aucune coordonnée de l'auteur dans l'annonce (trigger `marche_prive_regles`). Les entreprises cliquent « Je suis intéressé » et laissent leurs coordonnées (`marches_interets`) ; seul l'auteur les lit via `interets_mes_annonces()`. « Signaler » (`marches_signalements`) : 3 signalements masquent l'annonce. pg_cron `clore-annonces-privees` ferme les annonces expirées chaque jour.
 - Dossier de réponse : « Répondre » crée le dossier et ses 15 pièces en une opération (`creer_dossier(entreprise, marche)`), cases, fichiers joints (bucket privé `dossiers`, 10 Mo, chemin `entreprise/dossier/…` vérifié par trigger), statut, notes, suppression, « Créer un devis BatiDoc ». Testé en ligne le 18/12/2026.
 
+## Paiement des abonnements (Stripe)
+- Clé secrète Stripe : uniquement dans les secrets Supabase (`STRIPE_SECRET_KEY`, Edge Functions > Secrets). Jamais dans le site ni dans la conversation.
+- `stripe-paiement` (JWT requis, propriétaire de l'entreprise seulement) : crée au besoin chez Stripe les 3 produits (clés de tarif `batidoc_essentiel_mensuel`, `batidoc_pro_mensuel`, `batidoc_equipe_mensuel`), l'adresse de notification et la configuration de l'espace client (métadonnée `batidoc=1`) ; renvoie l'URL de la page de paiement (Checkout, abonnement mensuel, jours d'essai restants conservés si plus de 48 h) ou de l'espace client.
+- `stripe-webhook` (sans JWT) : ne fait pas confiance au contenu reçu ; relit l'événement et l'abonnement chez Stripe, puis met à jour `abonnements` (formule, statut, `periode_fin`, identifiants Stripe). Statuts : trialing → essai, active → actif, past_due/unpaid → impaye, canceled → annule.
+- Version d'API Stripe figée : 2024-06-20.
+- Limites de formule (dans la base) : Essentiel = 10 nouveaux documents par mois (`limites_documents`) ; marchés privés, « Je suis intéressé » et dossiers de réponse = formule Équipe (`niveau_equipe`) ; marchés publics visibles par tous les connectés. Aucun document sans accès actif. Impayé : accès maintenu 7 jours après `periode_fin`.
+- Pas encore fait : nombre d'utilisateurs par formule (pas d'invitation de membres), export PDF (Pro), TVA sur l'abonnement BatiDoc lui-même (prix saisis tels quels, à faire valider par un comptable).
+
 ## Base de données (schéma `public`)
 Tables : `entreprises`, `membres`, `abonnements`, `clients`, `chantiers`, `catalogue_base`, `catalogue_entreprise`, `documents`, `lignes_document`, `marches`, `alertes_marches`, `marches_suivis`, `marches_interets`, `marches_signalements`, `dossiers`, `dossier_pieces`.
-Fonctions : `est_membre(uuid)`, `creer_entreprise(text)`, `acces_actif(uuid)`, `importer_boamp(int)`, `creer_dossier(uuid, uuid)`, `interets_mes_annonces()`, `supprimer_compte_test()`, triggers de protection.
+Fonctions : `est_membre(uuid)`, `creer_entreprise(text)`, `acces_actif(uuid)`, `importer_boamp(int)`, `creer_dossier(uuid, uuid)`, `interets_mes_annonces()`, `supprimer_compte_test()`, `niveau_equipe(uuid)`, triggers de protection et `limites_documents`.
 Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après chaque changement de schéma. Avertissements connus et voulus : `creer_entreprise`, `est_membre`, `interets_mes_annonces`, `supprimer_compte_test` sont SECURITY DEFINER appelables par les connectés (chacune filtre sur `auth.uid()`).
 
 ## Décisions prises
-- Tarifs mensuels : Essentiel 29,99 €, Pro 49,99 €, Équipe 79,99 €. Limites de formule PAS encore appliquées.
+- Tarifs mensuels : Essentiel 29,99 €, Pro 49,99 €, Équipe 79,99 €, payés par Stripe (frais environ 2,5 à 3 %).
 - Essai gratuit : 5 jours, accès complet (niveau `equipe`). Après l'essai sans abonnement : accès coupé (`acces_actif`).
 - Particuliers : compte gratuit, contact par « Je suis intéressé » (le téléphone du particulier n'est jamais affiché), annonce visible tout de suite avec signalement, 30 jours.
 - TVA par défaut : 8,5 % Martinique et Guadeloupe, 0 % Guyane et Saint-Martin. À FAIRE VALIDER par un comptable.
@@ -55,7 +64,7 @@ Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après cha
 - Activer la protection contre les mots de passe compromis (Supabase, Authentication).
 
 ## À faire, dans l'ordre conseillé
-1. Paiement des abonnements avec Stripe Billing (produits, essai de 5 jours, page de paiement, portail client, Edge Function pour les notifications Stripe qui met à jour `abonnements`). Clés de test d'abord. Appliquer les limites de formule.
+1. Stripe : l'utilisateur doit créer son compte et ranger la clé de test dans les secrets Supabase ; puis tester un paiement avec la carte 4242 4242 4242 4242. Passer en mode réel (clé `sk_live_…`) seulement après validation.
 2. Connexion Google (identifiants OAuth Google dans Supabase).
 3. Alertes par e-mail (marchés et entreprises intéressées par une annonce), suivi des corrections d'avis BOAMP.
 4. Avoirs, export PDF propre, mentions légales complètes, numérotation sans trou. Facturation électronique obligatoire à partir de septembre 2026 : à étudier.

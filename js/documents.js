@@ -15,7 +15,7 @@ $("sv").onclick=async function(){
  var cn=$("cli").value.trim(),ch=$("cha").value.trim(),cid=cn?await ens("clients",cn):null,hid=ch?await ens("chantiers",ch,{client_id:cid,territoire:TERR[$("terr").selectedIndex]}):null;
  var d={entreprise_id:E.id,client_id:cid,chantier_id:hid,type:$("type").value.toLowerCase(),numero:$("num").value,territoire:TERR[$("terr").selectedIndex],taux_tva:k.t,remise_pct:k.r,acompte_pct:+$("aco").value||0,total_ht:r2(k.ht),total_tva:r2(k.tv),total_ttc:r2(k.ttc),notes:$("notes").value};
  var r=await SB.from("documents").upsert(d,{onConflict:"entreprise_id,type,numero"}).select("id").single();
- if(r.error){b.textContent=/émise/.test(r.error.message)?"Document verrouillé":"Erreur, réessayez";setTimeout(function(){b.textContent="Enregistrer ce document"},2500);return}
+ if(r.error){if(/limite_essentiel/.test(r.error.message))alert("Vous avez atteint les 10 nouveaux documents du mois inclus dans la formule Essentiel. Passez à la formule Pro pour des documents illimités, ou attendez le mois prochain.");b.textContent=/émise/.test(r.error.message)?"Document verrouillé":/limite_essentiel/.test(r.error.message)?"Limite du mois atteinte":/abonnement_inactif/.test(r.error.message)?"Abonnement requis":"Erreur, réessayez";setTimeout(function(){b.textContent="Enregistrer ce document"},2500);return}
  await SB.from("lignes_document").delete().eq("document_id",r.data.id);
  if(L.length)await SB.from("lignes_document").insert(L.map(function(l,i){return{document_id:r.data.id,position:i,designation:l.l,unite:l.u,quantite:l.q,prix_unitaire:l.p}}));
  await docs();b.textContent="Enregistré ✓";setTimeout(function(){b.textContent="Enregistrer ce document"},1500)};

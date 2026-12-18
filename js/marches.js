@@ -4,6 +4,7 @@ function okurl(u){return/^https?:\/\//.test(u||"")}
 async function marches(){
  var l=$("m_l");if(!E)return;
  if(!AB){l.innerHTML='<div class="empty">Votre essai est terminé : choisissez une formule pour accéder aux marchés.</div>';return}
+ if(!niveauEquipe()){l.innerHTML='<div class="empty">La veille des marchés publics et privés, les annonces de travaux et les dossiers de réponse sont inclus dans la formule Équipe.<br><br><button type="button" class="btn sm" '+(ABO&&ABO.stripe_subscription_id&&ABO.statut!="annule"?'data-portail="1">Passer à la formule Équipe':'data-payer="equipe">Choisir la formule Équipe')+'</button></div>';return}
  var q=SB.from("marches").select("id,type,titre,description,acheteur,commune,territoire,montant_estime,date_limite,url,publie_par").eq("statut","publie").order("date_limite",{ascending:true,nullsFirst:false}).limit(50);
  if($("m_t").value)q=q.eq("territoire",$("m_t").value);if($("m_ty").value)q=q.eq("type",$("m_ty").value);if($("m_c").value)q=q.contains("corps_metier",[$("m_c").value]);
  var k=$("m_q").value.trim().replace(/[%,()*]/g," ");if(k)q=q.or("titre.ilike.%"+k+"%,description.ilike.%"+k+"%");

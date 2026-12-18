@@ -6,10 +6,11 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261218">
+<link rel="stylesheet" href="css/style.css?v=20261218b">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
+<div class="toast" id="d_m" role="status" aria-live="polite" hidden></div>
 
 <section id="v-accueil">
 <div class="hero">
@@ -28,9 +29,9 @@
 <h2 class="pt">Des tarifs simples</h2>
 <p class="note" id="p_note" style="text-align:center;margin:-8px 0 18px">5 jours d’essai gratuit sur toutes les formules.</p>
 <div class="plans">
-<div class="plan"><h3>Essentiel</h3><div class="pr">29,99 €<small> /mois</small></div><ul><li>1 utilisateur</li><li>10 documents par mois</li><li>Catalogue complet</li></ul><a data-pl="1" class="btn o" href="#espace">Essai gratuit 5 jours</a></div>
-<div class="plan hl"><h3>Pro</h3><div class="pr">49,99 €<small> /mois</small></div><ul><li>Documents illimités</li><li>Clients et chantiers enregistrés</li><li>Export PDF</li></ul><a data-pl="1" class="btn" href="#espace">Essayer Pro 5 jours</a></div>
-<div class="plan"><h3>Équipe</h3><div class="pr">79,99 €<small> /mois</small></div><ul><li>Plusieurs utilisateurs</li><li>Veille des marchés publics et privés</li><li>Alertes par territoire</li></ul><a data-pl="1" class="btn o" href="#espace">Essai gratuit 5 jours</a></div>
+<div class="plan"><h3>Essentiel</h3><div class="pr">29,99 €<small> /mois</small></div><ul><li>1 utilisateur</li><li>10 documents par mois</li><li>Catalogue complet</li></ul><a data-pl="1" data-f="essentiel" data-n="Essentiel" class="btn o" href="#espace">Essai gratuit 5 jours</a></div>
+<div class="plan hl"><h3>Pro</h3><div class="pr">49,99 €<small> /mois</small></div><ul><li>Documents illimités</li><li>Clients et chantiers enregistrés</li><li>Export PDF</li></ul><a data-pl="1" data-f="pro" data-n="Pro" class="btn" href="#espace">Essayer Pro 5 jours</a></div>
+<div class="plan"><h3>Équipe</h3><div class="pr">79,99 €<small> /mois</small></div><ul><li>Plusieurs utilisateurs</li><li>Veille des marchés publics et privés</li><li>Alertes par territoire</li></ul><a data-pl="1" data-f="equipe" data-n="Équipe" class="btn o" href="#espace">Essai gratuit 5 jours</a></div>
 </div>
 <footer>BatiDoc · prototype</footer>
 </section>
@@ -70,7 +71,7 @@
 <button class="btn sm" id="an_ok" type="button">Publier l’annonce</button><p class="note" id="an_m" role="status"></p></div>
 <div class="card"><h2>Mes annonces</h2><div id="an_l"></div><p class="note">Les entreprises intéressées apparaissent ici. Une annonce reste en ligne 30 jours au maximum.</p></div>
 </main></section>
-<section id="v-dossier" hidden><main><p><a href="#marches">← Retour aux marchés</a></p><div class="toast" id="d_m" role="status" aria-live="polite" hidden></div><div id="d_c"></div></main></section>
+<section id="v-dossier" hidden><main><p><a href="#marches">← Retour aux marchés</a></p><div id="d_c"></div></main></section>
 <section id="v-espace" hidden><main><div class="card noprint" id="abo" hidden></div>
 <div class="card noprint"><h2>Mon entreprise</h2>
 <div class="row"><div><label>Nom de l’entreprise</label><input id="e_nom" placeholder="SARL Martin Bâtiment"><div id="e_sug" class="sug"></div></div><div><label>SIRET</label><input id="e_siret" inputmode="numeric"></div></div>
@@ -105,13 +106,14 @@
 <div class="bar noprint"><div><small class="note">Total TTC</small><br><b id="bt"></b></div><button class="btn sm" id="go" type="button">Voir l’aperçu</button></div></main></section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/catalogue.js?v=20261218"></script>
-<script src="js/devis.js?v=20261218"></script>
-<script src="js/compte.js?v=20261218"></script>
-<script src="js/documents.js?v=20261218"></script>
-<script src="js/marches.js?v=20261218"></script>
-<script src="js/annonces.js?v=20261218"></script>
-<script src="js/dossiers.js?v=20261218"></script>
-<script src="js/demarrage.js?v=20261218"></script>
+<script src="js/catalogue.js?v=20261218b"></script>
+<script src="js/devis.js?v=20261218b"></script>
+<script src="js/compte.js?v=20261218b"></script>
+<script src="js/abonnement.js?v=20261218b"></script>
+<script src="js/documents.js?v=20261218b"></script>
+<script src="js/marches.js?v=20261218b"></script>
+<script src="js/annonces.js?v=20261218b"></script>
+<script src="js/dossiers.js?v=20261218b"></script>
+<script src="js/demarrage.js?v=20261218b"></script>
 </body>
 </html>

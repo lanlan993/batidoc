@@ -98,3 +98,18 @@ test('annonce privée : un particulier publie, une entreprise est intéressée',
   await P.locator('#an_l [data-rm]').click();
   await expect(P.locator('#an_l')).toContainText('Aucune annonce');
 });
+
+test('abonnement : l’essai propose les 3 formules et le paiement répond', async ({ page }) => {
+  await inscrire(page, 'ent', 'Entreprise Test Claude');
+  await expect(page.locator('#abo')).toContainText('Essai gratuit : 5 jours restants');
+  await expect(page.locator('#abo [data-payer]')).toHaveCount(3);
+  await page.goto('/#accueil');
+  await expect(page.locator('[data-pl][data-f="pro"]')).toHaveText('Choisir Pro');
+  // Sans clé Stripe : « non configuré » ; avec la clé de test : une page de paiement Stripe
+  const r = await page.evaluate(async () => { const x = await SB.functions.invoke('stripe-paiement', { body: { action: 'checkout', formule: 'pro' } });
+    if (x.data) return x.data.url ? 'url:' + x.data.url.slice(0, 32) : 'erreur:' + x.data.erreur;
+    try { return 'erreur:' + (await x.error.context.json()).erreur; } catch (e) { return 'erreur:' + x.error.message; } });
+  expect(r).toMatch(/^(erreur:stripe_non_configure|url:https:\/\/checkout\.stripe\.com)/);
+  await page.goto('/#marches');
+  await expect(page.locator('#m_l .item').first()).toBeVisible();
+});

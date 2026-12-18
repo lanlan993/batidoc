@@ -7,7 +7,7 @@ async function creerDossier(m,btn){
  if(btn){btn.disabled=true;btn.textContent="Ouverture…"}
  var r=await SB.rpc("creer_dossier",{p_entreprise:E.id,p_marche:m.id});
  if(btn){btn.disabled=false;btn.textContent="Répondre"}
- if(r.error||!r.data){alert(/abonnement_inactif/.test(r.error&&r.error.message)?"Votre période d’essai est terminée. Choisissez une formule pour continuer.":"Impossible de créer le dossier. Vérifiez votre connexion et réessayez.");return}
+ if(r.error||!r.data){alert(/abonnement_inactif/.test(r.error&&r.error.message)?"Votre période d’essai est terminée. Choisissez une formule pour continuer.":/formule_equipe_requise/.test(r.error&&r.error.message)?"Les dossiers de réponse sont inclus dans la formule Équipe.":"Impossible de créer le dossier. Vérifiez votre connexion et réessayez.");return}
  DID=r.data;if(location.hash=="#dossier")ouvrirDossier();else location.hash="#dossier"}
 async function ouvrirDossier(){
  if(!DID){try{DID=localStorage.getItem("bd_did")}catch(x){}}

@@ -79,3 +79,9 @@ test('le texte saisi est neutralisé avant affichage', async ({ page }) => {
   await page.goto('/');
   expect(await page.evaluate(() => esc('<img src=x onerror="alert(1)">'))).toBe('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
 });
+
+test('retour d’un paiement annulé : message affiché, adresse nettoyée', async ({ page }) => {
+  await page.goto('/?paiement=annule#accueil');
+  await expect(page.locator('#d_m')).toContainText('Paiement annulé');
+  await expect(page).toHaveURL(/\/#accueil$/);
+});
