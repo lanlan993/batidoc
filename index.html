@@ -6,10 +6,10 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261218h">
+<link rel="stylesheet" href="css/style.css?v=20261218k">
 </head>
 <body>
-<header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
+<header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
 <div class="toast" id="d_m" role="status" aria-live="polite" hidden></div>
 
 <section id="v-accueil">
@@ -58,7 +58,13 @@
 </div>
 
 </div>
-<h2 class="pt">Questions fréquentes</h2>
+</div>
+
+
+<footer>BatiDoc · prototype · <a href="#faq">Questions fréquentes</a></footer>
+</section>
+<section id="v-faq" hidden><main class="faq-page">
+<h1 class="pt">Questions fréquentes</h1>
 <div class="faq">
 <details><summary>Faut-il une carte bancaire pour l’essai ?</summary><p>Non. L’essai de 5 jours donne accès à toutes les fonctions. Vous choisissez une formule seulement si vous souhaitez continuer.</p></details>
 <details><summary>Puis-je arrêter quand je veux ?</summary><p>Oui. L’abonnement est mensuel et sans engagement. Vous résiliez depuis « Mon espace », en un clic ; l’accès reste ouvert jusqu’à la fin du mois payé.</p></details>
@@ -68,11 +74,8 @@
 <details><summary>Les taux de TVA sont-ils garantis ?</summary><p>Ce sont des taux par défaut selon le territoire, que vous pouvez modifier sur chaque document. En cas de doute sur votre situation, demandez à votre comptable.</p></details>
 <details><summary>Je suis un particulier, c’est payant ?</summary><p>Non. Publier une annonce de travaux est gratuit pour les particuliers.</p></details>
 </div>
-</div>
-
-
-<footer>BatiDoc · prototype</footer>
-</section>
+<p class="note" style="text-align:center;margin-top:18px"><a href="#accueil">← Retour à l’accueil</a></p>
+</main></section>
 
 <section id="v-connexion" hidden><main><div class="card"><h2>Connexion</h2>
 <button class="btn o" id="c_g" type="button" style="width:100%">Continuer avec Google</button>
@@ -146,7 +149,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/catalogue.js?v=20261218c"></script>
 <script src="js/devis.js?v=20261218c"></script>
-<script src="js/compte.js?v=20261218c"></script>
+<script src="js/compte.js?v=20261218i"></script>
 <script src="js/abonnement.js?v=20261218h"></script>
 <script src="js/accueil.js?v=20261218h"></script>
 <script src="js/documents.js?v=20261218f"></script>

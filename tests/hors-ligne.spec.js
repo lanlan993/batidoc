@@ -20,10 +20,22 @@ test('l’accueil s’affiche et tous les fichiers se chargent', async ({ page }
   await expect(page.locator('#v-accueil')).toBeVisible();
   await expect(page.locator('#acc_pub h1')).toContainText('Devis, factures et marchés');
   await expect(page.locator('#acc_band')).toBeHidden();
-  await expect(page.locator('.faq details')).toHaveCount(7);
   await expect(page.locator('.plans .plan')).toHaveCount(3);
   await expect(page.locator('#h_part')).toHaveAttribute('href', '#particulier');
+  await expect(page.locator('.faq')).toBeHidden();
   expect(manquants).toEqual([]);
+});
+
+test('la FAQ a sa propre page, ouverte par l’onglet du menu', async ({ page }) => {
+  await page.goto('/');
+  await page.click('#n_f');
+  await expect(page).toHaveURL(/#faq$/);
+  await expect(page.locator('#v-faq')).toBeVisible();
+  await expect(page.locator('#v-accueil')).toBeHidden();
+  await expect(page.locator('#n_f')).toHaveClass(/on/);
+  await expect(page.locator('#v-faq .faq details')).toHaveCount(7);
+  await page.locator('#v-faq summary').first().click();
+  await expect(page.locator('#v-faq details').first()).toContainText('L’essai de 5 jours');
 });
 
 test('le catalogue contient 121 prestations dans 18 corps de métier', async ({ page }) => {

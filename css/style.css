@@ -74,7 +74,7 @@ textarea{min-height:90px;resize:vertical}
 .btn.danger{background:transparent;color:var(--tc)!important;border:1px solid var(--tc)}
 nav a{white-space:nowrap}nav .sm{display:none}
 @media(max-width:430px){header{padding:10px 12px;gap:8px}.logo{font-size:19px}nav{gap:2px;overflow-x:auto;scrollbar-width:none}nav a{padding:6px 8px;font-size:13px}nav .lg{display:none}nav .sm{display:inline}}
-@media(max-width:389px){nav:has(#out:not([hidden])) #n_a{display:none}}
+@media(max-width:430px){nav:has(#out:not([hidden])) #n_a{display:none}}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}.tabs .chip{font-size:14px;padding:9px 16px}
 .desc{display:block;color:var(--mu);margin-top:4px}
 #m_l .item{flex-wrap:wrap}#m_l .item>span:first-child{flex:1 1 240px;min-width:0}#m_l .item>span:last-child{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -90,3 +90,6 @@ nav a{white-space:nowrap}nav .sm{display:none}
 .band{max-width:844px;margin:18px auto 0;padding:14px 18px;background:var(--soft);border:1px solid var(--bd);border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .band b{display:block;font-size:17px}.band .note{margin:2px 0 0;display:block}
 
+
+.faq-page{max-width:760px}.faq-page .faq{padding:0 0 8px}.faq-page a{color:var(--ac);text-decoration:none;font-weight:600}
+@media(max-width:359px){nav a{padding:6px 5px;font-size:12.5px}.logo{font-size:17px}header{gap:4px}}
