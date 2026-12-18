@@ -42,6 +42,7 @@ $("dv_mod").onclick=function(){if(!DVF)return;ED_AVANT=etatEditeur();ED_ID=DVI;c
 async function finirEdition(rouvrir){if(!EDIT)return;EDIT=false;if(ED_AVANT)remettreEditeur(ED_AVANT);ED_AVANT=null;var id=ED_ID;ED_ID=null;
  if(rouvrir){ongletEspace("docs");await docs();var i=DOCS.findIndex(function(d){return d.id==id});if(i>-1)voirDoc(i)}}
 $("ed_x").onclick=function(){finirEdition(true)};
+$("dv_x").onclick=fermerDoc;
 $("nw").addEventListener("click",function(){LK=false;$("notes").value=""});
 var emT;function emR(){var b=$("em");b.dataset.c="";b.textContent="Émettre la facture"}
 $("em").onclick=async function(){var b=$("em");

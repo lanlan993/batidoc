@@ -147,6 +147,10 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#dv')).toBeVisible();
   await expect(page.locator('#dv_s')).toContainText('Client Modifié');
   await expect(page.locator('#dl .item')).toHaveCount(1);
+  // « Fermer » range le document affiché
+  await page.click('#dv_x');
+  await expect(page.locator('#dv')).toBeHidden();
+  await expect(page.locator('#dl .item.sel')).toHaveCount(0);
   await page.click('#es_tabs [data-es="doc"]');
   await expect(page.locator('#cli')).toHaveValue('Brouillon en cours');
   await page.click('#es_tabs [data-es="abo"]');
