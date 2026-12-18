@@ -18,7 +18,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 h1,h2,h3,.logo{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:var(--hd);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
 .logo{font-size:22px;color:var(--tx);text-decoration:none}.logo i{color:var(--tc);font-style:normal}
-nav{display:flex;gap:14px;align-items:center}nav a{color:var(--mu);text-decoration:none;font-size:14px}
+nav{display:flex;gap:6px;align-items:center}nav a{color:var(--mu);text-decoration:none;font-size:14px;padding:7px 12px;border-radius:99px;border:1px solid transparent}nav a.on{background:var(--soft);color:var(--ac);border-color:var(--ac);font-weight:700}
 .btn{display:inline-block;background:var(--ac);color:var(--act)!important;padding:13px 24px;border-radius:99px;text-decoration:none;font-weight:600;border:0;font-size:16px}
 .btn.sm{padding:8px 16px;font-size:14px}
 [hidden]{display:none!important}
@@ -66,7 +66,7 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px}
 .st{margin-left:auto;width:min(260px,100%)}.st div{display:flex;justify-content:space-between;padding:2px 0}
 @media print{body::before,header,.noprint,footer{display:none!important}main{padding:0}#sheet{border:0;padding:0}}
 .sug{margin-top:4px;border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:0 10px}.sug:empty{display:none}.sug .item{border-top:0;border-bottom:1px solid var(--bd)}
-@media(max-width:480px){nav{gap:10px}nav a{font-size:13px}.btn.sm{padding:7px 12px}header{padding:10px 12px}}
+@media(max-width:480px){nav{gap:2px}nav a{font-size:13px;padding:6px 9px}header{padding:10px 12px}}
 #m_l .item,#a_l .item{align-items:flex-start}#m_l .item>span:first-child{min-width:0;flex:1;overflow-wrap:anywhere}#m_l .item b,#a_l .item b{color:inherit;white-space:normal}#m_l .item>span:last-child{flex:none;display:flex;gap:8px;align-items:center}#m_l a{color:var(--ac)}
 @media(min-width:900px){
 #v-espace main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start;max-width:1240px}
@@ -80,7 +80,7 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px}
 </style>
 </head>
 <body>
-<header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil">Accueil</a><a class="btn sm" href="#espace">Mon espace</a><a href="#marches" id="nm" hidden>Marchés</a><a href="#accueil" id="out" hidden>Déconnexion</a></nav></header>
+<header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e">Mon espace</a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#accueil" id="out" hidden>Déconnexion</a></nav></header>
 
 <section id="v-accueil">
 <div class="hero">
@@ -242,7 +242,7 @@ var SB=supabase.createClient("https://mojkugqpxlkkirxkmxcx.supabase.co","eyJhbGc
 var S=null,E=null,AB=false,BT=0,LK=false,MK=[],SU={},EF="",PK={},DOCS=[],T,TERR=["martinique","guadeloupe","guyane","saint_martin"],COL={nom:"nom",siret:"siret",adr:"adresse",tel:"telephone",mail:"email",ass:"assurance_decennale"};
 function msg(t){$("cmsg").textContent=t}
 function r2(x){return Math.round(x*100)/100}
-route=function(){var h=location.hash,a=!!S,e=h=="#espace"&&a,m=h=="#marches"&&a,d=h=="#dossier"&&a,c=h=="#connexion"||((h=="#espace"||h=="#marches"||h=="#dossier")&&!a);$("v-espace").hidden=!e;$("v-marches").hidden=!m;$("v-dossier").hidden=!d;$("v-connexion").hidden=!c;$("v-accueil").hidden=e||m||d||c;$("out").hidden=!a;$("nm").hidden=!a;if(m&&E){marches();alertes();dossiers()}if(d&&E)ouvrirDossier();scrollTo(0,0)};
+route=function(){var h=location.hash,a=!!S,e=h=="#espace"&&a,m=h=="#marches"&&a,d=h=="#dossier"&&a,c=h=="#connexion"||((h=="#espace"||h=="#marches"||h=="#dossier")&&!a);$("v-espace").hidden=!e;$("v-marches").hidden=!m;$("v-dossier").hidden=!d;$("v-connexion").hidden=!c;$("v-accueil").hidden=e||m||d||c;$("out").hidden=!a;$("n_m").hidden=!a;var cur_=(e?"n_e":(m||d)?"n_m":(c?"":"n_a"));["n_a","n_e","n_m"].forEach(function(i){$(i).classList.toggle("on",i==cur_);if(i==cur_)$(i).setAttribute("aria-current","page");else $(i).removeAttribute("aria-current")});if(m&&E){marches();alertes();dossiers()}if(d&&E)ouvrirDossier();scrollTo(0,0)};
 SB.auth.onAuthStateChange(function(ev,s){S=s;if(s){if(!BT){BT=1;setTimeout(boot,0)}}else{E=null;AB=false;BT=0}route()});
 async function boot(){
  var m=await SB.from("membres").select("entreprise_id").limit(1),id=m.data&&m.data[0]&&m.data[0].entreprise_id;
