@@ -67,6 +67,15 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px}
 @media print{body::before,header,.noprint,footer{display:none!important}main{padding:0}#sheet{border:0;padding:0}}
 .sug{margin-top:4px;border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:0 10px}.sug:empty{display:none}.sug .item{border-top:0;border-bottom:1px solid var(--bd)}
 @media(max-width:480px){nav{gap:10px}nav a{font-size:13px}.btn.sm{padding:7px 12px}header{padding:10px 12px}}
+#m_l .item,#a_l .item{align-items:flex-start}#m_l .item>span:first-child{min-width:0;flex:1;overflow-wrap:anywhere}#m_l .item b,#a_l .item b{color:inherit;white-space:normal}#m_l .item>span:last-child{flex:none;display:flex;gap:8px;align-items:center}#m_l a{color:var(--ac)}
+@media(min-width:900px){
+#v-espace main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start;max-width:1240px}
+#v-espace main>.card{grid-column:1}
+#v-espace main>#prev{grid-column:2;grid-row:1/span 30;position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);max-height:calc(100vh - 96px);overflow:auto}
+#v-espace .bar{display:none}
+}
+@media print{#v-espace main{display:block!important}#prev{position:static!important;max-height:none!important;overflow:visible!important;border:0!important;padding:0!important}}
+#cat{max-height:340px;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--bd);margin-top:4px}
 </style>
 </head>
 <body>
