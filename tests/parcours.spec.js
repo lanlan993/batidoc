@@ -80,7 +80,6 @@ test('annonce privée : un particulier publie, une entreprise est intéressée',
   await expect(P.locator('#ab_t')).toHaveText('Bonjour Marie');
   await expect(P.locator('#ab_go')).toHaveAttribute('href', '#annonces');
   await expect(P.locator('#acc_tarifs')).toBeHidden();
-  await expect(P.locator('#acc_formule')).toBeHidden();
   await P.goto('/#annonces');
 
   await inscrire(E, 'ent', 'Entreprise Test Claude');
@@ -114,9 +113,9 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await page.goto('/#accueil');
   await expect(page.locator('#acc_pub h1')).toBeVisible();
   await expect(page.locator('#ab_t')).toHaveText('Bonjour, Entreprise Test Claude');
-  await expect(page.locator('#ab_s')).toContainText('Essai gratuit : 5 jours restants');
+  await expect(page.locator('#ab_s')).toContainText('vous attendent dans votre espace');
   await expect(page.locator('#acc_tarifs')).toBeHidden();
-  await expect(page.locator('#am_abo [data-payer]')).toHaveCount(3);
+  await expect(page.locator('#v-accueil [data-payer]:visible')).toHaveCount(0);
   await page.click('#ab_go');
   await expect(page).toHaveURL(/#espace$/);
   // Sans clé Stripe : « non configuré » ; avec la clé de test : une page de paiement Stripe

@@ -13,7 +13,7 @@ Site statique, sans étape de construction. Scripts classiques (pas de modules) 
 1. `js/catalogue.js` : catalogue par défaut (121 prestations, 18 corps de métier), remplacé par `catalogue_base` une fois connecté.
 2. `js/devis.js` : outils communs (`$`, `esc`, `eur`), éditeur de devis et factures.
 3. `js/compte.js` : client Supabase, état global (`S` session, `E` entreprise, `AB` accès actif), navigation `route()`, inscription (entreprise ou particulier), `boot()`.
-4. `js/accueil.js` : l'accueil (`#acc_pub` : problèmes résolus, fonctionnement, pour qui, tarifs, FAQ) est le même pour tous. Une fois connecté : bandeau personnel en haut (`#acc_band` : « Bonjour … », état de l'essai ou de la formule, bouton vers « Mon espace » ou « Mes annonces ») et « Votre formule » (`#acc_formule`) à la place des tarifs. Contient aussi `bienDemarrer()` (encart « Bien démarrer » de « Mon espace »). Choix de l'utilisateur : pas de tableau de bord avec des chiffres sur l'accueil.
+4. `js/accueil.js` : l'accueil (`#acc_pub` : problèmes résolus, fonctionnement, pour qui, tarifs, FAQ) est le même pour tous. Une fois connecté : bandeau personnel en haut (`#acc_band` : « Bonjour … », bouton vers « Mon espace » ou « Mes annonces ») et les tarifs sont masqués. Choix de l'utilisateur : AUCUNE formule ni abonnement sur l'accueil (seulement dans « Mon espace »). Contient aussi `bienDemarrer()` (encart « Bien démarrer » de « Mon espace »). Choix de l'utilisateur : pas de tableau de bord avec des chiffres sur l'accueil.
 4 bis. `js/abonnement.js` : encart d'abonnement de « Mon espace » (`ABO`, `FO` formule, `niveauEquipe()`), boutons `data-payer` / `data-portail`, retour de paiement.
 5. `js/documents.js` : devis et factures enregistrés en ligne, émission des factures.
 6. `js/marches.js` : marchés (vignettes Tous / Publics / Privés), suivi, alertes, « Je suis intéressé », signalements.
@@ -29,7 +29,7 @@ Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `s
 - Ajouter un test pour chaque nouvelle fonction ou correction.
 
 ## Ce qui est fait
-- Accueil visiteur : problèmes résolus, comment ça marche, pour qui, tarifs, FAQ (aucun chiffre ni témoignage inventé). Connecté : la présentation reste, avec un bandeau personnel en haut et « Votre formule » à la place des tarifs ; abonnement et « Bien démarrer » dans « Mon espace ».
+- Accueil visiteur : problèmes résolus, comment ça marche, pour qui, tarifs, FAQ (aucun chiffre ni témoignage inventé). Connecté : la présentation reste, avec un bandeau personnel en haut, sans tarifs ni formule ; abonnement et « Bien démarrer » dans « Mon espace ».
 - Connexion par e-mail et mot de passe. Deux types de comptes : entreprise (essai de 5 jours) et particulier (gratuit, `user_metadata.type = 'particulier'`, aucune entreprise créée, accès seulement à « Mes annonces »). Google : bouton présent, PAS encore configuré dans Supabase.
 - Inscription entreprise : recherche par nom via https://recherche-entreprises.api.gouv.fr (SIRET, adresse, forme juridique).
 - « Mon espace » : fiche entreprise, devis et factures, catalogue, lignes libres, remise, acompte, TVA par territoire, aperçu, enregistrement en ligne, « Mes documents ».
