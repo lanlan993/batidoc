@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261218m">
+<link rel="stylesheet" href="css/style.css?v=20261218o">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -14,7 +14,7 @@
 
 <section id="v-accueil">
 <div id="acc_pub">
-<div class="band" id="acc_band" hidden><div><b id="ab_t">Bonjour</b><span class="note" id="ab_s"></span></div><a class="btn sm" id="ab_go" href="#espace">Aller à mon espace →</a></div>
+<div class="band" id="acc_band" hidden><div><b id="ab_t">Bonjour</b><span class="note" id="ab_s"></span></div><a class="btn sm" id="ab_go" href="#espace">Aller à mon espace →</a><div class="aide" id="aide_c" hidden><span class="aide-t">Bien démarrer</span><ol id="aide_l"></ol></div></div>
 <div class="hero">
 <p class="eye">Pour les entreprises du bâtiment et des travaux publics</p>
 <h1>Devis, factures et marchés du BTP, réunis dans une seule application.</h1>
@@ -113,7 +113,7 @@
 <div class="card"><h2>Mes annonces</h2><div id="an_l"></div><p class="note">Les entreprises intéressées apparaissent ici. Une annonce reste en ligne 30 jours au maximum.</p></div>
 </main></section>
 <section id="v-dossier" hidden><main><p><a href="#marches">← Retour aux marchés</a></p><div id="d_c"></div></main></section>
-<section id="v-espace" hidden><main><div class="tabs es-tabs noprint" id="es_tabs" role="tablist" aria-label="Rubriques de mon espace"><button type="button" class="chip on" data-es="doc" role="tab">Nouveau document</button><button type="button" class="chip" data-es="docs" role="tab">Mes documents</button><button type="button" class="chip" data-es="ent" role="tab">Mon entreprise</button><button type="button" class="chip" data-es="abo" role="tab">Abonnement</button></div><div class="card noprint" id="abo" data-es="abo" hidden></div><div class="card noprint" id="aide_c" data-es="abo" hidden><h2>Bien démarrer</h2><ol class="note" id="aide_l" style="padding-left:20px;margin:0"></ol></div>
+<section id="v-espace" hidden><main><div class="tabs es-tabs noprint" id="es_tabs" role="tablist" aria-label="Rubriques de mon espace"><button type="button" class="chip on" data-es="doc" role="tab">Nouveau document</button><button type="button" class="chip" data-es="docs" role="tab">Mes documents</button><button type="button" class="chip" data-es="ent" role="tab">Mon entreprise</button><button type="button" class="chip" data-es="abo" role="tab">Abonnement</button></div><div class="card noprint" id="abo" data-es="abo" hidden></div>
 <div class="card noprint" data-es="ent"><h2>Mon entreprise</h2>
 <div class="row"><div><label>Nom de l’entreprise</label><input id="e_nom" placeholder="SARL Martin Bâtiment"><div id="e_sug" class="sug"></div></div><div><label>SIRET</label><input id="e_siret" inputmode="numeric"></div></div>
 <div class="row"><div><label>Adresse</label><input id="e_adr"></div><div><label>Téléphone</label><input id="e_tel" type="tel"></div><div><label>E-mail</label><input id="e_mail" type="email"></div></div>
@@ -152,12 +152,12 @@
 <script src="js/devis.js?v=20261218c"></script>
 <script src="js/compte.js?v=20261218i"></script>
 <script src="js/abonnement.js?v=20261218m"></script>
-<script src="js/accueil.js?v=20261218h"></script>
+<script src="js/accueil.js?v=20261218n"></script>
 <script src="js/documents.js?v=20261218m"></script>
 <script src="js/marches.js?v=20261218c"></script>
 <script src="js/annonces.js?v=20261218c"></script>
 <script src="js/dossiers.js?v=20261218m"></script>
-<script src="js/espace.js?v=20261218m"></script>
+<script src="js/espace.js?v=20261218n"></script>
 <script src="js/demarrage.js?v=20261218c"></script>
 </body>
 </html>

@@ -99,3 +99,10 @@ footer a{color:var(--ac);text-decoration:none;font-weight:600}
 #v-espace main>#prev{grid-row:2/span 30}
 #v-espace main.es-un{display:block;max-width:760px}
 @media print{.es-off#prev{display:block!important}}
+.band .aide{flex-basis:100%;border-top:1px solid var(--bd);padding-top:10px;margin-top:2px}
+.band .aide-t{font-weight:700;font-size:14px}
+.band .aide ol{margin:6px 0 0;padding-left:20px;font-size:14px}
+.band .aide li{margin:4px 0}
+.band .aide a{color:var(--ac);text-decoration:none}
+.band .aide a:hover{text-decoration:underline}
+.band{width:calc(100% - 28px);box-sizing:border-box}
