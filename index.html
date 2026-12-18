@@ -76,6 +76,7 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px}
 }
 @media print{#v-espace main{display:block!important}#prev{position:static!important;max-height:none!important;overflow:visible!important;border:0!important;padding:0!important}}
 #cat{max-height:340px;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--bd);margin-top:4px}
+.bar2{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:10px 0 4px}.bar2 i{display:block;height:100%;background:var(--ac)}#ds_l .item b,#d_c b{color:inherit;white-space:normal}#ds_l .item{align-items:flex-start;cursor:default}
 </style>
 </head>
 <body>
@@ -118,6 +119,7 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px}
 <div><label>Corps de métier</label><select id="m_c"><option value="">Tous</option></select></div></div>
 <input id="m_q" type="search" placeholder="Mot-clé : école, route, réseau…" style="margin-top:8px">
 <div id="m_l"></div><p class="note">Marchés publics : source BOAMP (DILA), Licence Ouverte, mis à jour toutes les 6 heures. Consultez toujours l’avis officiel avant de répondre.</p></div>
+<div class="card"><h2>Mes dossiers de réponse</h2><div id="ds_l"></div></div>
 <div class="card"><h2>Mes alertes</h2>
 <div class="row"><div><label>Territoire</label><select id="a_t"><option value="">Tous</option><option value="martinique">Martinique</option><option value="guadeloupe">Guadeloupe</option><option value="guyane">Guyane</option><option value="saint_martin">Saint-Martin</option></select></div>
 <div><label>Corps de métier</label><select id="a_c"><option value="">Tous</option></select></div>
@@ -130,6 +132,7 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px}
 <label>Description</label><input id="p_d"><div class="row" style="margin-top:8px"><div><label>Date limite</label><input id="p_dl" type="date"></div></div>
 <button class="btn sm" id="p_ok" type="button">Publier</button><p class="note" id="p_m"></p></div>
 </main></section>
+<section id="v-dossier" hidden><main><p><a href="#marches">← Retour aux marchés</a></p><p class="note" id="d_m"></p><div id="d_c"></div></main></section>
 <section id="v-espace" hidden><main><div class="card noprint" id="abo" hidden></div>
 <div class="card noprint"><h2>Mon entreprise</h2>
 <div class="row"><div><label>Nom de l’entreprise</label><input id="e_nom" placeholder="SARL Martin Bâtiment"><div id="e_sug" class="sug"></div></div><div><label>SIRET</label><input id="e_siret" inputmode="numeric"></div></div>
@@ -239,7 +242,7 @@ var SB=supabase.createClient("https://mojkugqpxlkkirxkmxcx.supabase.co","eyJhbGc
 var S=null,E=null,AB=false,BT=0,LK=false,MK=[],SU={},EF="",PK={},DOCS=[],T,TERR=["martinique","guadeloupe","guyane","saint_martin"],COL={nom:"nom",siret:"siret",adr:"adresse",tel:"telephone",mail:"email",ass:"assurance_decennale"};
 function msg(t){$("cmsg").textContent=t}
 function r2(x){return Math.round(x*100)/100}
-route=function(){var h=location.hash,a=!!S,e=h=="#espace"&&a,m=h=="#marches"&&a,c=h=="#connexion"||((h=="#espace"||h=="#marches")&&!a);$("v-espace").hidden=!e;$("v-marches").hidden=!m;$("v-connexion").hidden=!c;$("v-accueil").hidden=e||m||c;$("out").hidden=!a;$("nm").hidden=!a;if(m&&E){marches();alertes()}scrollTo(0,0)};
+route=function(){var h=location.hash,a=!!S,e=h=="#espace"&&a,m=h=="#marches"&&a,d=h=="#dossier"&&a,c=h=="#connexion"||((h=="#espace"||h=="#marches"||h=="#dossier")&&!a);$("v-espace").hidden=!e;$("v-marches").hidden=!m;$("v-dossier").hidden=!d;$("v-connexion").hidden=!c;$("v-accueil").hidden=e||m||d||c;$("out").hidden=!a;$("nm").hidden=!a;if(m&&E){marches();alertes();dossiers()}if(d&&E)ouvrirDossier();scrollTo(0,0)};
 SB.auth.onAuthStateChange(function(ev,s){S=s;if(s){if(!BT){BT=1;setTimeout(boot,0)}}else{E=null;AB=false;BT=0}route()});
 async function boot(){
  var m=await SB.from("membres").select("entreprise_id").limit(1),id=m.data&&m.data[0]&&m.data[0].entreprise_id;
@@ -255,7 +258,7 @@ async function boot(){
  if(!AB)b.textContent="Votre essai est terminé. Choisissez une formule pour continuer à enregistrer vos documents.";
  else if(a.data&&a.data.statut=="essai")b.textContent="Essai gratuit : "+Math.max(1,Math.ceil((new Date(a.data.essai_fin)-Date.now())/864e5))+" jour(s) restant(s), avec accès à toutes les fonctions.";
  else b.hidden=true;
- await docs();$("num").value=nextNum();tot();fillM();if(location.hash=="#marches"){marches();alertes()}}
+ await docs();$("num").value=nextNum();tot();fillM();if(location.hash=="#marches"){marches();alertes();dossiers()}if(location.hash=="#dossier")ouvrirDossier()}
 save=function(){if(!E)return;clearTimeout(T);T=setTimeout(function(){var o={};P.forEach(function(p){o[COL[p]]=$("e_"+p).value});if(EF)o.forme_juridique=EF;SB.from("entreprises").update(o).eq("id",E.id).then(function(){})},800)};
 nextNum=function(){var t=$("type").value.toLowerCase(),n=DOCS.filter(function(x){return x.type==t}).length+1;return(t=="facture"?"F":"D")+"-2026-"+("00"+n).slice(-3)};
 docs=async function(){
@@ -320,10 +323,10 @@ async function marches(){
  var k=$("m_q").value.trim().replace(/[%,()*]/g," ");if(k)q=q.or("titre.ilike.%"+k+"%,description.ilike.%"+k+"%");
  var rs=await Promise.all([q,SB.from("marches_suivis").select("marche_id").eq("entreprise_id",E.id)]);
  MK=rs[0].data||[];SU={};(rs[1].data||[]).forEach(function(x){SU[x.marche_id]=1});
- l.innerHTML=MK.length?MK.map(function(m,i){return'<div class="item" style="cursor:default"><span><b>'+esc(m.titre)+'</b><br><small>'+(m.type=="public"?"Public":"Privé")+' · '+esc(m.acheteur||"")+' · '+esc(m.commune||m.territoire)+(m.date_limite?' · limite '+new Date(m.date_limite).toLocaleDateString("fr-FR"):"")+(m.montant_estime?' · '+eur(+m.montant_estime):"")+'</small></span><span>'+(okurl(m.url)?'<a href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir</a> ':"")+'<button class="chip'+(SU[m.id]?" on":"")+'" data-s="'+i+'">'+(SU[m.id]?"Suivi":"Suivre")+'</button></span></div>'}).join(""):'<div class="empty">Aucun marché pour le moment. L’import des marchés publics arrive bientôt.</div>'}
+ l.innerHTML=MK.length?MK.map(function(m,i){return'<div class="item" style="cursor:default"><span><b>'+esc(m.titre)+'</b><br><small>'+(m.type=="public"?"Public":"Privé")+' · '+esc(m.acheteur||"")+' · '+esc(m.commune||m.territoire)+(m.date_limite?' · limite '+new Date(m.date_limite).toLocaleDateString("fr-FR"):"")+(m.montant_estime?' · '+eur(+m.montant_estime):"")+'</small></span><span>'+(okurl(m.url)?'<a href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir</a> ':"")+'<button class="chip'+(SU[m.id]?" on":"")+'" data-s="'+i+'">'+(SU[m.id]?"Suivi":"Suivre")+'</button><button class="chip" data-d="'+i+'">Répondre</button></span></div>'}).join(""):'<div class="empty">Aucun marché pour le moment. L’import des marchés publics arrive bientôt.</div>'}
 ["m_t","m_ty","m_c"].forEach(function(i){$(i).onchange=marches});
 var mT;$("m_q").oninput=function(){clearTimeout(mT);mT=setTimeout(marches,350)};
-$("m_l").onclick=async function(e){var i=e.target.dataset.s;if(i==null)return;var m=MK[+i];
+$("m_l").onclick=async function(e){if(e.target.dataset.d!=null){creerDossier(MK[+e.target.dataset.d]);return}var i=e.target.dataset.s;if(i==null)return;var m=MK[+i];
  if(SU[m.id])await SB.from("marches_suivis").delete().eq("entreprise_id",E.id).eq("marche_id",m.id);else await SB.from("marches_suivis").insert({entreprise_id:E.id,marche_id:m.id});marches()};
 async function alertes(){if(!E)return;var r=await SB.from("alertes_marches").select("id,nom").eq("entreprise_id",E.id).order("created_at");
  $("a_l").innerHTML=(r.data||[]).map(function(a){return'<div class="item" style="cursor:default"><span>'+esc(a.nom)+'</span><button class="x" data-a="'+a.id+'" aria-label="Supprimer">×</button></div>'}).join("")||'<div class="empty">Aucune alerte</div>'}
@@ -335,6 +338,69 @@ $("a_l").onclick=async function(e){var a=e.target.dataset.a;if(a){await SB.from(
 $("p_ok").onclick=async function(){var t=$("p_ti").value.trim(),m=$("p_m");if(!t){m.textContent="Indiquez un titre.";return}
  var r=await SB.from("marches").insert({type:"prive",source:"manuel",titre:t,description:$("p_d").value,acheteur:$("p_a").value,territoire:$("p_t").value,commune:$("p_co").value,corps_metier:$("p_c").value?[$("p_c").value]:[],date_limite:$("p_dl").value?new Date($("p_dl").value).toISOString():null,publie_par:S.user.id});
  m.textContent=r.error?"Erreur, réessayez.":"Appel d’offres publié.";if(!r.error){$("p_ti").value="";$("p_d").value="";marches()}};
+var DID=null,DS=null,PC=[],ST={en_cours:"En cours",depose:"Déposé",gagne:"Gagné",perdu:"Perdu"};
+var TPL=[
+["dc1","1. Candidature","Lettre de candidature (DC1)","Formulaire officiel qui présente votre entreprise. Le DUME peut le remplacer si l’avis l’autorise.","https://www.economie.gouv.fr/daj/formulaires-declaration-du-candidat",1],
+["dc2","1. Candidature","Déclaration du candidat (DC2)","Vos capacités : chiffre d’affaires, effectifs, moyens.","https://www.economie.gouv.fr/daj/formulaires-declaration-du-candidat",1],
+["honneur","1. Candidature","Déclaration sur l’honneur","Atteste que vous n’êtes pas exclu des marchés publics. Souvent incluse dans le DC1 ou le DUME.","",1],
+["kbis","1. Candidature","Extrait Kbis de moins de 3 mois","Demandé selon l’avis. Vérifiez le règlement de consultation.","",0],
+["assur","1. Candidature","Attestations d’assurance (décennale, responsabilité civile)","À demander à votre assureur, en cours de validité.","",1],
+["ca","1. Candidature","Chiffre d’affaires des 3 derniers exercices","Selon l’avis, dans le DC2 ou sur une déclaration séparée.","",0],
+["refs","1. Candidature","Références de chantiers similaires","Quelques chantiers comparables, avec attestation de bonne exécution si possible.","",1],
+["qualif","1. Candidature","Qualifications et certificats (Qualibat, RGE…)","À joindre seulement si l’avis les demande.","",0],
+["ae","2. Offre","Acte d’engagement","Document du dossier de consultation, à compléter et signer.","",1],
+["memoire","2. Offre","Mémoire technique","Vos méthodes, vos moyens et votre planning pour ce chantier. Suivez les critères de notation du règlement.","",1],
+["prix","2. Offre","Bordereau de prix, DPGF ou devis","Utilisez le cadre du dossier de consultation. Vos prix peuvent venir d’un devis BatiDoc.","",1],
+["planning","2. Offre","Planning prévisionnel","Utile pour le mémoire technique, parfois demandé à part.","",0],
+["urssaf","3. Si vous êtes retenu","Attestation de vigilance URSSAF","À télécharger sur urssaf.fr, valable 6 mois.","https://www.urssaf.fr",1],
+["fisc","3. Si vous êtes retenu","Attestation fiscale","Depuis votre espace professionnel sur impots.gouv.fr.","https://www.impots.gouv.fr",1],
+["depot","4. Dépôt","Déposer l’offre sur la plateforme de l’acheteur","Avant la date limite. L’avis officiel indique l’adresse de la plateforme.","",1]];
+async function creerDossier(m){
+ if(!E||!AB)return;
+ var d=await SB.from("dossiers").select("id").eq("entreprise_id",E.id).eq("marche_id",m.id).maybeSingle(),id=d.data&&d.data.id;
+ if(!id){var n=await SB.from("dossiers").insert({entreprise_id:E.id,marche_id:m.id}).select("id").single();if(n.error)return;id=n.data.id;
+  await SB.from("dossier_pieces").insert(TPL.map(function(t,i){return{dossier_id:id,code:t[0],categorie:t[1],libelle:t[2],aide:t[3],url_aide:t[4]||null,obligatoire:!!t[5],position:i}}))}
+ DID=id;location.hash="#dossier"}
+async function ouvrirDossier(){
+ if(!DID){try{DID=localStorage.getItem("bd_did")}catch(x){}}
+ if(!DID){location.hash="#marches";return}
+ try{localStorage.setItem("bd_did",DID)}catch(x){}
+ var r=await SB.from("dossiers").select("id,statut,notes,marches(id,titre,acheteur,territoire,date_limite,url),dossier_pieces(*)").eq("id",DID).single();
+ if(r.error||!r.data){DID=null;location.hash="#marches";return}
+ DS=r.data;PC=DS.dossier_pieces.sort(function(a,b){return a.position-b.position});rendu()}
+function rendu(){
+ var m=DS.marches,ob=PC.filter(function(p){return p.obligatoire}),ok=ob.filter(function(p){return p.fait}).length,j=m.date_limite?Math.ceil((new Date(m.date_limite)-Date.now())/864e5):null;
+ var h='<div class="card"><h2>'+esc(m.titre)+'</h2><p class="note">'+esc(m.acheteur||"")+(j!=null?' · '+(j>=0?j+' jour(s) restant(s)':'date limite dépassée'):'')+'</p><div class="bar2"><i style="width:'+(ob.length?Math.round(100*ok/ob.length):0)+'%"></i></div><p class="note">'+ok+' pièce(s) obligatoire(s) prête(s) sur '+ob.length+'</p>'
+ +'<div class="row"><div><label>Statut du dossier</label><select id="d_st">'+Object.keys(ST).map(function(k){return'<option value="'+k+'"'+(k==DS.statut?' selected':'')+'>'+ST[k]+'</option>'}).join("")+'</select></div></div>'
+ +(okurl(m.url)?'<a href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir l’avis officiel</a>':'')+'</div>';
+ var cat="";
+ PC.forEach(function(p,i){
+  if(p.categorie!=cat){if(cat)h+='</div>';cat=p.categorie;h+='<div class="card"><h2>'+esc(cat)+'</h2>'}
+  h+='<div class="line"><label style="display:flex;gap:10px;align-items:flex-start;color:var(--tx);font-size:15px"><input type="checkbox" style="width:auto;margin-top:4px" data-f="'+i+'"'+(p.fait?' checked':'')+'><span><b>'+esc(p.libelle)+'</b>'+(p.obligatoire?'':' <small class="note">(selon l’avis)</small>')+'<br><small class="note">'+esc(p.aide||"")+'</small></span></label>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 0 30px">'
+  +(p.fichier_path?'<button class="chip" data-o="'+i+'">Ouvrir « '+esc(p.fichier_nom||"fichier")+' »</button><button class="chip" data-x="'+i+'">Retirer</button>':'<label class="chip" style="display:inline-block;margin:0;color:var(--tx);font-size:13px">Joindre un fichier<input type="file" data-u="'+i+'" hidden></label>')
+  +(okurl(p.url_aide)?'<a href="'+esc(p.url_aide)+'" target="_blank" rel="noopener">Modèle officiel</a>':'')
+  +(p.code=="prix"?'<button class="chip" data-q="1">Créer un devis BatiDoc</button>':'')+'</div></div>'});
+ h+='</div><div class="card"><h2>Notes</h2><input id="d_n" placeholder="Questions à poser à l’acheteur, idées pour le mémoire…" value="'+esc(DS.notes||"")+'"></div>';
+ $("d_c").innerHTML=h}
+$("d_c").onchange=async function(e){var t=e.target,d=t.dataset,p;
+ if(t.id=="d_st"){DS.statut=t.value;await SB.from("dossiers").update({statut:t.value}).eq("id",DS.id)}
+ else if(t.id=="d_n"){DS.notes=t.value;await SB.from("dossiers").update({notes:t.value}).eq("id",DS.id)}
+ else if(d.f!=null){p=PC[+d.f];p.fait=t.checked;await SB.from("dossier_pieces").update({fait:t.checked}).eq("id",p.id);rendu()}
+ else if(d.u!=null){p=PC[+d.u];var f=t.files[0],m=$("d_m");if(!f)return;
+  if(f.size>10485760){m.textContent="Fichier trop lourd (10 Mo maximum).";return}
+  m.textContent="Envoi en cours…";
+  var path=E.id+"/"+DS.id+"/"+p.code+"-"+Date.now()+"-"+f.name.replace(/[^\w.\-]+/g,"_"),u=await SB.storage.from("dossiers").upload(path,f);
+  if(u.error){m.textContent="Envoi impossible : "+u.error.message;return}
+  await SB.from("dossier_pieces").update({fichier_path:path,fichier_nom:f.name,fait:true}).eq("id",p.id);p.fichier_path=path;p.fichier_nom=f.name;p.fait=true;m.textContent="";rendu()}};
+$("d_c").onclick=async function(e){var d=e.target.dataset,p;
+ if(d.o!=null){p=PC[+d.o];var w=window.open("","_blank"),s=await SB.storage.from("dossiers").createSignedUrl(p.fichier_path,300);if(s.data&&w)w.location=s.data.signedUrl;else if(w)w.close()}
+ else if(d.x!=null){p=PC[+d.x];await SB.storage.from("dossiers").remove([p.fichier_path]);await SB.from("dossier_pieces").update({fichier_path:null,fichier_nom:null}).eq("id",p.id);p.fichier_path=null;p.fichier_nom=null;rendu()}
+ else if(d.q!=null){var m=DS.marches,i=TERR.indexOf(m.territoire);$("type").value="Devis";$("cli").value=m.acheteur||"";$("cha").value=(m.titre||"").slice(0,120);if(i>-1){$("terr").selectedIndex=i;$("terr").onchange()}L=[];$("num").value=nextNum();lines();location.hash="#espace"}};
+async function dossiers(){if(!E)return;
+ var r=await SB.from("dossiers").select("id,statut,marches(titre),dossier_pieces(obligatoire,fait)").eq("entreprise_id",E.id).order("created_at",{ascending:false});
+ $("ds_l").innerHTML=(r.data||[]).map(function(d){var ps=(d.dossier_pieces||[]).filter(function(p){return p.obligatoire}),ok=ps.filter(function(p){return p.fait}).length;return'<div class="item"><span><b>'+esc(d.marches?d.marches.titre:"Marché")+'</b><br><small>'+ST[d.statut]+' · '+ok+'/'+ps.length+' pièces prêtes</small></span><button class="chip" data-g="'+d.id+'">Ouvrir</button></div>'}).join("")||'<div class="empty">Aucun dossier. Touchez « Répondre » sur un marché pour commencer.</div>'}
+$("ds_l").onclick=function(e){var g=e.target.dataset.g;if(g){DID=g;location.hash="#dossier"}};
 </script>
 </body>
 </html>
