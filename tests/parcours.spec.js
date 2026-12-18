@@ -132,9 +132,23 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#prev')).toBeHidden();
   await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);
   await expect(page.locator('#cli')).toHaveValue('Brouillon en cours');
+  // « Modifier » : on reste dans « Mes documents » et on modifie sur place
   await page.click('#dv_mod');
+  await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);
+  await expect(page.locator('#ed')).toBeVisible();
   await expect(page.locator('#prev')).toBeVisible();
+  await expect(page.locator('#nw')).toBeHidden();
   await expect(page.locator('#cli')).toHaveValue('Client Visionneuse');
+  await page.fill('#cli', 'Client Modifié');
+  await page.click('#sv');
+  await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
+  await page.click('#ed_x');
+  await expect(page.locator('#ed')).toBeHidden();
+  await expect(page.locator('#dv')).toBeVisible();
+  await expect(page.locator('#dv_s')).toContainText('Client Modifié');
+  await expect(page.locator('#dl .item')).toHaveCount(1);
+  await page.click('#es_tabs [data-es="doc"]');
+  await expect(page.locator('#cli')).toHaveValue('Brouillon en cours');
   await page.click('#es_tabs [data-es="abo"]');
   await expect(page.locator('#abo')).toBeVisible();
   await expect(page.locator('#abo')).toContainText('Essai gratuit : 5 jours restants');

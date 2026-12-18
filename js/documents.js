@@ -26,15 +26,22 @@ function chargerDoc(f){$("type").value=f.type=="facture"?"Facture":"Devis";$("nu
 function etatEditeur(){var o={L:L,LK:LK};["type","num","cli","cha","tva","rem","aco","notes"].forEach(function(i){o[i]=$(i).value});o.terr=$("terr").selectedIndex;return o}
 function remettreEditeur(o){["type","num","cli","cha","tva","rem","aco","notes"].forEach(function(i){$(i).value=o[i]});$("terr").selectedIndex=o.terr;L=o.L;LK=o.LK;lines()}
 function fermerDoc(){DVF=null;DVI=null;$("dv").hidden=true;document.querySelectorAll("#dl .item").forEach(function(x){x.classList.remove("sel")})}
+async function voirDoc(i){var f=(await SB.from("documents").select("*,clients(nom),chantiers(nom),lignes_document(*)").eq("id",DOCS[i].id).single()).data;if(!f)return;
+ var avant=etatEditeur();chargerDoc(f);lines();var html=$("sheet").innerHTML.replace(/Date : [0-9\/]+/,"Date : "+new Date(f.created_at||Date.now()).toLocaleDateString("fr-FR"));remettreEditeur(avant);
+ var bloque=f.type!="devis"&&f.statut!="brouillon";
+ DVF=f;DVI=DOCS[i].id;$("dv_t").textContent=(f.type=="facture"?"Facture ":"Devis ")+f.numero;$("dv_s").innerHTML=html;$("dv_mod").hidden=bloque;$("dv_lk").hidden=!bloque;$("dv").hidden=false;
+ document.querySelectorAll("#dl .item").forEach(function(x,j){x.classList.toggle("sel",j==i)});$("dv").scrollIntoView({behavior:"smooth",block:"start"})}
 $("dl").onclick=async function(e){
  var o=e.target.dataset.o,r=e.target.dataset.r;
- if(o!=null){var f=(await SB.from("documents").select("*,clients(nom),chantiers(nom),lignes_document(*)").eq("id",DOCS[+o].id).single()).data;if(!f)return;
-  var avant=etatEditeur();chargerDoc(f);lines();var html=$("sheet").innerHTML.replace(/Date : [0-9\/]+/,"Date : "+new Date(f.created_at||Date.now()).toLocaleDateString("fr-FR"));remettreEditeur(avant);
-  DVF=f;DVI=DOCS[+o].id;$("dv_t").textContent=(f.type=="facture"?"Facture ":"Devis ")+f.numero;$("dv_s").innerHTML=html;$("dv").hidden=false;
-  document.querySelectorAll("#dl .item").forEach(function(x,i){x.classList.toggle("sel",i==+o)});$("dv").scrollIntoView({behavior:"smooth",block:"start"})}
+ if(o!=null)voirDoc(+o);
  if(r!=null){if(DOCS[+r].id==DVI)fermerDoc();await SB.from("documents").delete().eq("id",DOCS[+r].id);docs()}};
-$("dv_mod").onclick=function(){if(!DVF)return;chargerDoc(DVF);lines();fermerDoc();ongletEspace("doc");scrollTo({top:0,behavior:"smooth"})};
-$("dv_x").onclick=fermerDoc;
+// « Modifier » : on reste dans « Mes documents » et on modifie sur place.
+// Le brouillon de « Nouveau document » est mis de côté puis remis à la fin.
+var ED_AVANT=null,ED_ID=null;
+$("dv_mod").onclick=function(){if(!DVF)return;ED_AVANT=etatEditeur();ED_ID=DVI;chargerDoc(DVF);lines();$("ed_t").textContent="Modifier : "+$("dv_t").textContent;fermerDoc();EDIT=true;ongletEspace("docs");scrollTo({top:0,behavior:"smooth"})};
+async function finirEdition(rouvrir){if(!EDIT)return;EDIT=false;if(ED_AVANT)remettreEditeur(ED_AVANT);ED_AVANT=null;var id=ED_ID;ED_ID=null;
+ if(rouvrir){ongletEspace("docs");await docs();var i=DOCS.findIndex(function(d){return d.id==id});if(i>-1)voirDoc(i)}}
+$("ed_x").onclick=function(){finirEdition(true)};
 $("nw").addEventListener("click",function(){LK=false;$("notes").value=""});
 var emT;function emR(){var b=$("em");b.dataset.c="";b.textContent="Émettre la facture"}
 $("em").onclick=async function(){var b=$("em");

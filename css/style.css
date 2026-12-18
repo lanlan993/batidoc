@@ -113,3 +113,7 @@ footer a{color:var(--ac);text-decoration:none;font-weight:600}
 #dl .item.sel{background:var(--soft);border-radius:10px}
 .dv-h .btn{width:auto;flex:0 0 auto;margin:0}
 #dv{scroll-margin-top:80px}
+#v-espace main>#ed{grid-column:1/-1}
+#v-espace main.es-edit>#prev{grid-row:3/span 30}
+#v-espace main.es-edit #nw{display:none}
+#ed{border-color:var(--ac)}

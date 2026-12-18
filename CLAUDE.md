@@ -19,7 +19,7 @@ Site statique, sans étape de construction. Scripts classiques (pas de modules) 
 6. `js/marches.js` : marchés (vignettes Tous / Publics / Privés), suivi, alertes, « Je suis intéressé », signalements.
 7. `js/annonces.js` : page « Mes annonces » (particuliers et entreprises).
 8. `js/dossiers.js` : dossiers de réponse.
-8 bis. `js/espace.js` : « Mon espace » rangé en 4 onglets (`#es_tabs`) : Nouveau document, Mes documents, Mon entreprise, Abonnement. Chaque bloc porte `data-es` ; `ongletEspace(k)` n'affiche que le bloc choisi (classe `es-off`), mémorisé pour la session. Choix de l'utilisateur : ne jamais tout afficher d'un coup. Dans « Mes documents », « Voir » affiche le document sur place (`#dv`, sans toucher au brouillon en cours de l'éditeur) ; seul « Modifier » ouvre l'onglet « Nouveau document ».
+8 bis. `js/espace.js` : « Mon espace » rangé en 4 onglets (`#es_tabs`) : Nouveau document, Mes documents, Mon entreprise, Abonnement. Chaque bloc porte `data-es` ; `ongletEspace(k)` n'affiche que le bloc choisi (classe `es-off`), mémorisé pour la session. Choix de l'utilisateur : ne jamais tout afficher d'un coup. Dans « Mes documents », « Voir » affiche le document sur place (`#dv`, sans toucher au brouillon en cours de l'éditeur) ; « Modifier » modifie SUR PLACE, en restant dans l'onglet « Mes documents » (choix de l'utilisateur : ne pas renvoyer vers « Nouveau document ») : mode `EDIT` (bandeau `#ed`, bouton « ← Terminer » qui réaffiche le document mis à jour) ; le brouillon de « Nouveau document » est mis de côté puis remis. Facture émise : pas de bouton « Modifier ».
 9. `js/demarrage.js` : écoute de la connexion, premier affichage, retour de paiement. Doit rester en dernier.
 
 Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `supabase/functions/` : les redéployer avec l'outil Supabase après modification (le dépôt GitHub ne les met pas en ligne). Après une modification de CSS ou de JS, augmenter le numéro `?v=` dans `index.html` pour que les téléphones ne gardent pas l'ancienne version en cache.
@@ -30,7 +30,7 @@ Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `s
 - Ajouter un test pour chaque nouvelle fonction ou correction.
 
 ## Ce qui est fait
-- Accueil visiteur : problèmes résolus, comment ça marche, pour qui, tarifs ; FAQ sur une page à part, onglet « FAQ » (aucun chiffre ni témoignage inventé). Connecté : la présentation reste, avec un bandeau personnel en haut, sans tarifs ni formule ; abonnement et « Bien démarrer » dans « Mon espace ».
+- Accueil visiteur : problèmes résolus, comment ça marche, pour qui, tarifs ; FAQ sur une page à part, onglet « FAQ » (aucun chiffre ni témoignage inventé). Connecté : la présentation reste, avec un bandeau personnel en haut, sans tarifs ni formule ; abonnement dans « Mon espace » ; « Bien démarrer » dans le bandeau de l'accueil.
 - Connexion par e-mail et mot de passe. Deux types de comptes : entreprise (essai de 5 jours) et particulier (gratuit, `user_metadata.type = 'particulier'`, aucune entreprise créée, accès seulement à « Mes annonces »). Google : bouton présent, PAS encore configuré dans Supabase.
 - Inscription entreprise : recherche par nom via https://recherche-entreprises.api.gouv.fr (SIRET, adresse, forme juridique).
 - « Mon espace » (4 onglets) : fiche entreprise, devis et factures, catalogue, lignes libres, remise, acompte, TVA par territoire, aperçu, enregistrement en ligne, « Mes documents ».
