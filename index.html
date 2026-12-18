@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261218c">
+<link rel="stylesheet" href="css/style.css?v=20261218f">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -14,12 +14,13 @@
 
 <section id="v-accueil">
 <div id="acc_pub">
+<div class="band" id="acc_band" hidden><div><b id="ab_t">Bonjour</b><span class="note" id="ab_s"></span></div><a class="btn sm" id="ab_go" href="#espace">Aller à mon espace →</a></div>
 <div class="hero">
 <p class="eye">Pour les entreprises du bâtiment et des travaux publics</p>
 <h1>Devis, factures et marchés du BTP, réunis dans une seule application.</h1>
 <p class="s">Pensée pour la Guyane, la Martinique, la Guadeloupe et Saint-Martin. Vous faites vos devis sur le chantier, vous trouvez les appels d’offres de votre territoire et vous préparez vos réponses, depuis votre téléphone.</p>
 <a class="btn" id="h_cta" href="#espace">Essayer gratuitement 5 jours</a>
-<p class="note" style="margin-top:10px">Sans carte bancaire. Sans engagement.</p>
+<p class="note" id="h_note" style="margin-top:10px">Sans carte bancaire. Sans engagement.</p>
 <div class="pills"><span class="pill">Guyane</span><span class="pill">Martinique</span><span class="pill">Guadeloupe</span><span class="pill">Saint-Martin</span></div>
 </div>
 
@@ -47,6 +48,7 @@
 <div><h3>Particuliers</h3><p>Vous avez des travaux à faire ? Publiez votre annonce gratuitement. Les entreprises intéressées vous laissent leurs coordonnées, et vous choisissez qui vous rappelez.</p><p style="margin-top:12px"><a class="btn sm" id="h_part" href="#particulier">Publier une annonce gratuite</a></p></div>
 </div>
 
+<div id="acc_tarifs">
 <h2 class="pt">Des tarifs simples</h2>
 <p class="note" id="p_note" style="text-align:center;margin:-8px 0 18px">5 jours d’essai gratuit sur toutes les formules, sans carte bancaire.</p>
 <div class="plans">
@@ -55,6 +57,8 @@
 <div class="plan"><h3>Équipe</h3><div class="pr">79,99 €<small> /mois</small></div><ul><li>Plusieurs utilisateurs</li><li>Veille des marchés publics et privés</li><li>Alertes par territoire</li></ul><a data-pl="1" data-f="equipe" data-n="Équipe" class="btn o" href="#espace">Essai gratuit 5 jours</a></div>
 </div>
 
+</div>
+<div class="formule-moi" id="acc_formule" hidden><div class="card"><h2>Votre formule</h2><div id="am_abo"></div></div></div>
 <h2 class="pt">Questions fréquentes</h2>
 <div class="faq">
 <details><summary>Faut-il une carte bancaire pour l’essai ?</summary><p>Non. L’essai de 5 jours donne accès à toutes les fonctions. Vous choisissez une formule seulement si vous souhaitez continuer.</p></details>
@@ -67,14 +71,7 @@
 </div>
 </div>
 
-<div id="acc_moi" hidden><main>
-<p class="eye" id="am_eye" style="margin-top:8px">Tableau de bord</p>
-<h1 id="am_t" style="margin:0 0 6px">Bonjour</h1>
-<p class="note" id="am_s" style="margin:0 0 18px"></p>
-<div class="dash" id="am_cartes"></div>
-<div class="card" id="am_abo_c"><h2>Mon abonnement</h2><div id="am_abo"></div></div>
-<div class="card" id="am_aide"><h2>Bien démarrer</h2><ol class="note" id="am_l" style="padding-left:20px;margin:0"></ol></div>
-</main></div>
+
 <footer>BatiDoc · prototype</footer>
 </section>
 
@@ -114,7 +111,7 @@
 <div class="card"><h2>Mes annonces</h2><div id="an_l"></div><p class="note">Les entreprises intéressées apparaissent ici. Une annonce reste en ligne 30 jours au maximum.</p></div>
 </main></section>
 <section id="v-dossier" hidden><main><p><a href="#marches">← Retour aux marchés</a></p><div id="d_c"></div></main></section>
-<section id="v-espace" hidden><main><div class="card noprint" id="abo" hidden></div>
+<section id="v-espace" hidden><main><div class="card noprint" id="abo" hidden></div><div class="card noprint" id="aide_c" hidden><h2>Bien démarrer</h2><ol class="note" id="aide_l" style="padding-left:20px;margin:0"></ol></div>
 <div class="card noprint"><h2>Mon entreprise</h2>
 <div class="row"><div><label>Nom de l’entreprise</label><input id="e_nom" placeholder="SARL Martin Bâtiment"><div id="e_sug" class="sug"></div></div><div><label>SIRET</label><input id="e_siret" inputmode="numeric"></div></div>
 <div class="row"><div><label>Adresse</label><input id="e_adr"></div><div><label>Téléphone</label><input id="e_tel" type="tel"></div><div><label>E-mail</label><input id="e_mail" type="email"></div></div>
@@ -151,9 +148,9 @@
 <script src="js/catalogue.js?v=20261218c"></script>
 <script src="js/devis.js?v=20261218c"></script>
 <script src="js/compte.js?v=20261218c"></script>
-<script src="js/abonnement.js?v=20261218c"></script>
-<script src="js/accueil.js?v=20261218e"></script>
-<script src="js/documents.js?v=20261218c"></script>
+<script src="js/abonnement.js?v=20261218f"></script>
+<script src="js/accueil.js?v=20261218g"></script>
+<script src="js/documents.js?v=20261218f"></script>
 <script src="js/marches.js?v=20261218c"></script>
 <script src="js/annonces.js?v=20261218c"></script>
 <script src="js/dossiers.js?v=20261218c"></script>

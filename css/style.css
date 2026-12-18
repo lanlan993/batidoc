@@ -87,8 +87,6 @@ nav a{white-space:nowrap}nav .sm{display:none}
 .faq details{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 18px;margin-bottom:10px}
 .faq summary{cursor:pointer;font-weight:600}
 .faq p{color:var(--mu);margin:10px 0 0}
-.dash{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:14px}
-.dash a{display:block;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;text-decoration:none;color:var(--tx)}
-.dash a b{display:block;font-family:Fraunces,Georgia,serif;font-size:26px;color:var(--ac);line-height:1.1;margin-bottom:4px}
-.dash a span{font-size:14px;color:var(--mu)}
-.dash a:hover{border-color:var(--ac)}
+.band{max-width:844px;margin:18px auto 0;padding:14px 18px;background:var(--soft);border:1px solid var(--bd);border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.band b{display:block;font-size:17px}.band .note{margin:2px 0 0;display:block}
+.formule-moi{max-width:880px;margin:0 auto;padding:0 18px 40px}

@@ -4,7 +4,7 @@ nextNum=function(){var t=$("type").value.toLowerCase(),n=DOCS.filter(function(x)
 docs=async function(){
  if(!E){$("dl").innerHTML="";return}
  var r=await SB.from("documents").select("id,type,numero,statut,total_ttc,clients(nom)").eq("entreprise_id",E.id).order("created_at",{ascending:false}).limit(50);
- DOCS=r.data||[];
+ DOCS=r.data||[];if(typeof bienDemarrer=="function")bienDemarrer();
  $("dl").innerHTML=DOCS.length?DOCS.map(function(d,i){return'<div class="item"><span>'+(d.statut!="brouillon"&&d.type!="devis"?"🔒 ":"")+(d.type=="facture"?"Facture":"Devis")+' '+esc(d.numero)+'<br><small>'+esc((d.clients&&d.clients.nom)||"Sans client")+' · '+eur(+d.total_ttc)+'</small></span><span><button class="chip" data-o="'+i+'">Ouvrir</button> <button class="x" data-r="'+i+'" aria-label="Supprimer">×</button></span></div>'}).join(""):'<div class="empty">Aucun document enregistré</div>'};
 async function ens(t,nom,x){var q=await SB.from(t).select("id").eq("entreprise_id",E.id).eq("nom",nom).limit(1);if(q.data&&q.data[0])return q.data[0].id;var n=await SB.from(t).insert(Object.assign({entreprise_id:E.id,nom:nom},x||{})).select("id").single();return n.data&&n.data.id}
 $("sv").onclick=async function(){

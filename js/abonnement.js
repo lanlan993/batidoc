@@ -15,7 +15,7 @@ function aboRendu(){var b=$("abo"),a=ABO||{},t="",abonne=a.stripe_subscription_i
  else t='<b>'+(a.statut=="annule"?"Votre abonnement est terminé.":"Votre essai est terminé.")+'</b><br><small class="note">Choisissez une formule pour continuer à utiliser BatiDoc. Sans engagement, résiliable à tout moment.</small>'+boutonsFormules();
  if(abonne)t+='<div style="margin-top:10px"><button type="button" class="btn sm o" data-portail="1">Gérer mon abonnement</button></div><p class="note" style="margin-bottom:0">Changer de formule, mettre à jour la carte, télécharger les factures ou résilier.</p>';
  t+='<p class="note abo-m" role="status" style="margin-bottom:0"></p>';b.innerHTML=t;b.hidden=false;if($("am_abo"))$("am_abo").innerHTML=t;
- ATXT=b.innerText.split("\n")[0];accueilEtat()}
+ ATXT=b.innerText.split("\n")[0];accueilEtat();if(typeof bienDemarrer=="function")bienDemarrer()}
 async function payer(formule,btn){var bx=btn&&btn.closest&&btn.closest("#abo,#am_abo"),m=bx&&bx.querySelector(".abo-m"),old=btn&&btn.textContent;
  if(btn){btn.disabled=true;btn.textContent="Ouverture du paiement…"}
  var r=await SB.functions.invoke("stripe-paiement",{body:formule?{action:"checkout",formule:formule}:{action:"portail"}});
