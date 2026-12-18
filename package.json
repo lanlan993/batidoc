@@ -1,0 +1,14 @@
+{
+  "name": "batidoc",
+  "private": true,
+  "description": "BatiDoc : devis, factures et marchés pour le BTP aux Antilles-Guyane",
+  "scripts": {
+    "test": "playwright test --project=hors-ligne",
+    "test:complet": "playwright test",
+    "serveur": "node tests/serveur.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@supabase/supabase-js": "2.45.4"
+  }
+}

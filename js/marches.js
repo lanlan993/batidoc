@@ -1,0 +1,40 @@
+// BatiDoc — marchés publics et privés, suivi, alertes, « Je suis intéressé », signalements
+function fillM(){var o='<option value="">Tous</option>'+cats.slice(1).map(function(c){return'<option>'+esc(c)+'</option>'}).join("");["m_c","a_c"].forEach(function(i){var v=$(i).value;$(i).innerHTML=o;$(i).value=v})}
+function okurl(u){return/^https?:\/\//.test(u||"")}
+async function marches(){
+ var l=$("m_l");if(!E)return;
+ if(!AB){l.innerHTML='<div class="empty">Votre essai est terminé : choisissez une formule pour accéder aux marchés.</div>';return}
+ var q=SB.from("marches").select("id,type,titre,description,acheteur,commune,territoire,montant_estime,date_limite,url,publie_par").eq("statut","publie").order("date_limite",{ascending:true,nullsFirst:false}).limit(50);
+ if($("m_t").value)q=q.eq("territoire",$("m_t").value);if($("m_ty").value)q=q.eq("type",$("m_ty").value);if($("m_c").value)q=q.contains("corps_metier",[$("m_c").value]);
+ var k=$("m_q").value.trim().replace(/[%,()*]/g," ");if(k)q=q.or("titre.ilike.%"+k+"%,description.ilike.%"+k+"%");
+ var rs=await Promise.all([q,SB.from("marches_suivis").select("marche_id").eq("entreprise_id",E.id),SB.from("marches_interets").select("marche_id").eq("entreprise_id",E.id)]);
+ MK=(rs[0].data||[]).filter(function(m){return m.type!="prive"||!m.date_limite||new Date(m.date_limite)>Date.now()});SU={};IN={};(rs[1].data||[]).forEach(function(x){SU[x.marche_id]=1});(rs[2].data||[]).forEach(function(x){IN[x.marche_id]=1});
+ l.innerHTML=MK.length?MK.map(function(m,i){return'<div class="item" style="cursor:default" id="mk'+i+'"><span><b>'+esc(m.titre)+'</b>'+(m.type=="prive"&&m.description?'<small class="desc">'+esc(m.description.length>220?m.description.slice(0,220)+"…":m.description)+'</small>':'<br>')+'<small>'+(m.type=="public"?"Public":"Privé")+' · '+esc(m.acheteur||"")+' · '+esc(m.commune||m.territoire)+(m.date_limite?' · limite '+new Date(m.date_limite).toLocaleDateString("fr-FR"):"")+(m.montant_estime?' · '+(m.type=="prive"?"budget ":"")+eur(+m.montant_estime):"")+'</small></span><span>'+(okurl(m.url)?'<a href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir</a> ':"")+'<button class="chip'+(SU[m.id]?" on":"")+'" data-s="'+i+'">'+(SU[m.id]?"Suivi":"Suivre")+'</button>'+(m.type!="prive"?'<button class="chip" data-d="'+i+'">Répondre</button>':m.publie_par==S.user.id?'<a class="chip" href="#annonces">Votre annonce</a>':'<button class="chip'+(IN[m.id]?" on":"")+'" data-i="'+i+'">'+(IN[m.id]?"Intéressé ✓":"Je suis intéressé")+'</button><button class="chip" data-sg="'+i+'">Signaler</button>')+'</span></div>'}).join(""):'<div class="empty">'+($("m_ty").value=="prive"?"Aucune annonce privée pour le moment.":"Aucun marché ne correspond à votre recherche.")+'</div>'}
+["m_t","m_ty","m_c"].forEach(function(i){$(i).onchange=marches});
+var mT;$("m_q").oninput=function(){clearTimeout(mT);mT=setTimeout(marches,350)};
+$("m_l").onclick=async function(e){var ds=e.target.dataset;if(ds.d!=null){creerDossier(MK[+ds.d],e.target);return}
+ if(ds.i!=null){interet(+ds.i);return}if(ds.sg!=null){signaler(MK[+ds.sg]);return}if(ds.is!=null){envoyerInteret(+ds.is,e.target);return}if(ds.ic!=null){var f=document.querySelector(".ifo");if(f)f.remove();return}var i=e.target.dataset.s;if(i==null)return;var m=MK[+i];
+ if(SU[m.id])await SB.from("marches_suivis").delete().eq("entreprise_id",E.id).eq("marche_id",m.id);else await SB.from("marches_suivis").insert({entreprise_id:E.id,marche_id:m.id});marches()};
+async function alertes(){if(!E)return;var r=await SB.from("alertes_marches").select("id,nom").eq("entreprise_id",E.id).order("created_at");
+ $("a_l").innerHTML=(r.data||[]).map(function(a){return'<div class="item" style="cursor:default"><span>'+esc(a.nom)+'</span><button class="x" data-a="'+a.id+'" aria-label="Supprimer">×</button></div>'}).join("")||'<div class="empty">Aucune alerte</div>'}
+$("a_ok").onclick=async function(){var t=$("a_t").value,c=$("a_c").value,k=$("a_k").value.split(",").map(function(x){return x.trim()}).filter(Boolean);
+ if(!E||(!t&&!c&&!k.length))return;
+ await SB.from("alertes_marches").insert({entreprise_id:E.id,nom:[t.replace("_"," "),c,k.join(" ")].filter(Boolean).join(" · "),territoires:t?[t]:[],corps_metier:c?[c]:[],mots_cles:k});
+ $("a_k").value="";alertes()};
+$("a_l").onclick=async function(e){var a=e.target.dataset.a;if(a){await SB.from("alertes_marches").delete().eq("id",a);alertes()}};
+document.querySelectorAll("#m_tabs [data-ty]").forEach(function(b){b.onclick=function(){$("m_ty").value=b.dataset.ty;document.querySelectorAll("#m_tabs [data-ty]").forEach(function(x){x.classList.toggle("on",x==b)});marches()}});
+function interet(i){var m=MK[i],old=document.querySelector(".ifo");if(old)old.remove();
+ if(IN[m.id]){if(!confirm("Retirer votre intérêt pour cette annonce ? L’auteur ne verra plus vos coordonnées."))return;
+  SB.from("marches_interets").delete().eq("marche_id",m.id).eq("entreprise_id",E.id).then(function(r){if(!r.error){delete IN[m.id];marches()}});return}
+ var f=document.createElement("div");f.className="ifo";
+ f.innerHTML='<p class="note" style="margin-top:0">L’auteur de l’annonce verra le nom de votre entreprise, votre SIRET et les coordonnées ci-dessous.</p><div class="row"><div><label>Téléphone</label><input id="if_t" type="tel" maxlength="40" value="'+esc(E.telephone||"")+'"></div><div><label>E-mail</label><input id="if_e" type="email" maxlength="200" value="'+esc(E.email||"")+'"></div></div><label>Message (facultatif)</label><textarea id="if_m" maxlength="1000" placeholder="Ex. : disponible dès la semaine prochaine pour une visite."></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" data-is="'+i+'" type="button">Envoyer mes coordonnées</button><button class="btn sm o" data-ic="1" type="button">Annuler</button></div><p class="note" id="if_msg"></p>';
+ $("mk"+i).after(f);$("if_t").focus()}
+async function envoyerInteret(i,btn){var m=MK[i],t=$("if_t").value.trim(),em=$("if_e").value.trim(),x=$("if_msg");
+ if(!telOk(t)&&!mailOk(em)){x.textContent="Indiquez au moins un téléphone ou un e-mail valide.";return}
+ if(em&&!mailOk(em)){x.textContent="L’adresse e-mail ne semble pas valide.";return}
+ btn.disabled=true;var r=await SB.from("marches_interets").insert({marche_id:m.id,entreprise_id:E.id,telephone:t||null,email:em||null,message:$("if_m").value.trim()||null});btn.disabled=false;
+ if(r.error){x.textContent="Envoi impossible. Réessayez.";return}
+ IN[m.id]=1;marches()}
+async function signaler(m){var mo=prompt("Pourquoi signalez-vous cette annonce ? (fausse annonce, contenu inapproprié, coordonnées personnelles…)");if(mo==null)return;
+ var r=await SB.from("marches_signalements").insert({marche_id:m.id,motif:mo.slice(0,500)});
+ alert(r.error?(/duplicate|unique/i.test(r.error.message)?"Vous avez déjà signalé cette annonce.":"Signalement impossible. Réessayez."):"Merci. L’annonce a été signalée. Elle sera masquée si plusieurs personnes la signalent.")}

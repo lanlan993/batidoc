@@ -1,0 +1,36 @@
+// BatiDoc — devis et factures enregistrés en ligne, émission des factures
+save=function(){if(!E)return;clearTimeout(T);T=setTimeout(function(){var o={};P.forEach(function(p){o[COL[p]]=$("e_"+p).value});if(EF)o.forme_juridique=EF;SB.from("entreprises").update(o).eq("id",E.id).then(function(){})},800)};
+nextNum=function(){var t=$("type").value.toLowerCase(),n=DOCS.filter(function(x){return x.type==t}).length+1;return(t=="facture"?"F":"D")+"-2026-"+("00"+n).slice(-3)};
+docs=async function(){
+ if(!E){$("dl").innerHTML="";return}
+ var r=await SB.from("documents").select("id,type,numero,statut,total_ttc,clients(nom)").eq("entreprise_id",E.id).order("created_at",{ascending:false}).limit(50);
+ DOCS=r.data||[];
+ $("dl").innerHTML=DOCS.length?DOCS.map(function(d,i){return'<div class="item"><span>'+(d.statut!="brouillon"&&d.type!="devis"?"🔒 ":"")+(d.type=="facture"?"Facture":"Devis")+' '+esc(d.numero)+'<br><small>'+esc((d.clients&&d.clients.nom)||"Sans client")+' · '+eur(+d.total_ttc)+'</small></span><span><button class="chip" data-o="'+i+'">Ouvrir</button> <button class="x" data-r="'+i+'" aria-label="Supprimer">×</button></span></div>'}).join(""):'<div class="empty">Aucun document enregistré</div>'};
+async function ens(t,nom,x){var q=await SB.from(t).select("id").eq("entreprise_id",E.id).eq("nom",nom).limit(1);if(q.data&&q.data[0])return q.data[0].id;var n=await SB.from(t).insert(Object.assign({entreprise_id:E.id,nom:nom},x||{})).select("id").single();return n.data&&n.data.id}
+$("sv").onclick=async function(){
+ var b=$("sv"),k=calc();
+ if(LK){b.textContent="Facture émise : non modifiable";setTimeout(function(){b.textContent="Enregistrer ce document"},2500);return}
+ if(!E||!AB){b.textContent="Abonnement requis";setTimeout(function(){b.textContent="Enregistrer ce document"},2000);return}
+ b.textContent="Enregistrement…";
+ var cn=$("cli").value.trim(),ch=$("cha").value.trim(),cid=cn?await ens("clients",cn):null,hid=ch?await ens("chantiers",ch,{client_id:cid,territoire:TERR[$("terr").selectedIndex]}):null;
+ var d={entreprise_id:E.id,client_id:cid,chantier_id:hid,type:$("type").value.toLowerCase(),numero:$("num").value,territoire:TERR[$("terr").selectedIndex],taux_tva:k.t,remise_pct:k.r,acompte_pct:+$("aco").value||0,total_ht:r2(k.ht),total_tva:r2(k.tv),total_ttc:r2(k.ttc),notes:$("notes").value};
+ var r=await SB.from("documents").upsert(d,{onConflict:"entreprise_id,type,numero"}).select("id").single();
+ if(r.error){b.textContent=/émise/.test(r.error.message)?"Document verrouillé":"Erreur, réessayez";setTimeout(function(){b.textContent="Enregistrer ce document"},2500);return}
+ await SB.from("lignes_document").delete().eq("document_id",r.data.id);
+ if(L.length)await SB.from("lignes_document").insert(L.map(function(l,i){return{document_id:r.data.id,position:i,designation:l.l,unite:l.u,quantite:l.q,prix_unitaire:l.p}}));
+ await docs();b.textContent="Enregistré ✓";setTimeout(function(){b.textContent="Enregistrer ce document"},1500)};
+$("dl").onclick=async function(e){
+ var o=e.target.dataset.o,r=e.target.dataset.r;
+ if(o!=null){var f=(await SB.from("documents").select("*,clients(nom),chantiers(nom),lignes_document(*)").eq("id",DOCS[+o].id).single()).data;
+  $("type").value=f.type=="facture"?"Facture":"Devis";$("num").value=f.numero;$("cli").value=f.clients?f.clients.nom:"";$("cha").value=f.chantiers?f.chantiers.nom:"";$("terr").selectedIndex=Math.max(0,TERR.indexOf(f.territoire));$("tva").value=String(+f.taux_tva);$("rem").value=+f.remise_pct;$("aco").value=+f.acompte_pct;$("notes").value=f.notes||"";LK=f.type!="devis"&&f.statut!="brouillon";
+  L=f.lignes_document.sort(function(a,b){return a.position-b.position}).map(function(l){return{l:l.designation,u:l.unite,p:+l.prix_unitaire,q:+l.quantite}});lines();scrollTo({top:0,behavior:"smooth"})}
+ if(r!=null){await SB.from("documents").delete().eq("id",DOCS[+r].id);docs()}};
+$("nw").addEventListener("click",function(){LK=false;$("notes").value=""});
+var emT;function emR(){var b=$("em");b.dataset.c="";b.textContent="Émettre la facture"}
+$("em").onclick=async function(){var b=$("em");
+ if($("type").value!="Facture"){b.textContent="Réservé aux factures";setTimeout(emR,2000);return}
+ if(LK){b.textContent="Déjà émise";setTimeout(emR,2000);return}
+ if(b.dataset.c!="1"){b.dataset.c="1";b.textContent="Confirmer : plus modifiable";emT=setTimeout(emR,4000);return}
+ clearTimeout(emT);emR();await $("sv").onclick();
+ var r=await SB.from("documents").update({statut:"envoye"}).eq("entreprise_id",E.id).eq("type","facture").eq("numero",$("num").value);
+ if(!r.error){LK=true;await docs();b.textContent="Facture émise 🔒";setTimeout(emR,2500)}};

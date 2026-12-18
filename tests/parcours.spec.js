@@ -1,0 +1,100 @@
+// Parcours complets sur la vraie base Supabase, avec des comptes jetables
+// (adresses test.batidoc.…@example.com). Chaque compte est supprimé à la fin,
+// même si le test échoue, grâce à la fonction supprimer_compte_test().
+const { test, expect } = require('@playwright/test');
+const path = require('path');
+const MDP = 'TestBatidoc!2026x';
+
+const nouveaux = [];
+async function inscrire(page, type, nom) {
+  const email = `test.batidoc.${type}.${Date.now()}${Math.floor(Math.random() * 1e4)}@example.com`;
+  page.on('dialog', d => d.type() === 'prompt' ? d.accept('Test de signalement') : d.accept());
+  await page.route(/recherche-entreprises/, r => r.abort());
+  await page.goto(type === 'part' ? '/#particulier' : '/#connexion');
+  await page.fill('#c_nom', nom); await page.fill('#c_mail', email); await page.fill('#c_pw', MDP);
+  await page.click('#c_up');
+  await expect(page).toHaveURL(type === 'part' ? /#annonces$/ : /#espace$/, { timeout: 20_000 });
+  nouveaux.push(page);
+  if (type === 'ent') await expect.poll(() => page.evaluate(() => !!E && AB), { timeout: 20_000 }).toBe(true);
+  return email;
+}
+test.afterEach(async () => {
+  for (const p of nouveaux.splice(0)) {
+    const r = await p.evaluate(async () => (await SB.rpc('supprimer_compte_test')).error?.message || 'ok').catch(e => e.message);
+    expect(r, 'suppression du compte de test').toBe('ok');
+  }
+});
+
+test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression', async ({ page }) => {
+  await inscrire(page, 'ent', 'Entreprise Test Claude');
+  await page.goto('/#marches');
+  await page.click('#m_tabs [data-ty="public"]');
+  await page.locator('#m_l [data-d]').first().click();
+  await expect(page).toHaveURL(/#dossier$/);
+  await expect(page.locator('#d_c input[type=checkbox]')).toHaveCount(15);
+
+  await page.locator('#d_c [data-f="0"]').check();
+  await expect(page.locator('#d_c')).toContainText('1 pièce(s) obligatoire(s) prête(s) sur 11');
+  await page.selectOption('#d_st', 'depose');
+  await expect(page.locator('#d_m')).toHaveText('Statut enregistré ✓');
+  await page.fill('#d_n', 'Visite de site obligatoire ?'); await page.locator('#d_st').focus();
+  await expect(page.locator('#d_m')).toHaveText('Notes enregistrées ✓');
+  await page.locator('#d_c [data-u="1"]').setInputFiles(path.join(__dirname, 'fichiers', 'piece.txt'));
+  await expect(page.locator('#d_c [data-o]')).toHaveText('Ouvrir « piece.txt »');
+  const contenu = await page.evaluate(async () => { const s = await SB.storage.from('dossiers').createSignedUrl(PC[1].fichier_path, 60); return (await fetch(s.data.signedUrl)).text(); });
+  expect(contenu).toContain('Pièce de test BatiDoc');
+
+  await page.reload();
+  await expect(page.locator('#d_st')).toHaveValue('depose');
+  await expect(page.locator('#d_n')).toHaveValue('Visite de site obligatoire ?');
+  await expect(page.locator('#d_c [data-f="0"]')).toBeChecked();
+  await page.locator('#d_c [data-x]').click();
+  await expect(page.locator('#d_c [data-o]')).toHaveCount(0);
+
+  await page.locator('#d_c [data-q]').click();
+  await expect(page).toHaveURL(/#espace$/);
+  await expect(page.locator('#type')).toHaveValue('Devis');
+  await expect(page.locator('#cha')).not.toHaveValue('');
+
+  await page.goto('/#marches');
+  await page.locator('#ds_l [data-g]').click();
+  await page.locator('#d_c [data-del]').click();
+  await expect(page).toHaveURL(/#marches$/);
+  await expect(page.locator('#ds_l')).toContainText('Aucun dossier');
+});
+
+test('annonce privée : un particulier publie, une entreprise est intéressée', async ({ browser }) => {
+  const P = await (await browser.newContext()).newPage();
+  const E = await (await browser.newContext()).newPage();
+  const titre = 'Test BatiDoc ' + Date.now() + ' : terrasse carrelée';
+
+  await inscrire(P, 'part', 'Marie Test');
+  await expect(P.locator('#n_m')).toBeHidden(); await expect(P.locator('#n_p')).toBeVisible();
+  await P.fill('#an_ti', titre); await P.fill('#an_co', 'Le Lamentin');
+  await P.fill('#an_d', 'Annonce de test automatique.'); await P.fill('#an_b', '3000');
+  await P.click('#an_ok');
+  await expect(P.locator('#an_m')).toContainText('Annonce publiée');
+  await P.goto('/#marches'); await expect(P).toHaveURL(/#annonces$/);
+
+  await inscrire(E, 'ent', 'Entreprise Test Claude');
+  await E.goto('/#marches'); await E.click('#m_tabs [data-ty="prive"]');
+  const annonce = E.locator('#m_l .item', { hasText: titre });
+  await expect(annonce).toContainText('budget 3 000,00 €');
+  await annonce.locator('[data-i]').click();
+  await E.fill('#if_t', '0596 00 00 00'); await E.fill('#if_e', 'contact@entreprise-test.example'); await E.fill('#if_m', 'Disponible lundi.');
+  await E.locator('[data-is]').click();
+  await expect(annonce.locator('[data-i]')).toHaveText('Intéressé ✓');
+  await annonce.locator('[data-sg]').click();
+  await E.click('#m_tabs [data-ty="public"]');
+  await expect(E.locator('#m_l .item', { hasText: titre })).toHaveCount(0);
+
+  await P.reload();
+  await expect(P.locator('#an_l .int')).toContainText('Entreprise Test Claude');
+  await expect(P.locator('#an_l .int a[href^="tel:"]')).toHaveAttribute('href', 'tel:0596000000');
+  await P.locator('#an_l [data-cl]').click();
+  await expect(P.locator('#an_l')).toContainText('Terminée');
+  await E.click('#m_tabs [data-ty="prive"]');
+  await expect(E.locator('#m_l .item', { hasText: titre })).toHaveCount(0);
+  await P.locator('#an_l [data-rm]').click();
+  await expect(P.locator('#an_l')).toContainText('Aucune annonce');
+});

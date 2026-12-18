@@ -1,0 +1,81 @@
+// Tests sans Internet : la bibliothèque Supabase est servie depuis node_modules
+// et la base de données est coupée, comme pour un visiteur non connecté.
+const { test, expect } = require('@playwright/test');
+const path = require('path');
+const SUPABASE_JS = path.join(__dirname, '..', 'node_modules/@supabase/supabase-js/dist/umd/supabase.js');
+
+let erreurs;
+test.beforeEach(async ({ page }) => {
+  erreurs = [];
+  page.on('pageerror', e => erreurs.push(e.message));
+  await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/, r => r.fulfill({ path: SUPABASE_JS, contentType: 'text/javascript' }));
+  await page.route(/supabase\.co|recherche-entreprises|fonts\.(googleapis|gstatic)/, r => r.abort());
+});
+test.afterEach(() => expect(erreurs, 'erreurs JavaScript').toEqual([]));
+
+test('l’accueil s’affiche et tous les fichiers se chargent', async ({ page }) => {
+  const manquants = [];
+  page.on('response', r => { if (r.url().startsWith('http://localhost') && r.status() >= 400) manquants.push(r.url()); });
+  await page.goto('/');
+  await expect(page.locator('#v-accueil')).toBeVisible();
+  await expect(page.locator('h1')).toContainText('Vos devis et factures');
+  await expect(page.locator('#h_part')).toHaveAttribute('href', '#particulier');
+  expect(manquants).toEqual([]);
+});
+
+test('le catalogue contient 121 prestations dans 18 corps de métier', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => ({ n: C.length, cats: cats.length - 1 }));
+  expect(r).toEqual({ n: 121, cats: 18 });
+});
+
+test('calcul d’un devis : remise, TVA et acompte', async ({ page }) => {
+  await page.goto('/');
+  const k = await page.evaluate(() => {
+    L = [{ l: 'Carrelage', u: 'm²', p: 100, q: 2 }];
+    $('rem').value = '10'; $('tva').value = '8.5'; $('aco').value = '30';
+    const r = calc(); return { ht: r.ht, tva: r.tv, ttc: r.ttc, acompte: r.a };
+  });
+  expect(k.ht).toBeCloseTo(180, 2);
+  expect(k.tva).toBeCloseTo(15.3, 2);
+  expect(k.ttc).toBeCloseTo(195.3, 2);
+  expect(k.acompte).toBeCloseTo(58.59, 2);
+});
+
+test('TVA par défaut selon le territoire', async ({ page }) => {
+  await page.goto('/');
+  const t = await page.evaluate(() => [0, 1, 2, 3].map(i => { $('terr').selectedIndex = i; $('terr').onchange(); return $('terr').options[i].text + ' ' + $('tva').value; }));
+  expect(t).toEqual(['Martinique 8.5', 'Guadeloupe 8.5', 'Guyane 0', 'Saint-Martin 0']);
+});
+
+test('les pages réservées demandent de se connecter', async ({ page }) => {
+  for (const h of ['#espace', '#marches', '#dossier', '#annonces']) {
+    await page.goto('/' + h);
+    await expect(page.locator('#v-connexion'), h).toBeVisible();
+    await expect(page.locator('#v-accueil'), h).toBeHidden();
+  }
+});
+
+test('« Publier une annonce gratuite » ouvre l’inscription particulier', async ({ page }) => {
+  await page.goto('/');
+  await page.click('#h_part');
+  await expect(page.locator('#c_who .on')).toHaveText('Un particulier');
+  await expect(page.locator('#c_nl')).toContainText('Votre nom');
+  await page.click('#c_who [data-w="e"]');
+  await expect(page.locator('#c_nl')).toContainText('Nom de l’entreprise');
+});
+
+test('le menu tient sur un petit téléphone, connecté ou non', async ({ page }) => {
+  for (const w of [320, 360, 390]) {
+    await page.setViewportSize({ width: w, height: 700 });
+    await page.goto('/');
+    await page.evaluate(() => { $('out').hidden = false; $('n_m').hidden = false; });
+    const d = await page.evaluate(() => { const n = document.querySelector('nav'); return n.scrollWidth - n.clientWidth; });
+    expect(d, 'débordement à ' + w + ' px').toBeLessThanOrEqual(0);
+  }
+});
+
+test('le texte saisi est neutralisé avant affichage', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.evaluate(() => esc('<img src=x onerror="alert(1)">'))).toBe('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
+});

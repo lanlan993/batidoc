@@ -1,0 +1,15 @@
+# Lance les tests hors ligne à chaque envoi sur GitHub.
+# Résultat visible dans l'onglet « Actions » du dépôt (coche verte ou croix rouge).
+name: Tests
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
