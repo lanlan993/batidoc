@@ -18,7 +18,7 @@ async function remplirAccueil(){
   if(!E){$("am_s").textContent="Chargement de votre espace…";return}
   $("am_t").textContent="Bonjour, "+(E.nom||"bienvenue");
   var a=ABO||{},j=a.essai_fin?Math.max(1,Math.ceil((new Date(a.essai_fin)-Date.now())/864e5)):0;
-  $("am_s").textContent=!AB?"Votre accès est suspendu : choisissez une formule ci-dessous pour continuer.":a.statut=="essai"&&!a.stripe_subscription_id?"Essai gratuit : "+j+" "+pl(j,"jour restant","jours restants")+", toutes les fonctions sont ouvertes.":"Formule "+(NOMF[a.formule]||"")+(a.statut=="impaye"?" · paiement à régulariser":"");
+  $("am_s").textContent=!AB?"Votre accès est suspendu : choisissez une formule ci-dessous pour continuer.":a.statut=="essai"&&!a.stripe_subscription_id?"Essai gratuit : "+j+" "+pl(j,"jour restant","jours restants")+", toutes les fonctions sont ouvertes.":"Formule "+(NOMF[a.formule]||"")+(a.statut=="impaye"?" · paiement à régulariser":a.statut=="essai"?" · essai gratuit jusqu’au "+dateFr(a.essai_fin):a.periode_fin?" · prochain prélèvement le "+dateFr(a.periode_fin):"");
   $("am_abo_c").hidden=false;
   var dv=DOCS.filter(function(d){return d.type=="devis"}).length,fa=DOCS.filter(function(d){return d.type=="facture"}).length;
   var q=[SB.from("marches").select("id",{count:"exact",head:true}).eq("type","public").eq("statut","publie").gt("date_limite",new Date().toISOString())];

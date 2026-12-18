@@ -65,7 +65,7 @@ Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après cha
 - Activer la protection contre les mots de passe compromis (Supabase, Authentication).
 
 ## À faire, dans l'ordre conseillé
-1. Stripe : l'utilisateur doit créer son compte et ranger la clé de test dans les secrets Supabase ; puis tester un paiement avec la carte 4242 4242 4242 4242. Passer en mode réel (clé `sk_live_…`) seulement après validation.
+1. Stripe en mode test : clé rangée, paiement test validé le 18/12/2026 (abonnement Équipe de l'utilisateur, essai jusqu'au 23/12). Avant le mode réel (clé `sk_live_…`, à remplacer dans les secrets Supabase) : faire valider la TVA de l'abonnement, construire l'export PDF (formule Pro) et l'invitation d'utilisateurs (formule Équipe). Les tests créent des clients Stripe de test : sans conséquence.
 2. Connexion Google (identifiants OAuth Google dans Supabase).
 3. Alertes par e-mail (marchés et entreprises intéressées par une annonce), suivi des corrections d'avis BOAMP.
 4. Avoirs, export PDF propre, mentions légales complètes, numérotation sans trou. Facturation électronique obligatoire à partir de septembre 2026 : à étudier.
