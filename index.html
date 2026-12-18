@@ -87,7 +87,7 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px}
 <p class="eye">Pour les entreprises du bâtiment et des travaux publics</p>
 <h1>Vos devis et factures, en toute sérénité.</h1>
 <p class="s">Choisissez une prestation, le prix est déjà proposé. Vous gardez la main, nous nous occupons du reste.</p>
-<a class="btn" href="#espace">Essayer gratuitement 5 jours</a>
+<a class="btn" id="h_cta" href="#espace">Essayer gratuitement 5 jours</a>
 <div class="pills"><span class="pill">Guyane</span><span class="pill">Martinique</span><span class="pill">Guadeloupe</span><span class="pill">Saint-Martin</span></div>
 </div>
 <div class="feat">
@@ -96,11 +96,11 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px}
 <div><h3>Un abonnement clair</h3><p>Un prix mensuel simple, sans frais cachés. Vous choisissez la formule qui vous correspond.</p></div>
 </div>
 <h2 class="pt">Des tarifs simples</h2>
-<p class="note" style="text-align:center;margin:-8px 0 18px">5 jours d’essai gratuit sur toutes les formules.</p>
+<p class="note" id="p_note" style="text-align:center;margin:-8px 0 18px">5 jours d’essai gratuit sur toutes les formules.</p>
 <div class="plans">
-<div class="plan"><h3>Essentiel</h3><div class="pr">29,99 €<small> /mois</small></div><ul><li>1 utilisateur</li><li>10 documents par mois</li><li>Catalogue complet</li></ul><a class="btn o" href="#espace">Essai gratuit 5 jours</a></div>
-<div class="plan hl"><h3>Pro</h3><div class="pr">49,99 €<small> /mois</small></div><ul><li>Documents illimités</li><li>Clients et chantiers enregistrés</li><li>Export PDF</li></ul><a class="btn" href="#espace">Essayer Pro 5 jours</a></div>
-<div class="plan"><h3>Équipe</h3><div class="pr">79,99 €<small> /mois</small></div><ul><li>Plusieurs utilisateurs</li><li>Veille des marchés publics et privés</li><li>Alertes par territoire</li></ul><a class="btn o" href="#espace">Essai gratuit 5 jours</a></div>
+<div class="plan"><h3>Essentiel</h3><div class="pr">29,99 €<small> /mois</small></div><ul><li>1 utilisateur</li><li>10 documents par mois</li><li>Catalogue complet</li></ul><a data-pl="1" class="btn o" href="#espace">Essai gratuit 5 jours</a></div>
+<div class="plan hl"><h3>Pro</h3><div class="pr">49,99 €<small> /mois</small></div><ul><li>Documents illimités</li><li>Clients et chantiers enregistrés</li><li>Export PDF</li></ul><a data-pl="1" class="btn" href="#espace">Essayer Pro 5 jours</a></div>
+<div class="plan"><h3>Équipe</h3><div class="pr">79,99 €<small> /mois</small></div><ul><li>Plusieurs utilisateurs</li><li>Veille des marchés publics et privés</li><li>Alertes par territoire</li></ul><a data-pl="1" class="btn o" href="#espace">Essai gratuit 5 jours</a></div>
 </div>
 <footer>BatiDoc · prototype</footer>
 </section>
@@ -242,7 +242,16 @@ var SB=supabase.createClient("https://mojkugqpxlkkirxkmxcx.supabase.co","eyJhbGc
 var S=null,E=null,AB=false,BT=0,LK=false,MK=[],SU={},EF="",PK={},DOCS=[],T,TERR=["martinique","guadeloupe","guyane","saint_martin"],COL={nom:"nom",siret:"siret",adr:"adresse",tel:"telephone",mail:"email",ass:"assurance_decennale"};
 function msg(t){$("cmsg").textContent=t}
 function r2(x){return Math.round(x*100)/100}
-route=function(){var h=location.hash,a=!!S,e=h=="#espace"&&a,m=h=="#marches"&&a,d=h=="#dossier"&&a,c=h=="#connexion"||((h=="#espace"||h=="#marches"||h=="#dossier")&&!a);$("v-espace").hidden=!e;$("v-marches").hidden=!m;$("v-dossier").hidden=!d;$("v-connexion").hidden=!c;$("v-accueil").hidden=e||m||d||c;$("out").hidden=!a;$("n_m").hidden=!a;var cur_=(e?"n_e":(m||d)?"n_m":(c?"":"n_a"));["n_a","n_e","n_m"].forEach(function(i){$(i).classList.toggle("on",i==cur_);if(i==cur_)$(i).setAttribute("aria-current","page");else $(i).removeAttribute("aria-current")});if(m&&E){marches();alertes();dossiers()}if(d&&E)ouvrirDossier();scrollTo(0,0)};
+var ATXT="";
+function accueilEtat(){
+ var a=!!S,h=$("h_cta"),pn=$("p_note");
+ h.textContent=a?"Accéder à mon espace":"Essayer gratuitement 5 jours";
+ pn.textContent=a?(ATXT||"Vous êtes connecté."):"5 jours d’essai gratuit sur toutes les formules.";
+ document.querySelectorAll("[data-pl]").forEach(function(b){
+  if(!b.dataset.t)b.dataset.t=b.textContent;
+  if(a){b.textContent="Bientôt disponible";b.setAttribute("aria-disabled","true");b.removeAttribute("href");b.style.opacity=".55";b.style.pointerEvents="none"}
+  else{b.textContent=b.dataset.t;b.setAttribute("href","#espace");b.removeAttribute("aria-disabled");b.style.opacity="";b.style.pointerEvents=""}})}
+route=function(){var h=location.hash,a=!!S,e=h=="#espace"&&a,m=h=="#marches"&&a,d=h=="#dossier"&&a,c=h=="#connexion"||((h=="#espace"||h=="#marches"||h=="#dossier")&&!a);$("v-espace").hidden=!e;$("v-marches").hidden=!m;$("v-dossier").hidden=!d;$("v-connexion").hidden=!c;$("v-accueil").hidden=e||m||d||c;$("out").hidden=!a;$("n_m").hidden=!a;var cur_=(e?"n_e":(m||d)?"n_m":(c?"":"n_a"));["n_a","n_e","n_m"].forEach(function(i){$(i).classList.toggle("on",i==cur_);if(i==cur_)$(i).setAttribute("aria-current","page");else $(i).removeAttribute("aria-current")});if(m&&E){marches();alertes();dossiers()}if(d&&E)ouvrirDossier();accueilEtat();scrollTo(0,0)};
 SB.auth.onAuthStateChange(function(ev,s){S=s;if(s){if(!BT){BT=1;setTimeout(boot,0)}}else{E=null;AB=false;BT=0}route()});
 async function boot(){
  var m=await SB.from("membres").select("entreprise_id").limit(1),id=m.data&&m.data[0]&&m.data[0].entreprise_id;
@@ -255,10 +264,10 @@ async function boot(){
  if(c.data&&c.data.length){C=c.data.map(function(x){return[x.corps_metier,x.designation,x.unite,+x.prix_indicatif]});cats=["Tous"].concat(C.map(function(x){return x[0]}).filter(function(v,i,a){return a.indexOf(v)==i}));cur="Tous";chips();cat()}
  var a=await SB.from("abonnements").select("statut,essai_fin").eq("entreprise_id",id).single(),ok=await SB.rpc("acces_actif",{eid:id});
  AB=!!ok.data;var b=$("abo");b.hidden=false;
- if(!AB)b.textContent="Votre essai est terminé. Choisissez une formule pour continuer à enregistrer vos documents.";
- else if(a.data&&a.data.statut=="essai")b.textContent="Essai gratuit : "+Math.max(1,Math.ceil((new Date(a.data.essai_fin)-Date.now())/864e5))+" jour(s) restant(s), avec accès à toutes les fonctions.";
+ if(!AB){b.textContent="Votre essai est terminé. Choisissez une formule pour continuer à enregistrer vos documents.";ATXT=b.textContent}
+ else if(a.data&&a.data.statut=="essai"){b.textContent="Essai gratuit : "+Math.max(1,Math.ceil((new Date(a.data.essai_fin)-Date.now())/864e5))+" jour(s) restant(s), avec accès à toutes les fonctions.";ATXT=b.textContent}
  else b.hidden=true;
- await docs();$("num").value=nextNum();tot();fillM();if(location.hash=="#marches"){marches();alertes();dossiers()}if(location.hash=="#dossier")ouvrirDossier()}
+ await docs();$("num").value=nextNum();tot();fillM();accueilEtat();if(location.hash=="#marches"){marches();alertes();dossiers()}if(location.hash=="#dossier")ouvrirDossier()}
 save=function(){if(!E)return;clearTimeout(T);T=setTimeout(function(){var o={};P.forEach(function(p){o[COL[p]]=$("e_"+p).value});if(EF)o.forme_juridique=EF;SB.from("entreprises").update(o).eq("id",E.id).then(function(){})},800)};
 nextNum=function(){var t=$("type").value.toLowerCase(),n=DOCS.filter(function(x){return x.type==t}).length+1;return(t=="facture"?"F":"D")+"-2026-"+("00"+n).slice(-3)};
 docs=async function(){
