@@ -7,8 +7,7 @@ function remplirAccueil(){
  var moi=!!S,p=estPart(),md=(moi&&S.user&&S.user.user_metadata)||{};
  $("acc_band").hidden=!moi;$("h_note").hidden=moi;$("acc_tarifs").hidden=moi;
  if(!moi)return;
- if(p){$("ab_t").textContent="Bonjour"+(md.nom?" "+md.nom.split(" ")[0]:"");$("ab_s").textContent="Publiez vos travaux et retrouvez les entreprises intéressées.";$("ab_go").textContent="Mes annonces →";$("ab_go").setAttribute("href","#annonces");return}
- $("ab_go").textContent="Aller à mon espace →";$("ab_go").setAttribute("href","#espace");
+ if(p){$("ab_t").textContent="Bonjour"+(md.nom?" "+md.nom.split(" ")[0]:"");$("ab_s").textContent="Publiez vos travaux et retrouvez les entreprises intéressées.";return}
  if(!E){$("ab_t").textContent="Bonjour";$("ab_s").textContent="Chargement de votre espace…";return}
  $("ab_t").textContent="Bonjour, "+(E.nom||"bienvenue");$("ab_s").textContent=AB?"Vos devis, factures et marchés vous attendent dans votre espace.":"Votre accès est suspendu : rendez-vous dans « Mon espace » pour le rétablir."}
 function bienDemarrer(){var aide=[];if(!$("aide_l"))return;if(!E||estPart()){$("aide_c").hidden=true;return}
