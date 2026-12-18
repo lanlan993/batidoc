@@ -94,3 +94,8 @@ nav a{white-space:nowrap}nav .sm{display:none}
 .faq-page{max-width:760px}.faq-page .faq{padding:0 0 8px}.faq-page a{color:var(--ac);text-decoration:none;font-weight:600}
 @media(max-width:359px){nav a{padding:6px 5px;font-size:12.5px}.logo{font-size:17px}header{gap:4px}}
 footer a{color:var(--ac);text-decoration:none;font-weight:600}
+.es-off{display:none!important}
+#v-espace main>.es-tabs{grid-column:1/-1;margin-bottom:16px}
+#v-espace main>#prev{grid-row:2/span 30}
+#v-espace main.es-un{display:block;max-width:760px}
+@media print{.es-off#prev{display:block!important}}

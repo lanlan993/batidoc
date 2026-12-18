@@ -107,6 +107,18 @@ test('annonce privée : un particulier publie, une entreprise est intéressée',
 
 test('abonnement : l’essai propose les 3 formules et le paiement répond', async ({ page }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
+  // « Mon espace » rangé en onglets : une seule rubrique à la fois
+  await expect(page.locator('#es_tabs [data-es]')).toHaveCount(4);
+  await expect(page.locator('#prev')).toBeVisible();
+  await expect(page.locator('#abo')).toBeHidden();
+  await page.click('#es_tabs [data-es="ent"]');
+  await expect(page.locator('#e_nom')).toBeVisible();
+  await expect(page.locator('#prev')).toBeHidden();
+  await page.click('#es_tabs [data-es="docs"]');
+  await expect(page.locator('#dl')).toBeVisible();
+  await expect(page.locator('#e_nom')).toBeHidden();
+  await page.click('#es_tabs [data-es="abo"]');
+  await expect(page.locator('#abo')).toBeVisible();
   await expect(page.locator('#abo')).toContainText('Essai gratuit : 5 jours restants');
   await expect(page.locator('#abo [data-payer]')).toHaveCount(3);
   await expect(page.locator('#aide_l')).toContainText('premier devis');

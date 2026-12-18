@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261218l">
+<link rel="stylesheet" href="css/style.css?v=20261218m">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -113,49 +113,51 @@
 <div class="card"><h2>Mes annonces</h2><div id="an_l"></div><p class="note">Les entreprises intéressées apparaissent ici. Une annonce reste en ligne 30 jours au maximum.</p></div>
 </main></section>
 <section id="v-dossier" hidden><main><p><a href="#marches">← Retour aux marchés</a></p><div id="d_c"></div></main></section>
-<section id="v-espace" hidden><main><div class="card noprint" id="abo" hidden></div><div class="card noprint" id="aide_c" hidden><h2>Bien démarrer</h2><ol class="note" id="aide_l" style="padding-left:20px;margin:0"></ol></div>
-<div class="card noprint"><h2>Mon entreprise</h2>
+<section id="v-espace" hidden><main><div class="tabs es-tabs noprint" id="es_tabs" role="tablist" aria-label="Rubriques de mon espace"><button type="button" class="chip on" data-es="doc" role="tab">Nouveau document</button><button type="button" class="chip" data-es="docs" role="tab">Mes documents</button><button type="button" class="chip" data-es="ent" role="tab">Mon entreprise</button><button type="button" class="chip" data-es="abo" role="tab">Abonnement</button></div><div class="card noprint" id="abo" data-es="abo" hidden></div><div class="card noprint" id="aide_c" data-es="abo" hidden><h2>Bien démarrer</h2><ol class="note" id="aide_l" style="padding-left:20px;margin:0"></ol></div>
+<div class="card noprint" data-es="ent"><h2>Mon entreprise</h2>
 <div class="row"><div><label>Nom de l’entreprise</label><input id="e_nom" placeholder="SARL Martin Bâtiment"><div id="e_sug" class="sug"></div></div><div><label>SIRET</label><input id="e_siret" inputmode="numeric"></div></div>
 <div class="row"><div><label>Adresse</label><input id="e_adr"></div><div><label>Téléphone</label><input id="e_tel" type="tel"></div><div><label>E-mail</label><input id="e_mail" type="email"></div></div>
 <label>Assurance décennale (assureur et n° de contrat)</label><input id="e_ass">
-<p class="note">Ces informations restent sur votre appareil.</p></div>
+<p class="note">Enregistré automatiquement. Ces informations apparaissent sur vos devis et factures.</p></div>
 
-<div class="card noprint"><h2>Mon document</h2>
+<div class="card noprint" data-es="doc"><h2>Mon document</h2>
 <div class="row"><div><label>Type</label><select id="type"><option>Devis</option><option>Facture</option></select></div>
 <div><label>Territoire</label><select id="terr"><option value="8.5">Martinique</option><option value="8.5">Guadeloupe</option><option value="0">Guyane</option><option value="0">Saint-Martin</option></select></div>
 <div><label>N°</label><input id="num" value="D-2026-001"></div></div>
 <div class="row"><div><label>Client</label><input id="cli" placeholder="Nom du client"></div><div><label>Chantier</label><input id="cha" placeholder="Adresse du chantier"></div></div><label>Conditions et notes (délai, paiement…)</label><input id="notes" placeholder="Ex. : travaux sous 3 semaines, paiement à réception"></div>
 
-<div class="card noprint"><h2>Catalogue de prestations</h2>
+<div class="card noprint" data-es="doc"><h2>Catalogue de prestations</h2>
 <input id="q" type="search" placeholder="Rechercher : enduit, carrelage, tranchée…">
 <div class="chips" id="chips"></div><div id="cat"></div>
 <p class="note">Prix HT indicatifs, fourniture et pose, à ajuster selon votre chantier.</p><button class="btn o sm" id="free" type="button">+ Ajouter une ligne libre</button></div>
 
-<div class="card noprint"><h2>Lignes du document</h2><div id="lines"></div></div>
+<div class="card noprint" data-es="doc"><h2>Lignes du document</h2><div id="lines"></div></div>
 
-<div class="card noprint"><div class="row"><div><label>Taux de TVA</label><select id="tva"><option value="0">0 % (non applicable)</option><option value="2.1">2,1 %</option><option value="8.5">8,5 %</option><option value="10">10 %</option><option value="20">20 %</option></select></div>
+<div class="card noprint" data-es="doc"><div class="row"><div><label>Taux de TVA</label><select id="tva"><option value="0">0 % (non applicable)</option><option value="2.1">2,1 %</option><option value="8.5">8,5 %</option><option value="10">10 %</option><option value="20">20 %</option></select></div>
 <div><label>Remise (%)</label><input id="rem" type="number" min="0" max="100" value="0"></div>
 <div><label>Acompte (%)</label><input id="aco" type="number" min="0" max="100" value="30"></div></div>
 <div class="tot"><span>Total HT</span><span id="ht"></span></div>
 <div class="tot"><span id="tl"></span><span id="tv"></span></div>
 <div class="tot big"><span>Total TTC</span><span id="ttc"></span></div></div>
 
-<div class="card noprint"><h2>Mes documents</h2><div class="row"><button class="btn sm" id="sv" type="button">Enregistrer ce document</button><button class="btn o sm" id="nw" type="button">Nouveau document</button><button class="btn o sm" id="em" type="button">Émettre la facture</button></div><div id="dl"></div><p class="note">Vos documents restent sur cet appareil. Les comptes en ligne viendront ensuite.</p></div>
-<div class="card" id="prev"><h2 class="noprint">Aperçu du document</h2>
+<div class="card noprint" data-es="doc"><div class="row"><button class="btn sm" id="sv" type="button">Enregistrer ce document</button><button class="btn o sm" id="nw" type="button">Nouveau document</button><button class="btn o sm" id="em" type="button">Émettre la facture</button></div></div>
+<div class="card noprint" data-es="docs"><h2>Mes documents</h2><div id="dl"></div><p class="note">Vos devis et factures enregistrés. Touchez « Ouvrir » pour en reprendre un.</p></div>
+<div class="card" id="prev" data-es="doc"><h2 class="noprint">Aperçu du document</h2>
 <p class="note noprint">Pour l’enregistrer en PDF, utilisez Export → PDF au-dessus de cette page.</p>
 <div id="sheet"></div></div>
-<div class="bar noprint"><div><small class="note">Total TTC</small><br><b id="bt"></b></div><button class="btn sm" id="go" type="button">Voir l’aperçu</button></div></main></section>
+<div class="bar noprint" data-es="doc"><div><small class="note">Total TTC</small><br><b id="bt"></b></div><button class="btn sm" id="go" type="button">Voir l’aperçu</button></div></main></section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/catalogue.js?v=20261218c"></script>
 <script src="js/devis.js?v=20261218c"></script>
 <script src="js/compte.js?v=20261218i"></script>
-<script src="js/abonnement.js?v=20261218h"></script>
+<script src="js/abonnement.js?v=20261218m"></script>
 <script src="js/accueil.js?v=20261218h"></script>
-<script src="js/documents.js?v=20261218f"></script>
+<script src="js/documents.js?v=20261218m"></script>
 <script src="js/marches.js?v=20261218c"></script>
 <script src="js/annonces.js?v=20261218c"></script>
-<script src="js/dossiers.js?v=20261218c"></script>
+<script src="js/dossiers.js?v=20261218m"></script>
+<script src="js/espace.js?v=20261218m"></script>
 <script src="js/demarrage.js?v=20261218c"></script>
 </body>
 </html>

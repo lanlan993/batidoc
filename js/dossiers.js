@@ -59,7 +59,7 @@ $("d_c").onclick=async function(e){var d=e.target.dataset,p,r;
   if(fs.length)await SB.storage.from("dossiers").remove(fs);
   DID=null;DS=null;PC=[];try{localStorage.removeItem("bd_did")}catch(x){}location.hash="#marches"}
  else if(d.q!=null){if(L.length&&!confirm("Le document ouvert dans « Mon espace » va être remplacé par un nouveau devis. Pensez à l’enregistrer avant. Continuer ?"))return;
-  var m=DS.marches||{},i=TERR.indexOf(m.territoire);$("type").value="Devis";$("nw").click();$("cli").value=m.acheteur||"";$("cha").value=(m.titre||"").slice(0,120);if(i>-1){$("terr").selectedIndex=i;$("terr").onchange()}tot();location.hash="#espace"}};
+  var m=DS.marches||{},i=TERR.indexOf(m.territoire);$("type").value="Devis";if(typeof ongletEspace=="function")ongletEspace("doc");$("nw").click();$("cli").value=m.acheteur||"";$("cha").value=(m.titre||"").slice(0,120);if(i>-1){$("terr").selectedIndex=i;$("terr").onchange()}tot();location.hash="#espace"}};
 async function dossiers(){if(!E)return;
  var r=await SB.from("dossiers").select("id,statut,marches(titre),dossier_pieces(obligatoire,fait)").eq("entreprise_id",E.id).order("created_at",{ascending:false});
  $("ds_l").innerHTML=(r.data||[]).map(function(d){var ps=(d.dossier_pieces||[]).filter(function(p){return p.obligatoire}),ok=ps.filter(function(p){return p.fait}).length;return'<div class="item"><span><b>'+esc(d.marches?d.marches.titre:"Marché")+'</b><br><small>'+ST[d.statut]+' · '+ok+'/'+ps.length+' pièces prêtes</small></span><button class="chip" data-g="'+d.id+'">Ouvrir</button></div>'}).join("")||'<div class="empty">Aucun dossier. Touchez « Répondre » sur un marché pour commencer.</div>'}

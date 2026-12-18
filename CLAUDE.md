@@ -19,6 +19,7 @@ Site statique, sans étape de construction. Scripts classiques (pas de modules) 
 6. `js/marches.js` : marchés (vignettes Tous / Publics / Privés), suivi, alertes, « Je suis intéressé », signalements.
 7. `js/annonces.js` : page « Mes annonces » (particuliers et entreprises).
 8. `js/dossiers.js` : dossiers de réponse.
+8 bis. `js/espace.js` : « Mon espace » rangé en 4 onglets (`#es_tabs`) : Nouveau document, Mes documents, Mon entreprise, Abonnement (avec « Bien démarrer »). Chaque bloc porte `data-es` ; `ongletEspace(k)` n'affiche que le bloc choisi (classe `es-off`), mémorisé pour la session. Choix de l'utilisateur : ne jamais tout afficher d'un coup.
 9. `js/demarrage.js` : écoute de la connexion, premier affichage, retour de paiement. Doit rester en dernier.
 
 Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `supabase/functions/` : les redéployer avec l'outil Supabase après modification (le dépôt GitHub ne les met pas en ligne). Après une modification de CSS ou de JS, augmenter le numéro `?v=` dans `index.html` pour que les téléphones ne gardent pas l'ancienne version en cache.
@@ -32,7 +33,7 @@ Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `s
 - Accueil visiteur : problèmes résolus, comment ça marche, pour qui, tarifs ; FAQ sur une page à part, onglet « FAQ » (aucun chiffre ni témoignage inventé). Connecté : la présentation reste, avec un bandeau personnel en haut, sans tarifs ni formule ; abonnement et « Bien démarrer » dans « Mon espace ».
 - Connexion par e-mail et mot de passe. Deux types de comptes : entreprise (essai de 5 jours) et particulier (gratuit, `user_metadata.type = 'particulier'`, aucune entreprise créée, accès seulement à « Mes annonces »). Google : bouton présent, PAS encore configuré dans Supabase.
 - Inscription entreprise : recherche par nom via https://recherche-entreprises.api.gouv.fr (SIRET, adresse, forme juridique).
-- « Mon espace » : fiche entreprise, devis et factures, catalogue, lignes libres, remise, acompte, TVA par territoire, aperçu, enregistrement en ligne, « Mes documents ».
+- « Mon espace » (4 onglets) : fiche entreprise, devis et factures, catalogue, lignes libres, remise, acompte, TVA par territoire, aperçu, enregistrement en ligne, « Mes documents ».
 - Facture émise : verrouillée (triggers `proteger_documents` et `proteger_lignes`). Le type `avoir` existe en base, pas l'écran.
 - Marchés publics : import BOAMP par `importer_boamp(jours)`, pg_cron `importer-boamp` toutes les 6 heures (départements 971, 972, 973, 978). Classement par métier approximatif.
 - Marchés privés (annonces) : publiées par des particuliers ou des entreprises, visibles seulement dans l'application par les entreprises ayant un accès actif. 30 jours maximum, 10 annonces en ligne par personne, aucune coordonnée de l'auteur dans l'annonce (trigger `marche_prive_regles`). Les entreprises cliquent « Je suis intéressé » et laissent leurs coordonnées (`marches_interets`) ; seul l'auteur les lit via `interets_mes_annonces()`. « Signaler » (`marches_signalements`) : 3 signalements masquent l'annonce. pg_cron `clore-annonces-privees` ferme les annonces expirées chaque jour.
