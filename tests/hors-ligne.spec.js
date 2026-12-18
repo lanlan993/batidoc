@@ -81,12 +81,14 @@ test('« Publier une annonce gratuite » ouvre l’inscription particulier', asy
 });
 
 test('le menu tient sur un petit téléphone, connecté ou non', async ({ page }) => {
-  for (const w of [320, 360, 390]) {
+  for (const w of [320, 360, 390, 414, 440, 480, 520, 560, 600, 700]) {
     await page.setViewportSize({ width: w, height: 700 });
     await page.goto('/');
     await page.evaluate(() => { $('out').hidden = false; $('n_m').hidden = false; });
     const d = await page.evaluate(() => { const n = document.querySelector('nav'); return n.scrollWidth - n.clientWidth; });
     expect(d, 'débordement à ' + w + ' px').toBeLessThanOrEqual(0);
+    const pg = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(pg, 'page plus large que l’écran à ' + w + ' px').toBeLessThanOrEqual(0);
   }
 });
 
