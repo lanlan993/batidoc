@@ -117,6 +117,24 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await page.click('#es_tabs [data-es="docs"]');
   await expect(page.locator('#dl')).toBeVisible();
   await expect(page.locator('#e_nom')).toBeHidden();
+  // « Voir » un document enregistré : il s'affiche sans quitter « Mes documents »
+  await page.click('#es_tabs [data-es="doc"]');
+  await page.fill('#cli', 'Client Visionneuse');
+  await page.locator('#cat .item').first().click();
+  await page.click('#sv');
+  await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
+  await page.click('#nw');
+  await page.fill('#cli', 'Brouillon en cours');
+  await page.click('#es_tabs [data-es="docs"]');
+  await page.locator('#dl [data-o]').first().click();
+  await expect(page.locator('#dv')).toBeVisible();
+  await expect(page.locator('#dv_s')).toContainText('Client Visionneuse');
+  await expect(page.locator('#prev')).toBeHidden();
+  await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);
+  await expect(page.locator('#cli')).toHaveValue('Brouillon en cours');
+  await page.click('#dv_mod');
+  await expect(page.locator('#prev')).toBeVisible();
+  await expect(page.locator('#cli')).toHaveValue('Client Visionneuse');
   await page.click('#es_tabs [data-es="abo"]');
   await expect(page.locator('#abo')).toBeVisible();
   await expect(page.locator('#abo')).toContainText('Essai gratuit : 5 jours restants');
@@ -128,6 +146,7 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#acc_tarifs')).toBeHidden();
   await expect(page.locator('#v-accueil [data-payer]:visible')).toHaveCount(0);
   await expect(page.locator('#aide_c')).toBeVisible();
+  await expect(page.locator('#aide_l')).not.toContainText('premier devis');
   await expect(page.locator('#aide_l')).not.toContainText('formule');
   await page.locator('#aide_l [data-es-go="ent"]').click();
   await expect(page).toHaveURL(/#espace$/);

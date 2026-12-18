@@ -19,7 +19,7 @@ Site statique, sans étape de construction. Scripts classiques (pas de modules) 
 6. `js/marches.js` : marchés (vignettes Tous / Publics / Privés), suivi, alertes, « Je suis intéressé », signalements.
 7. `js/annonces.js` : page « Mes annonces » (particuliers et entreprises).
 8. `js/dossiers.js` : dossiers de réponse.
-8 bis. `js/espace.js` : « Mon espace » rangé en 4 onglets (`#es_tabs`) : Nouveau document, Mes documents, Mon entreprise, Abonnement. Chaque bloc porte `data-es` ; `ongletEspace(k)` n'affiche que le bloc choisi (classe `es-off`), mémorisé pour la session. Choix de l'utilisateur : ne jamais tout afficher d'un coup.
+8 bis. `js/espace.js` : « Mon espace » rangé en 4 onglets (`#es_tabs`) : Nouveau document, Mes documents, Mon entreprise, Abonnement. Chaque bloc porte `data-es` ; `ongletEspace(k)` n'affiche que le bloc choisi (classe `es-off`), mémorisé pour la session. Choix de l'utilisateur : ne jamais tout afficher d'un coup. Dans « Mes documents », « Voir » affiche le document sur place (`#dv`, sans toucher au brouillon en cours de l'éditeur) ; seul « Modifier » ouvre l'onglet « Nouveau document ».
 9. `js/demarrage.js` : écoute de la connexion, premier affichage, retour de paiement. Doit rester en dernier.
 
 Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `supabase/functions/` : les redéployer avec l'outil Supabase après modification (le dépôt GitHub ne les met pas en ligne). Après une modification de CSS ou de JS, augmenter le numéro `?v=` dans `index.html` pour que les téléphones ne gardent pas l'ancienne version en cache.

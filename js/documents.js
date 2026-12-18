@@ -5,7 +5,7 @@ docs=async function(){
  if(!E){$("dl").innerHTML="";return}
  var r=await SB.from("documents").select("id,type,numero,statut,total_ttc,clients(nom)").eq("entreprise_id",E.id).order("created_at",{ascending:false}).limit(50);
  DOCS=r.data||[];if(typeof bienDemarrer=="function")bienDemarrer();
- $("dl").innerHTML=DOCS.length?DOCS.map(function(d,i){return'<div class="item"><span>'+(d.statut!="brouillon"&&d.type!="devis"?"🔒 ":"")+(d.type=="facture"?"Facture":"Devis")+' '+esc(d.numero)+'<br><small>'+esc((d.clients&&d.clients.nom)||"Sans client")+' · '+eur(+d.total_ttc)+'</small></span><span><button class="chip" data-o="'+i+'">Ouvrir</button> <button class="x" data-r="'+i+'" aria-label="Supprimer">×</button></span></div>'}).join(""):'<div class="empty">Aucun document enregistré</div>'};
+ $("dl").innerHTML=DOCS.length?DOCS.map(function(d,i){return'<div class="item"><span>'+(d.statut!="brouillon"&&d.type!="devis"?"🔒 ":"")+(d.type=="facture"?"Facture":"Devis")+' '+esc(d.numero)+'<br><small>'+esc((d.clients&&d.clients.nom)||"Sans client")+' · '+eur(+d.total_ttc)+'</small></span><span><button class="chip" data-o="'+i+'">Voir</button> <button class="x" data-r="'+i+'" aria-label="Supprimer">×</button></span></div>'}).join(""):'<div class="empty">Aucun document enregistré</div>'};
 async function ens(t,nom,x){var q=await SB.from(t).select("id").eq("entreprise_id",E.id).eq("nom",nom).limit(1);if(q.data&&q.data[0])return q.data[0].id;var n=await SB.from(t).insert(Object.assign({entreprise_id:E.id,nom:nom},x||{})).select("id").single();return n.data&&n.data.id}
 $("sv").onclick=async function(){
  var b=$("sv"),k=calc();
@@ -19,12 +19,22 @@ $("sv").onclick=async function(){
  await SB.from("lignes_document").delete().eq("document_id",r.data.id);
  if(L.length)await SB.from("lignes_document").insert(L.map(function(l,i){return{document_id:r.data.id,position:i,designation:l.l,unite:l.u,quantite:l.q,prix_unitaire:l.p}}));
  await docs();b.textContent="Enregistré ✓";setTimeout(function(){b.textContent="Enregistrer ce document"},1500)};
+// Mes documents : « Voir » affiche le document ici même ; « Modifier » l'ouvre dans l'éditeur.
+var DVF=null,DVI=null;
+function chargerDoc(f){$("type").value=f.type=="facture"?"Facture":"Devis";$("num").value=f.numero;$("cli").value=f.clients?f.clients.nom:"";$("cha").value=f.chantiers?f.chantiers.nom:"";$("terr").selectedIndex=Math.max(0,TERR.indexOf(f.territoire));$("tva").value=String(+f.taux_tva);$("rem").value=+f.remise_pct;$("aco").value=+f.acompte_pct;$("notes").value=f.notes||"";LK=f.type!="devis"&&f.statut!="brouillon";
+ L=f.lignes_document.slice().sort(function(a,b){return a.position-b.position}).map(function(l){return{l:l.designation,u:l.unite,p:+l.prix_unitaire,q:+l.quantite}})}
+function etatEditeur(){var o={L:L,LK:LK};["type","num","cli","cha","tva","rem","aco","notes"].forEach(function(i){o[i]=$(i).value});o.terr=$("terr").selectedIndex;return o}
+function remettreEditeur(o){["type","num","cli","cha","tva","rem","aco","notes"].forEach(function(i){$(i).value=o[i]});$("terr").selectedIndex=o.terr;L=o.L;LK=o.LK;lines()}
+function fermerDoc(){DVF=null;DVI=null;$("dv").hidden=true;document.querySelectorAll("#dl .item").forEach(function(x){x.classList.remove("sel")})}
 $("dl").onclick=async function(e){
  var o=e.target.dataset.o,r=e.target.dataset.r;
- if(o!=null){var f=(await SB.from("documents").select("*,clients(nom),chantiers(nom),lignes_document(*)").eq("id",DOCS[+o].id).single()).data;
-  $("type").value=f.type=="facture"?"Facture":"Devis";$("num").value=f.numero;$("cli").value=f.clients?f.clients.nom:"";$("cha").value=f.chantiers?f.chantiers.nom:"";$("terr").selectedIndex=Math.max(0,TERR.indexOf(f.territoire));$("tva").value=String(+f.taux_tva);$("rem").value=+f.remise_pct;$("aco").value=+f.acompte_pct;$("notes").value=f.notes||"";LK=f.type!="devis"&&f.statut!="brouillon";
-  L=f.lignes_document.sort(function(a,b){return a.position-b.position}).map(function(l){return{l:l.designation,u:l.unite,p:+l.prix_unitaire,q:+l.quantite}});lines();scrollTo({top:0,behavior:"smooth"})}
- if(r!=null){await SB.from("documents").delete().eq("id",DOCS[+r].id);docs()}};
+ if(o!=null){var f=(await SB.from("documents").select("*,clients(nom),chantiers(nom),lignes_document(*)").eq("id",DOCS[+o].id).single()).data;if(!f)return;
+  var avant=etatEditeur();chargerDoc(f);lines();var html=$("sheet").innerHTML.replace(/Date : [0-9\/]+/,"Date : "+new Date(f.created_at||Date.now()).toLocaleDateString("fr-FR"));remettreEditeur(avant);
+  DVF=f;DVI=DOCS[+o].id;$("dv_t").textContent=(f.type=="facture"?"Facture ":"Devis ")+f.numero;$("dv_s").innerHTML=html;$("dv").hidden=false;
+  document.querySelectorAll("#dl .item").forEach(function(x,i){x.classList.toggle("sel",i==+o)});$("dv").scrollIntoView({behavior:"smooth",block:"start"})}
+ if(r!=null){if(DOCS[+r].id==DVI)fermerDoc();await SB.from("documents").delete().eq("id",DOCS[+r].id);docs()}};
+$("dv_mod").onclick=function(){if(!DVF)return;chargerDoc(DVF);lines();fermerDoc();ongletEspace("doc");scrollTo({top:0,behavior:"smooth"})};
+$("dv_x").onclick=fermerDoc;
 $("nw").addEventListener("click",function(){LK=false;$("notes").value=""});
 var emT;function emR(){var b=$("em");b.dataset.c="";b.textContent="Émettre la facture"}
 $("em").onclick=async function(){var b=$("em");
