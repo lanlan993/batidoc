@@ -18,7 +18,10 @@ test('l’accueil s’affiche et tous les fichiers se chargent', async ({ page }
   page.on('response', r => { if (r.url().startsWith('http://localhost') && r.status() >= 400) manquants.push(r.url()); });
   await page.goto('/');
   await expect(page.locator('#v-accueil')).toBeVisible();
-  await expect(page.locator('h1')).toContainText('Vos devis et factures');
+  await expect(page.locator('#acc_pub h1')).toContainText('Devis, factures et marchés');
+  await expect(page.locator('#acc_moi')).toBeHidden();
+  await expect(page.locator('.faq details')).toHaveCount(7);
+  await expect(page.locator('.plans .plan')).toHaveCount(3);
   await expect(page.locator('#h_part')).toHaveAttribute('href', '#particulier');
   expect(manquants).toEqual([]);
 });

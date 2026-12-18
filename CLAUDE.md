@@ -13,7 +13,8 @@ Site statique, sans étape de construction. Scripts classiques (pas de modules) 
 1. `js/catalogue.js` : catalogue par défaut (121 prestations, 18 corps de métier), remplacé par `catalogue_base` une fois connecté.
 2. `js/devis.js` : outils communs (`$`, `esc`, `eur`), éditeur de devis et factures.
 3. `js/compte.js` : client Supabase, état global (`S` session, `E` entreprise, `AB` accès actif), navigation `route()`, inscription (entreprise ou particulier), `boot()`.
-4. `js/abonnement.js` : encart d'abonnement de « Mon espace » (`ABO`, `FO` formule, `niveauEquipe()`), boutons `data-payer` / `data-portail`, retour de paiement.
+4. `js/accueil.js` : accueil visiteur (`#acc_pub` : problèmes résolus, fonctionnement, pour qui, tarifs, FAQ) ou tableau de bord une fois connecté (`#acc_moi` : chiffres réels, abonnement, « Bien démarrer »).
+4 bis. `js/abonnement.js` : encart d'abonnement de « Mon espace » (`ABO`, `FO` formule, `niveauEquipe()`), boutons `data-payer` / `data-portail`, retour de paiement.
 5. `js/documents.js` : devis et factures enregistrés en ligne, émission des factures.
 6. `js/marches.js` : marchés (vignettes Tous / Publics / Privés), suivi, alertes, « Je suis intéressé », signalements.
 7. `js/annonces.js` : page « Mes annonces » (particuliers et entreprises).
@@ -28,7 +29,7 @@ Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `s
 - Ajouter un test pour chaque nouvelle fonction ou correction.
 
 ## Ce qui est fait
-- Accueil : présentation, fonctions, encart « Vous avez des travaux à faire ? » pour les particuliers, tarifs, adapté si connecté.
+- Accueil visiteur : problèmes résolus, comment ça marche, pour qui, tarifs, FAQ (aucun chiffre ni témoignage inventé). Connecté : tableau de bord (entreprise ou particulier) à la place de la présentation et des tarifs.
 - Connexion par e-mail et mot de passe. Deux types de comptes : entreprise (essai de 5 jours) et particulier (gratuit, `user_metadata.type = 'particulier'`, aucune entreprise créée, accès seulement à « Mes annonces »). Google : bouton présent, PAS encore configuré dans Supabase.
 - Inscription entreprise : recherche par nom via https://recherche-entreprises.api.gouv.fr (SIRET, adresse, forme juridique).
 - « Mon espace » : fiche entreprise, devis et factures, catalogue, lignes libres, remise, acompte, TVA par territoire, aperçu, enregistrement en ligne, « Mes documents ».

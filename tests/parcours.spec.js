@@ -75,6 +75,11 @@ test('annonce privée : un particulier publie, une entreprise est intéressée',
   await P.click('#an_ok');
   await expect(P.locator('#an_m')).toContainText('Annonce publiée');
   await P.goto('/#marches'); await expect(P).toHaveURL(/#annonces$/);
+  await P.goto('/#accueil');
+  await expect(P.locator('#am_t')).toHaveText('Bonjour Marie');
+  await expect(P.locator('#am_cartes')).toContainText('annonce en ligne');
+  await expect(P.locator('#am_abo_c')).toBeHidden();
+  await P.goto('/#annonces');
 
   await inscrire(E, 'ent', 'Entreprise Test Claude');
   await E.goto('/#marches'); await E.click('#m_tabs [data-ty="prive"]');
@@ -104,7 +109,16 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#abo')).toContainText('Essai gratuit : 5 jours restants');
   await expect(page.locator('#abo [data-payer]')).toHaveCount(3);
   await page.goto('/#accueil');
-  await expect(page.locator('[data-pl][data-f="pro"]')).toHaveText('Choisir Pro');
+  await expect(page.locator('#acc_pub')).toBeHidden();
+  await expect(page.locator('#am_t')).toHaveText('Bonjour, Entreprise Test Claude');
+  await expect(page.locator('#am_s')).toContainText('Essai gratuit : 5 jours restants');
+  await expect(page.locator('#am_cartes')).toContainText('devis enregistré');
+  await expect(page.locator('#am_cartes')).toContainText('marchés publics en cours');
+  await expect(page.locator('#am_abo [data-payer]')).toHaveCount(3);
+  await expect(page.locator('#am_l')).toContainText('premier devis');
+  await page.locator('#am_cartes [data-nouveau]').click();
+  await expect(page).toHaveURL(/#espace$/);
+  await expect(page.locator('#type')).toHaveValue('Devis');
   // Sans clé Stripe : « non configuré » ; avec la clé de test : une page de paiement Stripe
   const r = await page.evaluate(async () => { const x = await SB.functions.invoke('stripe-paiement', { body: { action: 'checkout', formule: 'pro' } });
     if (x.data) return x.data.url ? 'url:' + x.data.url.slice(0, 32) : 'erreur:' + x.data.erreur;

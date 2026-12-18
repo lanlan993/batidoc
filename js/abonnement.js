@@ -14,9 +14,9 @@ function aboRendu(){var b=$("abo"),a=ABO||{},t="",abonne=a.stripe_subscription_i
  else if(AB&&a.statut=="essai")t='<b>Essai gratuit : '+j+' jour'+(j>1?'s':'')+' restant'+(j>1?'s':'')+'</b>, avec accès à toutes les fonctions.<br><small class="note">Choisissez dès maintenant votre formule : le premier prélèvement aura lieu à la fin de l’essai.</small>'+boutonsFormules();
  else t='<b>'+(a.statut=="annule"?"Votre abonnement est terminé.":"Votre essai est terminé.")+'</b><br><small class="note">Choisissez une formule pour continuer à utiliser BatiDoc. Sans engagement, résiliable à tout moment.</small>'+boutonsFormules();
  if(abonne)t+='<div style="margin-top:10px"><button type="button" class="btn sm o" data-portail="1">Gérer mon abonnement</button></div><p class="note" style="margin-bottom:0">Changer de formule, mettre à jour la carte, télécharger les factures ou résilier.</p>';
- b.innerHTML=t+'<p class="note" id="abo_m" role="status" style="margin-bottom:0"></p>';b.hidden=false;
+ t+='<p class="note abo-m" role="status" style="margin-bottom:0"></p>';b.innerHTML=t;b.hidden=false;if($("am_abo"))$("am_abo").innerHTML=t;
  ATXT=b.innerText.split("\n")[0];accueilEtat()}
-async function payer(formule,btn){var m=$("abo_m"),old=btn&&btn.textContent;
+async function payer(formule,btn){var bx=btn&&btn.closest&&btn.closest("#abo,#am_abo"),m=bx&&bx.querySelector(".abo-m"),old=btn&&btn.textContent;
  if(btn){btn.disabled=true;btn.textContent="Ouverture du paiement…"}
  var r=await SB.functions.invoke("stripe-paiement",{body:formule?{action:"checkout",formule:formule}:{action:"portail"}});
  if(r.data&&r.data.url){location.href=r.data.url;return}
@@ -24,7 +24,7 @@ async function payer(formule,btn){var m=$("abo_m"),old=btn&&btn.textContent;
  var code=(r.data&&r.data.erreur)||"";
  if(!code&&r.error&&r.error.context&&r.error.context.json){try{code=(await r.error.context.json()).erreur||""}catch(x){}}
  var t=code=="stripe_non_configure"?"Le paiement en ligne n’est pas encore activé. Réessayez bientôt.":code=="reserve_au_proprietaire"?"Seul le titulaire du compte de l’entreprise peut gérer l’abonnement.":"Le paiement n’a pas pu s’ouvrir. Vérifiez votre connexion et réessayez.";
- if(m&&!$("abo").hidden)m.textContent=t;else alert(t)}
+ if(m)m.textContent=t;else alert(t)}
 document.addEventListener("click",function(e){var d=e.target.dataset||{};if(d.payer){e.preventDefault();payer(d.payer,e.target)}else if(d.portail){e.preventDefault();payer(null,e.target)}});
 // Retour depuis la page de paiement Stripe (appelé par demarrage.js)
 function retourPaiement(){var q=new URLSearchParams(location.search).get("paiement");if(!q)return;

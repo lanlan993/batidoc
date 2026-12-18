@@ -5,6 +5,7 @@ function msg(t){$("cmsg").textContent=t}
 function r2(x){return Math.round(x*100)/100}
 var ATXT="";
 function accueilEtat(){
+ if(typeof accueilMoi=="function"&&!$("v-accueil").hidden)accueilMoi();
  var a=!!S,h=$("h_cta"),pn=$("p_note");
  var p=estPart();h.textContent=p?"Voir mes annonces":a?"Accéder à mon espace":"Essayer gratuitement 5 jours";h.setAttribute("href",p?"#annonces":"#espace");$("h_part").setAttribute("href",a?"#annonces":"#particulier");
  pn.textContent=p?"Ces formules sont destinées aux entreprises. Pour les particuliers, BatiDoc est gratuit.":a?(ATXT||"Vous êtes connecté."):"5 jours d’essai gratuit sur toutes les formules.";

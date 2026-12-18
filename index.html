@@ -6,33 +6,75 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261218b">
+<link rel="stylesheet" href="css/style.css?v=20261218c">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
 <div class="toast" id="d_m" role="status" aria-live="polite" hidden></div>
 
 <section id="v-accueil">
+<div id="acc_pub">
 <div class="hero">
 <p class="eye">Pour les entreprises du bâtiment et des travaux publics</p>
-<h1>Vos devis et factures, en toute sérénité.</h1>
-<p class="s">Choisissez une prestation, le prix est déjà proposé. Vous gardez la main, nous nous occupons du reste.</p>
+<h1>Devis, factures et marchés du BTP, réunis dans une seule application.</h1>
+<p class="s">Pensée pour la Guyane, la Martinique, la Guadeloupe et Saint-Martin. Vous faites vos devis sur le chantier, vous trouvez les appels d’offres de votre territoire et vous préparez vos réponses, depuis votre téléphone.</p>
 <a class="btn" id="h_cta" href="#espace">Essayer gratuitement 5 jours</a>
+<p class="note" style="margin-top:10px">Sans carte bancaire. Sans engagement.</p>
 <div class="pills"><span class="pill">Guyane</span><span class="pill">Martinique</span><span class="pill">Guadeloupe</span><span class="pill">Saint-Martin</span></div>
 </div>
-<div class="feat">
-<div><h3>Un catalogue prêt à l’emploi</h3><p>Enduit, carrelage, plomberie, terrassement… tous les corps de métier, avec des prix de départ que vous ajustez.</p></div>
-<div><h3>Pensé pour nos territoires</h3><p>La TVA s’adapte à votre territoire, pour des documents justes dès la première ligne.</p></div>
-<div><h3>Un abonnement clair</h3><p>Un prix mensuel simple, sans frais cachés. Vous choisissez la formule qui vous correspond.</p></div>
+
+<h2 class="pt">Ce que BatiDoc règle pour vous</h2>
+<div class="feat prob">
+<div><p class="pb">« Je fais mes devis le soir, après le chantier. »</p><h3>Un devis prêt en quelques minutes</h3><p>Choisissez dans un catalogue de 121 prestations, 18 corps de métier. Le prix de départ est proposé, vous l’ajustez. Remise, acompte et totaux se calculent seuls.</p></div>
+<div><p class="pb">« La TVA chez nous, ce n’est pas celle de l’Hexagone. »</p><h3>La TVA de votre territoire</h3><p>Le taux se règle selon le territoire du chantier : 8,5 % en Martinique et en Guadeloupe, 0 % en Guyane et à Saint-Martin. Vous pouvez toujours le modifier.</p></div>
+<div><p class="pb">« J’apprends l’appel d’offres quand il est trop tard. »</p><h3>Les marchés publics de nos territoires</h3><p>Les avis de marchés de Guyane, Martinique, Guadeloupe et Saint-Martin sont repris du BOAMP toutes les 6 heures. Filtrez par territoire, par métier ou par mot-clé.</p></div>
+<div><p class="pb">« Répondre à un marché public, je ne sais pas par où commencer. »</p><h3>Un dossier de réponse guidé</h3><p>Une liste de 15 pièces en 4 étapes (candidature, offre, si retenu, dépôt), avec explications, liens vers les formulaires officiels, cases à cocher et fichiers joints.</p></div>
+<div><p class="pb">« Je cherche des chantiers chez les particuliers. »</p><h3>Des annonces de travaux</h3><p>Des particuliers et des entreprises publient leurs besoins. Un clic sur « Je suis intéressé » et l’auteur reçoit vos coordonnées.</p></div>
+<div><p class="pb">« Une facture modifiée après coup, ça peut coûter cher. »</p><h3>Des factures verrouillées</h3><p>Une fois émise, une facture ne peut plus être modifiée, ni par erreur ni volontairement. Vos documents sont enregistrés en ligne et vous suivent sur tous vos appareils.</p></div>
 </div>
-<div class="feat" style="grid-template-columns:1fr"><div style="text-align:center"><h3>Vous avez des travaux à faire ?</h3><p>Particulier ou professionnel, publiez gratuitement votre annonce. Les entreprises du bâtiment de votre territoire vous laissent leurs coordonnées, et vous choisissez qui vous rappelez.</p><p style="margin:14px 0 0"><a class="btn sm" id="h_part" href="#particulier">Publier une annonce gratuite</a></p></div></div>
+
+<h2 class="pt">Comment ça marche</h2>
+<div class="feat steps">
+<div><span class="num">1</span><h3>Créez votre compte</h3><p>Tapez le nom de votre entreprise : SIRET, adresse et forme juridique sont retrouvés automatiquement.</p></div>
+<div><span class="num">2</span><h3>Faites votre premier devis</h3><p>Ajoutez des prestations du catalogue ou vos propres lignes. L’aperçu du document s’affiche au fur et à mesure.</p></div>
+<div><span class="num">3</span><h3>Facturez et trouvez des chantiers</h3><p>Transformez le devis en facture, puis consultez les marchés et les annonces de votre territoire.</p></div>
+</div>
+
+<h2 class="pt">Pour qui ?</h2>
+<div class="feat">
+<div><h3>Artisans et petites entreprises du bâtiment</h3><p>Maçonnerie, carrelage, plomberie, électricité, menuiserie, toiture, climatisation, peinture… Des devis propres sans y passer vos soirées.</p></div>
+<div><h3>Entreprises de travaux publics</h3><p>Terrassement, voirie, réseaux, assainissement, ouvrages d’art : la veille des marchés publics et la préparation des réponses au même endroit.</p></div>
+<div><h3>Particuliers</h3><p>Vous avez des travaux à faire ? Publiez votre annonce gratuitement. Les entreprises intéressées vous laissent leurs coordonnées, et vous choisissez qui vous rappelez.</p><p style="margin-top:12px"><a class="btn sm" id="h_part" href="#particulier">Publier une annonce gratuite</a></p></div>
+</div>
+
 <h2 class="pt">Des tarifs simples</h2>
-<p class="note" id="p_note" style="text-align:center;margin:-8px 0 18px">5 jours d’essai gratuit sur toutes les formules.</p>
+<p class="note" id="p_note" style="text-align:center;margin:-8px 0 18px">5 jours d’essai gratuit sur toutes les formules, sans carte bancaire.</p>
 <div class="plans">
 <div class="plan"><h3>Essentiel</h3><div class="pr">29,99 €<small> /mois</small></div><ul><li>1 utilisateur</li><li>10 documents par mois</li><li>Catalogue complet</li></ul><a data-pl="1" data-f="essentiel" data-n="Essentiel" class="btn o" href="#espace">Essai gratuit 5 jours</a></div>
 <div class="plan hl"><h3>Pro</h3><div class="pr">49,99 €<small> /mois</small></div><ul><li>Documents illimités</li><li>Clients et chantiers enregistrés</li><li>Export PDF</li></ul><a data-pl="1" data-f="pro" data-n="Pro" class="btn" href="#espace">Essayer Pro 5 jours</a></div>
 <div class="plan"><h3>Équipe</h3><div class="pr">79,99 €<small> /mois</small></div><ul><li>Plusieurs utilisateurs</li><li>Veille des marchés publics et privés</li><li>Alertes par territoire</li></ul><a data-pl="1" data-f="equipe" data-n="Équipe" class="btn o" href="#espace">Essai gratuit 5 jours</a></div>
 </div>
+
+<h2 class="pt">Questions fréquentes</h2>
+<div class="faq">
+<details><summary>Faut-il une carte bancaire pour l’essai ?</summary><p>Non. L’essai de 5 jours donne accès à toutes les fonctions. Vous choisissez une formule seulement si vous souhaitez continuer.</p></details>
+<details><summary>Puis-je arrêter quand je veux ?</summary><p>Oui. L’abonnement est mensuel et sans engagement. Vous résiliez depuis « Mon espace », en un clic ; l’accès reste ouvert jusqu’à la fin du mois payé.</p></details>
+<details><summary>Ça marche sur téléphone ?</summary><p>Oui. BatiDoc est pensé d’abord pour le téléphone, et fonctionne aussi sur tablette et ordinateur, dans le navigateur.</p></details>
+<details><summary>Où sont mes données ?</summary><p>Elles sont hébergées en Europe (Paris). Chaque entreprise ne voit que ses propres documents, clients et dossiers.</p></details>
+<details><summary>D’où viennent les marchés publics ?</summary><p>Du BOAMP, le Bulletin officiel des annonces des marchés publics (données ouvertes de la DILA). Le classement par métier est automatique et peut se tromper : consultez toujours l’avis officiel avant de répondre.</p></details>
+<details><summary>Les taux de TVA sont-ils garantis ?</summary><p>Ce sont des taux par défaut selon le territoire, que vous pouvez modifier sur chaque document. En cas de doute sur votre situation, demandez à votre comptable.</p></details>
+<details><summary>Je suis un particulier, c’est payant ?</summary><p>Non. Publier une annonce de travaux est gratuit pour les particuliers.</p></details>
+</div>
+</div>
+
+<div id="acc_moi" hidden><main>
+<p class="eye" id="am_eye" style="margin-top:8px">Tableau de bord</p>
+<h1 id="am_t" style="margin:0 0 6px">Bonjour</h1>
+<p class="note" id="am_s" style="margin:0 0 18px"></p>
+<div class="dash" id="am_cartes"></div>
+<div class="card" id="am_abo_c"><h2>Mon abonnement</h2><div id="am_abo"></div></div>
+<div class="card" id="am_aide"><h2>Bien démarrer</h2><ol class="note" id="am_l" style="padding-left:20px;margin:0"></ol></div>
+</main></div>
 <footer>BatiDoc · prototype</footer>
 </section>
 
@@ -106,14 +148,15 @@
 <div class="bar noprint"><div><small class="note">Total TTC</small><br><b id="bt"></b></div><button class="btn sm" id="go" type="button">Voir l’aperçu</button></div></main></section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/catalogue.js?v=20261218b"></script>
-<script src="js/devis.js?v=20261218b"></script>
-<script src="js/compte.js?v=20261218b"></script>
-<script src="js/abonnement.js?v=20261218b"></script>
-<script src="js/documents.js?v=20261218b"></script>
-<script src="js/marches.js?v=20261218b"></script>
-<script src="js/annonces.js?v=20261218b"></script>
-<script src="js/dossiers.js?v=20261218b"></script>
-<script src="js/demarrage.js?v=20261218b"></script>
+<script src="js/catalogue.js?v=20261218c"></script>
+<script src="js/devis.js?v=20261218c"></script>
+<script src="js/compte.js?v=20261218c"></script>
+<script src="js/abonnement.js?v=20261218c"></script>
+<script src="js/accueil.js?v=20261218d"></script>
+<script src="js/documents.js?v=20261218c"></script>
+<script src="js/marches.js?v=20261218c"></script>
+<script src="js/annonces.js?v=20261218c"></script>
+<script src="js/dossiers.js?v=20261218c"></script>
+<script src="js/demarrage.js?v=20261218c"></script>
 </body>
 </html>

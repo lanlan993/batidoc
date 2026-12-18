@@ -81,3 +81,14 @@ nav a{white-space:nowrap}nav .sm{display:none}
 .ifo{background:var(--soft);border-radius:12px;padding:12px;margin:0 0 10px}
 .int{border-top:1px solid var(--bd);padding:10px 0;font-size:14px}
 .bar2{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:10px 0 4px}.bar2 i{display:block;height:100%;background:var(--ac)}#ds_l .item b,#d_c b{color:inherit;white-space:normal}#ds_l .item{align-items:flex-start;cursor:default}
+.prob .pb{color:var(--tc);font-style:italic;font-size:15px;margin:0 0 10px}
+.steps .num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:99px;background:var(--soft);color:var(--ac);font-weight:700;margin-bottom:10px}
+.faq{max-width:720px;margin:0 auto;padding:0 18px 48px}
+.faq details{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{color:var(--mu);margin:10px 0 0}
+.dash{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:14px}
+.dash a{display:block;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;text-decoration:none;color:var(--tx)}
+.dash a b{display:block;font-family:Fraunces,Georgia,serif;font-size:26px;color:var(--ac);line-height:1.1;margin-bottom:4px}
+.dash a span{font-size:14px;color:var(--mu)}
+.dash a:hover{border-color:var(--ac)}
