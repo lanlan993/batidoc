@@ -83,11 +83,16 @@ textarea{min-height:90px;resize:vertical}
 nav a{white-space:nowrap}nav .sm{display:none}
 @media(max-width:430px){header{padding:10px 12px;gap:8px}.logo{font-size:19px}nav{gap:2px;overflow-x:auto;scrollbar-width:none}nav a{padding:6px 8px;font-size:13px}nav .lg{display:none}nav .sm{display:inline}}
 @media(max-width:389px){nav:has(#out:not([hidden])) #n_a{display:none}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}.tabs .chip{font-size:14px;padding:9px 16px}
+.desc{display:block;color:var(--mu);margin-top:4px}
+#m_l .item{flex-wrap:wrap}#m_l .item>span:first-child{flex:1 1 240px;min-width:0}#m_l .item>span:last-child{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ifo{background:var(--soft);border-radius:12px;padding:12px;margin:0 0 10px}
+.int{border-top:1px solid var(--bd);padding:10px 0;font-size:14px}
 .bar2{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:10px 0 4px}.bar2 i{display:block;height:100%;background:var(--ac)}#ds_l .item b,#d_c b{color:inherit;white-space:normal}#ds_l .item{align-items:flex-start;cursor:default}
 </style>
 </head>
 <body>
-<header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
+<header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
 
 <section id="v-accueil">
 <div class="hero">
@@ -102,6 +107,7 @@ nav a{white-space:nowrap}nav .sm{display:none}
 <div><h3>Pensé pour nos territoires</h3><p>La TVA s’adapte à votre territoire, pour des documents justes dès la première ligne.</p></div>
 <div><h3>Un abonnement clair</h3><p>Un prix mensuel simple, sans frais cachés. Vous choisissez la formule qui vous correspond.</p></div>
 </div>
+<div class="feat" style="grid-template-columns:1fr"><div style="text-align:center"><h3>Vous avez des travaux à faire ?</h3><p>Particulier ou professionnel, publiez gratuitement votre annonce. Les entreprises du bâtiment de votre territoire vous laissent leurs coordonnées, et vous choisissez qui vous rappelez.</p><p style="margin:14px 0 0"><a class="btn sm" id="h_part" href="#particulier">Publier une annonce gratuite</a></p></div></div>
 <h2 class="pt">Des tarifs simples</h2>
 <p class="note" id="p_note" style="text-align:center;margin:-8px 0 18px">5 jours d’essai gratuit sur toutes les formules.</p>
 <div class="plans">
@@ -115,17 +121,17 @@ nav a{white-space:nowrap}nav .sm{display:none}
 <section id="v-connexion" hidden><main><div class="card"><h2>Connexion</h2>
 <button class="btn o" id="c_g" type="button" style="width:100%">Continuer avec Google</button>
 <p class="note" style="text-align:center">ou avec votre e-mail</p>
-<label>Nom de l’entreprise (pour créer un compte)</label><input id="c_nom" autocomplete="organization" placeholder="Commencez à écrire le nom…"><div id="c_sug" class="sug"></div>
+<p class="note" style="margin-bottom:4px">Pour créer un compte, vous êtes :</p><div class="tabs" id="c_who"><button type="button" class="chip on" data-w="e">Une entreprise</button><button type="button" class="chip" data-w="p">Un particulier</button></div><label id="c_nl" for="c_nom">Nom de l’entreprise (pour créer un compte)</label><input id="c_nom" autocomplete="organization" placeholder="Commencez à écrire le nom…"><div id="c_sug" class="sug"></div>
 <div class="row" style="margin-top:8px"><div><label>E-mail</label><input id="c_mail" type="email" autocomplete="email"></div><div><label>Mot de passe (6 caractères minimum)</label><input id="c_pw" type="password" autocomplete="current-password"></div></div>
 <div class="row"><button class="btn" id="c_in" type="button">Se connecter</button><button class="btn o" id="c_up" type="button">Créer mon compte</button></div>
-<p class="note" id="cmsg"></p><p class="note">5 jours d’essai gratuit, sans engagement.</p></div></main></section>
+<p class="note" id="cmsg"></p><p class="note" id="c_foot">5 jours d’essai gratuit, sans engagement.</p></div></main></section>
 <section id="v-marches" hidden><main>
 <div class="card"><h2>Marchés publics et privés</h2>
+<div class="tabs" id="m_tabs"><button type="button" class="chip on" data-ty="">Tous</button><button type="button" class="chip" data-ty="public">Publics</button><button type="button" class="chip" data-ty="prive">Privés</button></div><input type="hidden" id="m_ty">
 <div class="row"><div><label>Territoire</label><select id="m_t"><option value="">Tous</option><option value="martinique">Martinique</option><option value="guadeloupe">Guadeloupe</option><option value="guyane">Guyane</option><option value="saint_martin">Saint-Martin</option></select></div>
-<div><label>Type</label><select id="m_ty"><option value="">Public et privé</option><option value="public">Public</option><option value="prive">Privé</option></select></div>
 <div><label>Corps de métier</label><select id="m_c"><option value="">Tous</option></select></div></div>
 <input id="m_q" type="search" placeholder="Mot-clé : école, route, réseau…" style="margin-top:8px">
-<div id="m_l"></div><p class="note">Marchés publics : source BOAMP (DILA), Licence Ouverte, mis à jour toutes les 6 heures. Consultez toujours l’avis officiel avant de répondre.</p></div>
+<div id="m_l"></div><p class="note">Marchés publics : source BOAMP (DILA), Licence Ouverte, mis à jour toutes les 6 heures. Consultez toujours l’avis officiel avant de répondre. Marchés privés : annonces publiées sur BatiDoc par des particuliers et des entreprises, visibles uniquement dans l’application.</p></div>
 <div class="card"><h2>Mes dossiers de réponse</h2><div id="ds_l"></div></div>
 <div class="card"><h2>Mes alertes</h2>
 <div class="row"><div><label>Territoire</label><select id="a_t"><option value="">Tous</option><option value="martinique">Martinique</option><option value="guadeloupe">Guadeloupe</option><option value="guyane">Guyane</option><option value="saint_martin">Saint-Martin</option></select></div>
@@ -133,11 +139,19 @@ nav a{white-space:nowrap}nav .sm{display:none}
 <div><label>Mots-clés (séparés par une virgule)</label><input id="a_k"></div></div>
 <button class="btn sm" id="a_ok" type="button">Créer l’alerte</button><div id="a_l"></div>
 <p class="note">Les alertes par e-mail seront activées avec l’import automatique des marchés.</p></div>
-<div class="card"><h2>Publier un appel d’offres privé</h2>
-<div class="row"><div><label>Titre</label><input id="p_ti"></div><div><label>Maître d’ouvrage</label><input id="p_a"></div></div>
-<div class="row"><div><label>Territoire</label><select id="p_t"><option value="martinique">Martinique</option><option value="guadeloupe">Guadeloupe</option><option value="guyane">Guyane</option><option value="saint_martin">Saint-Martin</option></select></div><div><label>Commune</label><input id="p_co"></div><div><label>Corps de métier</label><select id="p_c"><option value="">Tous</option></select></div></div>
-<label>Description</label><input id="p_d"><div class="row" style="margin-top:8px"><div><label>Date limite</label><input id="p_dl" type="date"></div></div>
-<button class="btn sm" id="p_ok" type="button">Publier</button><p class="note" id="p_m"></p></div>
+<div class="card"><h2>Publier une annonce de travaux</h2><p class="note">Vous cherchez un sous-traitant ou une autre entreprise ? Publiez une annonce privée, visible par les entreprises inscrites sur BatiDoc.</p><a class="btn sm" href="#annonces">Mes annonces</a></div>
+</main></section>
+<section id="v-annonces" hidden><main>
+<p id="an_back"><a href="#marches">← Retour aux marchés</a></p>
+<div class="card"><h2>Publier une annonce de travaux</h2>
+<p class="note">Décrivez vos travaux. Les entreprises du bâtiment inscrites sur BatiDoc voient votre annonce et peuvent vous laisser leurs coordonnées. Vous choisissez qui vous rappelez.</p>
+<label for="an_ti">Titre</label><input id="an_ti" maxlength="150" placeholder="Ex. : Réfection de la toiture d’une maison">
+<div class="row"><div><label for="an_t">Territoire</label><select id="an_t"><option value="martinique">Martinique</option><option value="guadeloupe">Guadeloupe</option><option value="guyane">Guyane</option><option value="saint_martin">Saint-Martin</option></select></div><div><label for="an_co">Commune</label><input id="an_co" maxlength="80"></div><div><label for="an_c">Type de travaux</label><select id="an_c"><option value="">Je ne sais pas</option></select></div></div>
+<label for="an_d">Description</label><textarea id="an_d" maxlength="3000" placeholder="Surface, matériaux, délai souhaité, accès au chantier…"></textarea>
+<div class="row"><div><label for="an_b">Budget indicatif en € (facultatif)</label><input id="an_b" type="number" min="0" step="100" inputmode="numeric"></div><div><label for="an_dl">Réponses souhaitées avant le (30 jours maximum)</label><input id="an_dl" type="date"></div></div>
+<p class="note">Ne mettez ni votre téléphone ni votre adresse exacte dans l’annonce : ce sont les entreprises intéressées qui vous laissent leurs coordonnées.</p>
+<button class="btn sm" id="an_ok" type="button">Publier l’annonce</button><p class="note" id="an_m" role="status"></p></div>
+<div class="card"><h2>Mes annonces</h2><div id="an_l"></div><p class="note">Les entreprises intéressées apparaissent ici. Une annonce reste en ligne 30 jours au maximum.</p></div>
 </main></section>
 <section id="v-dossier" hidden><main><p><a href="#marches">← Retour aux marchés</a></p><div class="toast" id="d_m" role="status" aria-live="polite" hidden></div><div id="d_c"></div></main></section>
 <section id="v-espace" hidden><main><div class="card noprint" id="abo" hidden></div>
@@ -252,15 +266,25 @@ function r2(x){return Math.round(x*100)/100}
 var ATXT="";
 function accueilEtat(){
  var a=!!S,h=$("h_cta"),pn=$("p_note");
- h.textContent=a?"Accéder à mon espace":"Essayer gratuitement 5 jours";
- pn.textContent=a?(ATXT||"Vous êtes connecté."):"5 jours d’essai gratuit sur toutes les formules.";
+ var p=estPart();h.textContent=p?"Voir mes annonces":a?"Accéder à mon espace":"Essayer gratuitement 5 jours";h.setAttribute("href",p?"#annonces":"#espace");$("h_part").setAttribute("href",a?"#annonces":"#particulier");
+ pn.textContent=p?"Ces formules sont destinées aux entreprises. Pour les particuliers, BatiDoc est gratuit.":a?(ATXT||"Vous êtes connecté."):"5 jours d’essai gratuit sur toutes les formules.";
  document.querySelectorAll("[data-pl]").forEach(function(b){
   if(!b.dataset.t)b.dataset.t=b.textContent;
-  if(a){b.textContent="Bientôt disponible";b.setAttribute("aria-disabled","true");b.removeAttribute("href");b.style.opacity=".55";b.style.pointerEvents="none"}
+  if(a){b.textContent=p?"Pour les entreprises":"Bientôt disponible";b.setAttribute("aria-disabled","true");b.removeAttribute("href");b.style.opacity=".55";b.style.pointerEvents="none"}
   else{b.textContent=b.dataset.t;b.setAttribute("href","#espace");b.removeAttribute("aria-disabled");b.style.opacity="";b.style.pointerEvents=""}})}
-route=function(){var h=location.hash,a=!!S,e=h=="#espace"&&a,m=h=="#marches"&&a,d=h=="#dossier"&&a,c=h=="#connexion"||((h=="#espace"||h=="#marches"||h=="#dossier")&&!a);$("v-espace").hidden=!e;$("v-marches").hidden=!m;$("v-dossier").hidden=!d;$("v-connexion").hidden=!c;$("v-accueil").hidden=e||m||d||c;$("out").hidden=!a;$("n_m").hidden=!a;var cur_=(e?"n_e":(m||d)?"n_m":(c?"":"n_a"));["n_a","n_e","n_m"].forEach(function(i){$(i).classList.toggle("on",i==cur_);if(i==cur_)$(i).setAttribute("aria-current","page");else $(i).removeAttribute("aria-current")});if(m&&E){marches();alertes();dossiers()}if(d&&E)ouvrirDossier();accueilEtat();scrollTo(0,0)};
+function estPart(){return!!S&&((S.user&&S.user.user_metadata)||{}).type=="particulier"}
+route=function(){var h=location.hash,a=!!S,p=estPart(),prot=["#espace","#marches","#dossier","#annonces"];
+ if(h=="#particulier"){if(a){location.hash="#annonces";return}WHO="p";setWho();h="#connexion"}
+ if(p&&(h=="#espace"||h=="#marches"||h=="#dossier")){location.hash="#annonces";return}
+ var e=h=="#espace"&&a,m=h=="#marches"&&a,d=h=="#dossier"&&a,an=h=="#annonces"&&a,c=h=="#connexion"||(prot.indexOf(h)>-1&&!a);
+ $("v-espace").hidden=!e;$("v-marches").hidden=!m;$("v-dossier").hidden=!d;$("v-annonces").hidden=!an;$("v-connexion").hidden=!c;$("v-accueil").hidden=e||m||d||an||c;
+ $("out").hidden=!a;$("n_m").hidden=!a||p;$("n_e").hidden=p;$("n_p").hidden=!p;
+ var cur_=e?"n_e":(m||d||(an&&!p))?"n_m":an?"n_p":c?"":"n_a";
+ ["n_a","n_e","n_m","n_p"].forEach(function(i){$(i).classList.toggle("on",i==cur_);if(i==cur_)$(i).setAttribute("aria-current","page");else $(i).removeAttribute("aria-current")});
+ if(m&&E){marches();alertes();dossiers()}if(d&&E)ouvrirDossier();if(an)mesAnnonces();accueilEtat();scrollTo(0,0)};
 SB.auth.onAuthStateChange(function(ev,s){S=s;if(s){if(!BT){BT=1;setTimeout(boot,0)}}else{E=null;AB=false;BT=0}route()});
 async function boot(){
+ if(estPart()){mesAnnonces();return}
  var m=await SB.from("membres").select("entreprise_id").limit(1),id=m.data&&m.data[0]&&m.data[0].entreprise_id;
  if(!id){var r=await SB.rpc("creer_entreprise",{p_nom:(S.user.user_metadata||{}).nom_entreprise||"Mon entreprise"});id=r.data}
  if(!id)return;
@@ -302,8 +326,8 @@ $("dl").onclick=async function(e){
   L=f.lignes_document.sort(function(a,b){return a.position-b.position}).map(function(l){return{l:l.designation,u:l.unite,p:+l.prix_unitaire,q:+l.quantite}});lines();scrollTo({top:0,behavior:"smooth"})}
  if(r!=null){await SB.from("documents").delete().eq("id",DOCS[+r].id);docs()}};
 $("c_in").onclick=async function(){var r=await SB.auth.signInWithPassword({email:$("c_mail").value.trim(),password:$("c_pw").value});if(r.error){msg("E-mail ou mot de passe incorrect.");return}msg("");location.hash="#espace"};
-$("c_up").onclick=async function(){var nm=$("c_nom").value.trim();if(!nm){msg("Indiquez le nom de votre entreprise.");return}
- var r=await SB.auth.signUp({email:$("c_mail").value.trim(),password:$("c_pw").value,options:{data:{nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}});
+$("c_up").onclick=async function(){var nm=$("c_nom").value.trim();if(!nm){msg(WHO=="p"?"Indiquez votre nom.":"Indiquez le nom de votre entreprise.");return}
+ var r=await SB.auth.signUp({email:$("c_mail").value.trim(),password:$("c_pw").value,options:{data:WHO=="p"?{type:"particulier",nom:nm}:{nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}});
  if(r.error){msg(r.error.message);return}
  if(r.data.session){msg("");location.hash="#espace"}else msg("Un e-mail de confirmation vous a été envoyé. Cliquez sur le lien, puis connectez-vous.")};
 $("c_g").onclick=function(){SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+"#espace"}})};
@@ -313,7 +337,7 @@ function fl(r){var s=r.siege||{};return{nom:r.nom_complet||r.nom_raison_sociale|
 async function rech(q){
  async function get(x){try{var r=await fetch("https://recherche-entreprises.api.gouv.fr/search?q="+encodeURIComponent(q)+"&per_page=5&etat_administratif=A"+x);if(!r.ok)return null;return(await r.json()).results||[]}catch(e){return null}}
  var a=await get("&departement=971,972,973,978");if(a&&a.length)return a;return(await get(""))||[]}
-function sug(inp,box,pick){var t;inp.addEventListener("input",function(){clearTimeout(t);var q=inp.value.trim();if(q.length<3){box.innerHTML="";return}
+function sug(inp,box,pick){var t;inp.addEventListener("input",function(){if(inp.id=="c_nom"&&WHO=="p"){box.innerHTML="";return}clearTimeout(t);var q=inp.value.trim();if(q.length<3){box.innerHTML="";return}
  t=setTimeout(async function(){var rs=await rech(q);if(inp.value.trim()!=q)return;
   box.innerHTML=rs.map(function(r,i){var f=fl(r),s=r.siege||{};return'<button type="button" class="item" data-i="'+i+'"><span>'+esc(f.nom)+'<br><small>SIRET '+esc(f.siret)+' · '+esc((s.code_postal||"")+" "+(s.libelle_commune||""))+'</small></span></button>'}).join("");
   box.onclick=function(e){var b=e.target.closest(".item");if(!b)return;box.innerHTML="";pick(fl(rs[+b.dataset.i]))}},350)})}
@@ -329,20 +353,21 @@ $("em").onclick=async function(){var b=$("em");
  clearTimeout(emT);emR();await $("sv").onclick();
  var r=await SB.from("documents").update({statut:"envoye"}).eq("entreprise_id",E.id).eq("type","facture").eq("numero",$("num").value);
  if(!r.error){LK=true;await docs();b.textContent="Facture émise 🔒";setTimeout(emR,2500)}};
-function fillM(){var o='<option value="">Tous</option>'+cats.slice(1).map(function(c){return'<option>'+esc(c)+'</option>'}).join("");["m_c","a_c","p_c"].forEach(function(i){var v=$(i).value;$(i).innerHTML=o;$(i).value=v})}
+function fillM(){var o='<option value="">Tous</option>'+cats.slice(1).map(function(c){return'<option>'+esc(c)+'</option>'}).join("");["m_c","a_c"].forEach(function(i){var v=$(i).value;$(i).innerHTML=o;$(i).value=v})}
 function okurl(u){return/^https?:\/\//.test(u||"")}
 async function marches(){
  var l=$("m_l");if(!E)return;
  if(!AB){l.innerHTML='<div class="empty">Votre essai est terminé : choisissez une formule pour accéder aux marchés.</div>';return}
- var q=SB.from("marches").select("id,type,titre,acheteur,commune,territoire,montant_estime,date_limite,url").eq("statut","publie").order("date_limite",{ascending:true,nullsFirst:false}).limit(50);
+ var q=SB.from("marches").select("id,type,titre,description,acheteur,commune,territoire,montant_estime,date_limite,url,publie_par").eq("statut","publie").order("date_limite",{ascending:true,nullsFirst:false}).limit(50);
  if($("m_t").value)q=q.eq("territoire",$("m_t").value);if($("m_ty").value)q=q.eq("type",$("m_ty").value);if($("m_c").value)q=q.contains("corps_metier",[$("m_c").value]);
  var k=$("m_q").value.trim().replace(/[%,()*]/g," ");if(k)q=q.or("titre.ilike.%"+k+"%,description.ilike.%"+k+"%");
- var rs=await Promise.all([q,SB.from("marches_suivis").select("marche_id").eq("entreprise_id",E.id)]);
- MK=rs[0].data||[];SU={};(rs[1].data||[]).forEach(function(x){SU[x.marche_id]=1});
- l.innerHTML=MK.length?MK.map(function(m,i){return'<div class="item" style="cursor:default"><span><b>'+esc(m.titre)+'</b><br><small>'+(m.type=="public"?"Public":"Privé")+' · '+esc(m.acheteur||"")+' · '+esc(m.commune||m.territoire)+(m.date_limite?' · limite '+new Date(m.date_limite).toLocaleDateString("fr-FR"):"")+(m.montant_estime?' · '+eur(+m.montant_estime):"")+'</small></span><span>'+(okurl(m.url)?'<a href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir</a> ':"")+'<button class="chip'+(SU[m.id]?" on":"")+'" data-s="'+i+'">'+(SU[m.id]?"Suivi":"Suivre")+'</button><button class="chip" data-d="'+i+'">Répondre</button></span></div>'}).join(""):'<div class="empty">Aucun marché pour le moment. L’import des marchés publics arrive bientôt.</div>'}
+ var rs=await Promise.all([q,SB.from("marches_suivis").select("marche_id").eq("entreprise_id",E.id),SB.from("marches_interets").select("marche_id").eq("entreprise_id",E.id)]);
+ MK=(rs[0].data||[]).filter(function(m){return m.type!="prive"||!m.date_limite||new Date(m.date_limite)>Date.now()});SU={};IN={};(rs[1].data||[]).forEach(function(x){SU[x.marche_id]=1});(rs[2].data||[]).forEach(function(x){IN[x.marche_id]=1});
+ l.innerHTML=MK.length?MK.map(function(m,i){return'<div class="item" style="cursor:default" id="mk'+i+'"><span><b>'+esc(m.titre)+'</b>'+(m.type=="prive"&&m.description?'<small class="desc">'+esc(m.description.length>220?m.description.slice(0,220)+"…":m.description)+'</small>':'<br>')+'<small>'+(m.type=="public"?"Public":"Privé")+' · '+esc(m.acheteur||"")+' · '+esc(m.commune||m.territoire)+(m.date_limite?' · limite '+new Date(m.date_limite).toLocaleDateString("fr-FR"):"")+(m.montant_estime?' · '+(m.type=="prive"?"budget ":"")+eur(+m.montant_estime):"")+'</small></span><span>'+(okurl(m.url)?'<a href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir</a> ':"")+'<button class="chip'+(SU[m.id]?" on":"")+'" data-s="'+i+'">'+(SU[m.id]?"Suivi":"Suivre")+'</button>'+(m.type!="prive"?'<button class="chip" data-d="'+i+'">Répondre</button>':m.publie_par==S.user.id?'<a class="chip" href="#annonces">Votre annonce</a>':'<button class="chip'+(IN[m.id]?" on":"")+'" data-i="'+i+'">'+(IN[m.id]?"Intéressé ✓":"Je suis intéressé")+'</button><button class="chip" data-sg="'+i+'">Signaler</button>')+'</span></div>'}).join(""):'<div class="empty">'+($("m_ty").value=="prive"?"Aucune annonce privée pour le moment.":"Aucun marché ne correspond à votre recherche.")+'</div>'}
 ["m_t","m_ty","m_c"].forEach(function(i){$(i).onchange=marches});
 var mT;$("m_q").oninput=function(){clearTimeout(mT);mT=setTimeout(marches,350)};
-$("m_l").onclick=async function(e){if(e.target.dataset.d!=null){creerDossier(MK[+e.target.dataset.d],e.target);return}var i=e.target.dataset.s;if(i==null)return;var m=MK[+i];
+$("m_l").onclick=async function(e){var ds=e.target.dataset;if(ds.d!=null){creerDossier(MK[+ds.d],e.target);return}
+ if(ds.i!=null){interet(+ds.i);return}if(ds.sg!=null){signaler(MK[+ds.sg]);return}if(ds.is!=null){envoyerInteret(+ds.is,e.target);return}if(ds.ic!=null){var f=document.querySelector(".ifo");if(f)f.remove();return}var i=e.target.dataset.s;if(i==null)return;var m=MK[+i];
  if(SU[m.id])await SB.from("marches_suivis").delete().eq("entreprise_id",E.id).eq("marche_id",m.id);else await SB.from("marches_suivis").insert({entreprise_id:E.id,marche_id:m.id});marches()};
 async function alertes(){if(!E)return;var r=await SB.from("alertes_marches").select("id,nom").eq("entreprise_id",E.id).order("created_at");
  $("a_l").innerHTML=(r.data||[]).map(function(a){return'<div class="item" style="cursor:default"><span>'+esc(a.nom)+'</span><button class="x" data-a="'+a.id+'" aria-label="Supprimer">×</button></div>'}).join("")||'<div class="empty">Aucune alerte</div>'}
@@ -351,10 +376,57 @@ $("a_ok").onclick=async function(){var t=$("a_t").value,c=$("a_c").value,k=$("a_
  await SB.from("alertes_marches").insert({entreprise_id:E.id,nom:[t.replace("_"," "),c,k.join(" ")].filter(Boolean).join(" · "),territoires:t?[t]:[],corps_metier:c?[c]:[],mots_cles:k});
  $("a_k").value="";alertes()};
 $("a_l").onclick=async function(e){var a=e.target.dataset.a;if(a){await SB.from("alertes_marches").delete().eq("id",a);alertes()}};
-$("p_ok").onclick=async function(){var t=$("p_ti").value.trim(),m=$("p_m");if(!t){m.textContent="Indiquez un titre.";return}
- var r=await SB.from("marches").insert({type:"prive",source:"manuel",titre:t,description:$("p_d").value,acheteur:$("p_a").value,territoire:$("p_t").value,commune:$("p_co").value,corps_metier:$("p_c").value?[$("p_c").value]:[],date_limite:$("p_dl").value?new Date($("p_dl").value).toISOString():null,publie_par:S.user.id});
- m.textContent=r.error?"Erreur, réessayez.":"Appel d’offres publié.";if(!r.error){$("p_ti").value="";$("p_d").value="";marches()}};
 var DID=null,DS=null,PC=[],ST={en_cours:"En cours",depose:"Déposé",gagne:"Gagné",perdu:"Perdu"};
+var IN={},WHO="e";
+document.querySelectorAll("#m_tabs [data-ty]").forEach(function(b){b.onclick=function(){$("m_ty").value=b.dataset.ty;document.querySelectorAll("#m_tabs [data-ty]").forEach(function(x){x.classList.toggle("on",x==b)});marches()}});
+function setWho(){document.querySelectorAll("#c_who [data-w]").forEach(function(b){b.classList.toggle("on",b.dataset.w==WHO)});var p=WHO=="p";
+ $("c_nl").textContent=p?"Votre nom (pour créer un compte)":"Nom de l’entreprise (pour créer un compte)";$("c_nom").placeholder=p?"Prénom et nom":"Commencez à écrire le nom…";$("c_nom").setAttribute("autocomplete",p?"name":"organization");$("c_sug").innerHTML="";PK={};
+ $("c_foot").textContent=p?"Gratuit pour les particuliers : publiez vos travaux, les entreprises intéressées vous laissent leurs coordonnées.":"5 jours d’essai gratuit, sans engagement.";$("c_g").hidden=p}
+$("c_who").onclick=function(e){var w=e.target.dataset.w;if(w){WHO=w;setWho()}};
+function telOk(t){return(t||"").replace(/[^\d+]/g,"")}
+function mailOk(m){return/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(m||"")}
+function interet(i){var m=MK[i],old=document.querySelector(".ifo");if(old)old.remove();
+ if(IN[m.id]){if(!confirm("Retirer votre intérêt pour cette annonce ? L’auteur ne verra plus vos coordonnées."))return;
+  SB.from("marches_interets").delete().eq("marche_id",m.id).eq("entreprise_id",E.id).then(function(r){if(!r.error){delete IN[m.id];marches()}});return}
+ var f=document.createElement("div");f.className="ifo";
+ f.innerHTML='<p class="note" style="margin-top:0">L’auteur de l’annonce verra le nom de votre entreprise, votre SIRET et les coordonnées ci-dessous.</p><div class="row"><div><label>Téléphone</label><input id="if_t" type="tel" maxlength="40" value="'+esc(E.telephone||"")+'"></div><div><label>E-mail</label><input id="if_e" type="email" maxlength="200" value="'+esc(E.email||"")+'"></div></div><label>Message (facultatif)</label><textarea id="if_m" maxlength="1000" placeholder="Ex. : disponible dès la semaine prochaine pour une visite."></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" data-is="'+i+'" type="button">Envoyer mes coordonnées</button><button class="btn sm o" data-ic="1" type="button">Annuler</button></div><p class="note" id="if_msg"></p>';
+ $("mk"+i).after(f);$("if_t").focus()}
+async function envoyerInteret(i,btn){var m=MK[i],t=$("if_t").value.trim(),em=$("if_e").value.trim(),x=$("if_msg");
+ if(!telOk(t)&&!mailOk(em)){x.textContent="Indiquez au moins un téléphone ou un e-mail valide.";return}
+ if(em&&!mailOk(em)){x.textContent="L’adresse e-mail ne semble pas valide.";return}
+ btn.disabled=true;var r=await SB.from("marches_interets").insert({marche_id:m.id,entreprise_id:E.id,telephone:t||null,email:em||null,message:$("if_m").value.trim()||null});btn.disabled=false;
+ if(r.error){x.textContent="Envoi impossible. Réessayez.";return}
+ IN[m.id]=1;marches()}
+async function signaler(m){var mo=prompt("Pourquoi signalez-vous cette annonce ? (fausse annonce, contenu inapproprié, coordonnées personnelles…)");if(mo==null)return;
+ var r=await SB.from("marches_signalements").insert({marche_id:m.id,motif:mo.slice(0,500)});
+ alert(r.error?(/duplicate|unique/i.test(r.error.message)?"Vous avez déjà signalé cette annonce.":"Signalement impossible. Réessayez."):"Merci. L’annonce a été signalée. Elle sera masquée si plusieurs personnes la signalent.")}
+var AN=[];
+function fillAn(){var s_=$("an_c");if(s_.options.length>1)return;s_.innerHTML='<option value="">Je ne sais pas</option>'+cats.slice(1).map(function(c){return'<option>'+esc(c)+'</option>'}).join("");
+ var d=new Date(Date.now()+30*864e5);$("an_dl").max=d.toISOString().slice(0,10);$("an_dl").min=new Date().toISOString().slice(0,10)}
+async function mesAnnonces(){if(!S)return;fillAn();$("an_back").hidden=estPart();var l=$("an_l");
+ var r=await Promise.all([SB.from("marches").select("id,titre,territoire,commune,statut,date_limite,montant_estime").eq("publie_par",S.user.id).eq("type","prive").order("created_at",{ascending:false}),SB.rpc("interets_mes_annonces")]);
+ if(r[0].error){l.innerHTML='<div class="empty">Impossible de charger vos annonces. Rechargez la page.</div>';return}
+ AN=r[0].data||[];var I=r[1].data||[],now=Date.now();
+ l.innerHTML=AN.length?AN.map(function(a,i){var ints=I.filter(function(x){return x.marche_id==a.id}),fin=a.date_limite?new Date(a.date_limite):null,on=a.statut=="publie"&&(!fin||fin>now);
+  var st=on?"En ligne"+(fin?" jusqu’au "+fin.toLocaleDateString("fr-FR"):""):a.statut=="retire"?"Masquée après des signalements":"Terminée";
+  return'<div class="line"><b>'+esc(a.titre)+'</b><br><small class="note">'+st+' · '+esc(a.commune||TN[a.territoire]||"")+(a.montant_estime?' · budget '+eur(+a.montant_estime):'')+'</small>'
+  +'<p style="margin:8px 0 4px"><b>'+ints.length+' entreprise'+(ints.length>1?'s':'')+' intéressée'+(ints.length>1?'s':'')+'</b></p>'
+  +ints.map(function(x){var t=telOk(x.telephone);return'<div class="int"><b>'+esc(x.entreprise||"Entreprise")+'</b>'+(x.siret?' <small class="note">SIRET '+esc(x.siret)+'</small>':'')+'<br>'+(t?'<a href="tel:'+esc(t)+'">'+esc(x.telephone)+'</a>':'')+(t&&mailOk(x.email)?' · ':'')+(mailOk(x.email)?'<a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>':'')+(x.message?'<br><small>'+esc(x.message)+'</small>':'')+'</div>'}).join("")
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+(on?'<button class="chip" data-cl="'+i+'">Marquer comme pourvue</button>':'')+'<button class="chip" data-rm="'+i+'">Supprimer</button></div></div>'}).join(""):'<div class="empty">Aucune annonce pour le moment.</div>'}
+var TN={martinique:"Martinique",guadeloupe:"Guadeloupe",guyane:"Guyane",saint_martin:"Saint-Martin"};
+$("an_l").onclick=async function(e){var d=e.target.dataset,a,r;
+ if(d.cl!=null){a=AN[+d.cl];if(!confirm("Marquer cette annonce comme pourvue ? Elle ne sera plus visible par les entreprises."))return;r=await SB.from("marches").update({statut:"clos"}).eq("id",a.id);if(r.error)alert("Impossible pour le moment. Réessayez.");mesAnnonces()}
+ else if(d.rm!=null){a=AN[+d.rm];if(!confirm("Supprimer définitivement cette annonce ?"))return;r=await SB.from("marches").delete().eq("id",a.id);if(r.error)alert("Impossible pour le moment. Réessayez.");mesAnnonces()}};
+$("an_ok").onclick=async function(){var m=$("an_m"),t=$("an_ti").value.trim(),b=$("an_ok");
+ if(t.length<5){m.textContent="Indiquez un titre d’au moins 5 caractères.";return}
+ if(!$("an_d").value.trim()){m.textContent="Décrivez vos travaux en quelques lignes.";return}
+ var dl=$("an_dl").value?new Date($("an_dl").value+"T23:59:00"):null,p=estPart();
+ if(!p&&!E){m.textContent="Chargement en cours, réessayez dans un instant.";return}
+ b.disabled=true;m.textContent="Publication…";
+ var r=await SB.from("marches").insert({type:"prive",titre:t,description:$("an_d").value.trim(),territoire:$("an_t").value,commune:$("an_co").value.trim()||null,corps_metier:$("an_c").value?[$("an_c").value]:[],montant_estime:+$("an_b").value>0?+$("an_b").value:null,date_limite:dl?dl.toISOString():null,publie_par:S.user.id,entreprise_id:p?null:E.id,acheteur:p?"Particulier":E.nom});
+ b.disabled=false;
+ if(r.error){m.textContent=/trop_d_annonces/.test(r.error.message)?"Vous avez déjà 10 annonces en ligne. Retirez-en une avant d’en publier une nouvelle.":/titre_invalide/.test(r.error.message)?"Le titre doit faire entre 5 et 150 caractères.":"Publication impossible. Réessayez.";return}
+ ["an_ti","an_co","an_d","an_b","an_dl"].forEach(function(i){$(i).value=""});m.textContent="Annonce publiée ✓ Elle est visible par les entreprises pendant 30 jours au maximum.";mesAnnonces()};
 var dmT;function dmsg(t,keep){var m=$("d_m");clearTimeout(dmT);m.textContent=t||"";m.hidden=!t;if(t&&!keep)dmT=setTimeout(function(){m.hidden=true},3500)}
 async function creerDossier(m,btn){
  if(!E){location.hash="#connexion";return}
