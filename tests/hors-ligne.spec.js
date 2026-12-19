@@ -118,6 +118,21 @@ test('mentions obligatoires : devis et facture, mentions manquantes signalées',
   expect(devis.mqVisible).toBe(true);
   expect(devis.mq).toContain('SIRET');
   expect(devis.mq).toContain('assurance décennale');
+  expect(devis.mq).toContain('déchets de chantier (quantité, tri, point de collecte, coût)');
+  expect(devis.s).toContain('Déchets de chantier (art. L541-21-2-3 du Code de l’environnement) : quantité estimée —');
+  // Déchets renseignés : point de collecte habituel de « Mon entreprise » repris, ligne ajoutée au devis
+  const dech = await page.evaluate(() => {
+    $('e_dech').value = 'Déchetterie pro Test, 97232 Le Lamentin, déchetterie professionnelle';
+    $('dch_q').value = '2 m³'; $('dch_tri').value = 'gravats et bois séparés'; $('dch_cout').value = '150'; tot();
+    $('dch_add').click(); tot();
+    return { s: $('sheet').innerText.replace(/[\u00a0\u202f]/g, ' '), mq: $('mq').innerText, l: L[L.length - 1] };
+  });
+  expect(dech.s).toContain('quantité estimée 2 m³ ; tri prévu : gravats et bois séparés ; point(s) de collecte : Déchetterie pro Test, 97232 Le Lamentin, déchetterie professionnelle ; coût estimé de la gestion et de l’enlèvement : 150,00 € HT.');
+  expect(dech.mq).not.toContain('déchets');
+  expect(dech.l).toEqual({ l: 'Gestion, évacuation et traitement des déchets de chantier', u: 'forfait', p: 150, q: 1 });
+  const sans = await page.evaluate(() => { $('dch_sans').checked = true; tot(); return { s: $('sheet').innerText, f: $('dech_f').hidden }; });
+  expect(sans.s).toContain('Ces travaux ne génèrent pas de déchets de chantier.');
+  expect(sans.f).toBe(true);
   // Facture en Guyane, fiche complète : échéance, pénalités, 40 €, TVA non applicable art. 294
   const fac = await page.evaluate(() => {
     $('e_siret').value = '12345678900011'; $('e_adr').value = '1 rue A, 97300 Cayenne'; $('e_ass').value = 'Assureur X, contrat 42'; $('e_zone').value = 'Guyane';
@@ -140,6 +155,8 @@ test('mentions obligatoires : devis et facture, mentions manquantes signalées',
   expect(fac.mqVisible).toBe(false);
   expect(fac.val).toBe(true);
   expect(fac.lab).toBe('Date d’exécution des travaux');
+  expect(fac.s).not.toContain('Déchets de chantier');
+  expect(await page.evaluate(() => $('dech_c').hidden)).toBe(true);
 });
 
 test('boutons PDF, e-mail et WhatsApp visibles sur ordinateur comme sur téléphone', async ({ page }) => {

@@ -1,5 +1,5 @@
 // BatiDoc — outils communs et éditeur de devis et factures (fonctionne aussi sans connexion)
-var cur="Tous",L=[],CUR=null,P=["nom","siret","adr","tel","mail","ass","forme","rcs","tvai","zone"],DATEDOC=null,MQ=[];
+var cur="Tous",L=[],CUR=null,P=["nom","siret","adr","tel","mail","ass","forme","rcs","tvai","zone","dech"],DATEDOC=null,MQ=[];
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function eur(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}
@@ -22,12 +22,15 @@ if(f){m.push("Date d’exécution des travaux : "+(v("trav")||"—")+".");m.push
 else if(av){m.push("Montant à déduire de la facture n° "+esc(o.origNum||"—")+" ou à rembourser au client.")}
 else{m.push("Devis gratuit, valable "+(+$("val").value||30)+" jours.");if(v("trav"))m.push("Travaux : "+v("trav")+".");
  m.push("Conditions de paiement : "+((+$("aco").value||0)?"acompte de "+(+$("aco").value)+" % à la signature, solde ":"")+(dl?"à "+dl+" jours après la facture":"à réception de la facture")+".")}
+if(!f&&!av){var dq=v("dch_q"),dt=v("dch_tri"),dc=v("dch_col")||e("dech"),dco=$("dch_cout").value;
+ if($("dch_sans").checked)m.push("Ces travaux ne génèrent pas de déchets de chantier.");
+ else m.push("Déchets de chantier (art. L541-21-2-3 du Code de l’environnement) : quantité estimée "+(dq||"—")+" ; tri prévu : "+(dt||"—")+" ; point(s) de collecte : "+(dc||"—")+" ; coût estimé de la gestion et de l’enlèvement : "+(dco!==""?eur(+dco)+" HT":"—")+".")}
 if(e("ass")&&!av)m.push("Assurance décennale : "+e("ass")+(e("zone")?", zone couverte : "+e("zone"):"")+".");
 // Mentions manquantes : signalées à l'écran, jamais imprimées
 MQ=[];if(!e("siret"))MQ.push("SIRET");if(!e("adr"))MQ.push("adresse de l’entreprise");if(!e("ass"))MQ.push("assurance décennale");else if(!e("zone"))MQ.push("zone couverte par l’assurance");
-if(f&&!v("cadr"))MQ.push("adresse du client");if(f&&!v("trav"))MQ.push("date d’exécution des travaux");
+if(f&&!v("cadr"))MQ.push("adresse du client");if(!f&&!av&&!$("dch_sans").checked){var dm=[];if(!v("dch_q"))dm.push("quantité");if(!v("dch_tri"))dm.push("tri");if(!v("dch_col")&&!e("dech"))dm.push("point de collecte");if($("dch_cout").value==="")dm.push("coût");if(dm.length)MQ.push("déchets de chantier ("+dm.join(", ")+")")}if(f&&!v("trav"))MQ.push("date d’exécution des travaux");
 if($("mq")){$("mq").hidden=!MQ.length;$("mq").innerHTML=MQ.length?"À compléter pour un document conforme : "+esc(MQ.join(", "))+".":""}
-if($("trav_l")){$("trav_l").textContent=f?"Date d’exécution des travaux":"Début et durée des travaux";$("val_c").hidden=f||av}
+if($("trav_l")){$("trav_l").textContent=f?"Date d’exécution des travaux":"Début et durée des travaux";$("val_c").hidden=f||av;$("dech_c").hidden=f||av;$("dech_f").hidden=$("dch_sans").checked}
 $("sheet").innerHTML='<div class="sh"><div><b>'+(e("nom")||"Votre entreprise")+'</b><br>'+ligne(e("forme"))+ligne(e("adr"))+ligne(e("siret")?"SIRET "+e("siret"):"")+ligne(e("rcs"))+ligne(e("tvai")?"TVA intracommunautaire "+e("tvai"):"")+(e("tel")+' '+e("mail")).trim()+'</div><div class="r"><h3>'+(f?"FACTURE":av?"AVOIR":"DEVIS")+' '+(v("num")||((f||av)?"— BROUILLON":""))+'</h3>'+((f||av)&&!v("num")?'<small>Numéro attribué à l’émission</small><br>':'')+'Date : '+d0.toLocaleDateString("fr-FR")+(f?'<br>Échéance : '+(dl?plusJours(d0,dl).toLocaleDateString("fr-FR"):"à réception"):'')+'</div></div>'
 +'<div><b>Client :</b> '+v("cli")+(v("cadr")?'<br>'+v("cadr"):'')+'<br><b>Chantier :</b> '+v("cha")+'</div>'+(av?'<div><b>Avoir sur la facture n° '+esc(o.origNum||"—")+(o.origDate?' du '+new Date(o.origDate).toLocaleDateString("fr-FR"):'')+'</b></div>':'')
 +'<div class="tw"><table><tr><th>Désignation</th><th class="n">Qté</th><th>Unité</th><th class="n">PU HT</th><th class="n">Total HT</th></tr>'+rows+'</table></div>'
@@ -47,9 +50,10 @@ function nextNum(){var t=$("type").value,n=getD().filter(function(x){return x.ty
 function getD(){try{return JSON.parse(localStorage.getItem("bd_d")||"[]")}catch(x){return[]}}
 function putD(a){try{localStorage.setItem("bd_d",JSON.stringify(a))}catch(x){}}
 function docs(){var a=getD();$("dl").innerHTML=a.length?a.map(function(d,i){return'<div class="item"><span>'+esc(d.type)+' '+esc(d.num)+'<br><small>'+esc(d.cli||"Sans client")+' · '+eur(d.ttc)+'</small></span><span><button class="chip" data-o="'+i+'">Ouvrir</button> <button class="x" data-r="'+i+'" aria-label="Supprimer">×</button></span></div>'}).join(""):'<div class="empty">Aucun document enregistré</div>'}
+$("dch_add").onclick=function(){L.push({l:"Gestion, évacuation et traitement des déchets de chantier",u:"forfait",p:+$("dch_cout").value||0,q:1});lines()};
 $("free").onclick=function(){L.push({l:"Prestation",u:"u",p:0,q:1});lines()};
 $("go").onclick=function(){$("prev").scrollIntoView({behavior:"smooth"})};
-$("nw").onclick=function(){L=[];DATEDOC=null;$("cadr").value="";$("trav").value="";$("cli").value="";$("cha").value="";$("num").value=nextNum();lines();scrollTo({top:0,behavior:"smooth"})};
+$("nw").onclick=function(){L=[];DATEDOC=null;["dch_q","dch_tri","dch_col","dch_cout"].forEach(function(i){$(i).value=""});$("dch_sans").checked=false;$("cadr").value="";$("trav").value="";$("cli").value="";$("cha").value="";$("num").value=nextNum();lines();scrollTo({top:0,behavior:"smooth"})};
 $("sv").onclick=function(){var a=getD(),n=$("num").value,d={type:$("type").value,num:n,cli:$("cli").value,cha:$("cha").value,terr:$("terr").selectedIndex,tva:$("tva").value,rem:$("rem").value,aco:$("aco").value,L:L,ttc:calc().ttc},j=a.findIndex(function(x){return x.num==n&&x.type==d.type});if(j>-1)a[j]=d;else a.push(d);putD(a);docs();$("sv").textContent="Enregistré ✓";setTimeout(function(){$("sv").textContent="Enregistrer ce document"},1500)};
 $("dl").onclick=function(e){var a=getD(),o=e.target.dataset.o,r=e.target.dataset.r;if(o!=null){var d=a[+o];$("type").value=d.type;$("num").value=d.num;$("cli").value=d.cli;$("cha").value=d.cha;$("terr").selectedIndex=d.terr;$("tva").value=d.tva;$("rem").value=d.rem;$("aco").value=d.aco;L=d.L;lines();scrollTo({top:0,behavior:"smooth"})}if(r!=null){a.splice(+r,1);putD(a);docs()}};
 ["input","change"].forEach(function(n){$("v-espace").addEventListener(n,function(){save();tot()})});

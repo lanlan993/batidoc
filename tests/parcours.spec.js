@@ -125,6 +125,8 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await page.fill('#trav', 'début le 5 janvier, durée 3 jours');
   await page.selectOption('#val', '60');
   await page.selectOption('#delai', '15');
+  await page.fill('#dch_q', '1 m³'); await page.fill('#dch_tri', 'gravats séparés');
+  await page.fill('#dch_col', 'Déchetterie Test, Le Lamentin'); await page.fill('#dch_cout', '80');
   await page.locator('#cat .item').first().click();
   await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
@@ -139,6 +141,7 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#dv_s')).toContainText('Travaux : début le 5 janvier, durée 3 jours.');
   await expect(page.locator('#dv_s')).toContainText('Devis gratuit, valable 60 jours.');
   await expect(page.locator('#dv_s')).toContainText('solde à 15 jours');
+  await expect(page.locator('#dv_s')).toContainText(/quantité estimée 1 m³ ; tri prévu : gravats séparés ; point\(s\) de collecte : Déchetterie Test, Le Lamentin ; coût estimé de la gestion et de l’enlèvement : 80,00\s€ HT\./);
   await expect(page.locator('#dv_mq')).toContainText('SIRET');
   await expect(page.locator('#prev')).toBeHidden();
   await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);
@@ -343,7 +346,13 @@ test('formule Équipe : invitation par lien, employé, droits, retrait, 5 places
   await page.click('#eq [data-rm]');
   await expect(page.locator('#eq .eq-m')).toHaveText('Personne retirée de l’équipe.');
   await emp.reload();
-  await expect.poll(() => emp.evaluate(() => E && E.nom), { timeout: 20_000 }).not.toBe('Patron Test Claude');
+  // Retiré, c'est fini : aucune entreprise ni essai créés pour lui, seulement son compte
+  await expect(emp.locator('#sans_ent')).toBeVisible({ timeout: 20_000 });
+  expect(await emp.evaluate(() => [E, ROLE])).toEqual([null, 'retire']);
+  await expect(emp.locator('#prev')).toBeHidden();
+  await expect(emp.locator('#es_tabs')).toBeHidden();
+  await expect(emp.locator('#cpt_e')).toBeVisible();
+  expect(await emp.evaluate(async () => (await SB.from('membres').select('entreprise_id')).data.length)).toBe(0);
   // 5 places au maximum, invitations en attente comprises
   for (let i = 0; i < 4; i++) { await page.click('#eq [data-inv]'); await expect(page.locator('#eq .eq-m')).toContainText('Lien créé'); }
   await expect(page.locator('#eq')).toContainText('Équipe complète');

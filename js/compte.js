@@ -1,6 +1,6 @@
 // BatiDoc — connexion à Supabase, inscription, navigation entre les pages, chargement de l’entreprise
 var SB=supabase.createClient("https://mojkugqpxlkkirxkmxcx.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1vamt1Z3FweGxra2lyeGtteGN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDY1MjIsImV4cCI6MjExMzEyMjUyMn0.P371pFuohAz4JSZ5-GOXtos0IuWHjEjSATDRklWccec");
-var S=null,E=null,AB=false,BT=0,LK=false,MK=[],SU={},EF="",PK={},DOCS=[],T,TERR=["martinique","guadeloupe","guyane","saint_martin"],COL={nom:"nom",siret:"siret",adr:"adresse",tel:"telephone",mail:"email",ass:"assurance_decennale",forme:"forme_capital",rcs:"rcs",tvai:"tva_intra",zone:"assurance_zone"};
+var S=null,E=null,AB=false,BT=0,LK=false,MK=[],SU={},EF="",PK={},DOCS=[],T,TERR=["martinique","guadeloupe","guyane","saint_martin"],COL={nom:"nom",siret:"siret",adr:"adresse",tel:"telephone",mail:"email",ass:"assurance_decennale",forme:"forme_capital",rcs:"rcs",tvai:"tva_intra",zone:"assurance_zone",dech:"dechets_collecte"};
 function msg(t){$("cmsg").textContent=t}
 function r2(x){return Math.round(x*100)/100}
 var ATXT="",ROLE="",INV="";
@@ -32,6 +32,8 @@ async function boot(){
  if(INV){var ai=await SB.rpc("accepter_invitation",{p_code:INV});try{sessionStorage.removeItem("bd_inv")}catch(e){}INV="";if(typeof invitationVue=="function")invitationVue();
   if(ai.error){var em=ai.error.message;alert(/deja_membre/.test(em)?"Ce compte fait déjà partie d’une entreprise sur BatiDoc. Pour rejoindre une autre équipe, créez un compte avec une autre adresse e-mail.":/formule_equipe/.test(em)?"L’entreprise qui vous invite n’a plus la formule Équipe. Prévenez votre patron.":"Ce lien d’invitation n’est plus valable. Demandez un nouveau lien à votre patron.")}}
  var m=await SB.from("membres").select("entreprise_id,role").eq("user_id",S.user.id).order("role").limit(1),id=m.data&&m.data[0]&&m.data[0].entreprise_id;ROLE=(m.data&&m.data[0]&&m.data[0].role)||"";
+ // Compte créé par invitation (employé) sans équipe : retiré ou lien non valable. Aucune entreprise créée.
+ if(!id&&(S.user.user_metadata||{}).invite){ROLE="retire";sansEntreprise();accueilEtat();return}
  if(!id){var r=await SB.rpc("creer_entreprise",{p_nom:(S.user.user_metadata||{}).nom_entreprise||"Mon entreprise"});id=r.data;ROLE="proprietaire"}
  if(!id)return;
  var e=await SB.from("entreprises").select("*").eq("id",id).single();E=e.data;

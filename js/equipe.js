@@ -36,4 +36,6 @@ $("eq").addEventListener("click",async function(e){var t=e.target,d=t.dataset,c=
   if(d.sh=="wa")ouvrirLien("https://wa.me/?text="+encodeURIComponent(txt),true);
   if(d.sh=="sms")ouvrirLien("sms:?&body="+encodeURIComponent(txt));
   if(d.sh=="mail")ouvrirLien("mailto:?subject="+encodeURIComponent("Invitation à rejoindre "+((E&&E.nom)||"l’équipe")+" sur BatiDoc")+"&body="+encodeURIComponent(txt))}});
+// Employé retiré (ou invitation non valable) : plus aucun accès, seulement son compte
+function sansEntreprise(){$("v-espace").querySelector("main").classList.add("es-vide");$("sans_ent").hidden=false}
 invitationVue();
