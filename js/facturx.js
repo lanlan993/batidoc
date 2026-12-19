@@ -31,7 +31,8 @@ function fxDonnees(f){var e=E||{},c=f.clients||{},manque=[];
  if(!c.nom)manque.push("nom du client");if(cat=="AE"&&csir.length!=9)manque.push("SIREN du client (obligatoire en autoliquidation)");
  if(!f.date_emission||/^BR-/.test(f.numero||""))manque.push("émission de la facture");
  if(manque.length)return{manque:manque};
- var ls=(f.lignes_document||[]).slice().sort(function(a,b){return a.position-b.position}).map(function(l){var o={l:l.designation,u:l.unite,q:+l.quantite,p:+l.prix_unitaire};if(l.avancement!=null){o.a=+l.avancement;o.df=+l.deja_facture||0}return o});
+ // Titres de partie : pas de ligne dans le fichier (aucun montant), le nom de la partie précède la désignation
+ var pn="",ls=lignesTriees(f).filter(function(l){if(l.t){pn=l.l.trim();return false}if(pn)l.l=pn+" — "+l.l;return true});
  var tf=f.type=="facture"&&f.type_facture||"normale",sit=tf=="situation"||tf=="solde";
  var k=montants(ls,+f.remise_pct||0,t,f.type=="avoir"||tf!="normale"?0:+f.acompte_pct||0,sit?+f.acompte_deduit||0:0,sit?+f.retenue_pct||0:0),av=f.type=="avoir",tx=cat=="S"?t:0,dl=f.delai_paiement==null?0:+f.delai_paiement;
  var taxe=function(lig){return"<ram:"+(lig?"ApplicableTradeTax":"CategoryTradeTax")+"><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>"+cat+"</ram:CategoryCode>"+(cat=="O"?"":"<ram:RateApplicablePercent>"+fxN(tx)+"</ram:RateApplicablePercent>")+"</ram:"+(lig?"ApplicableTradeTax":"CategoryTradeTax")+">"};

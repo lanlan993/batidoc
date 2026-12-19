@@ -160,3 +160,8 @@ footer a{color:var(--ac);text-decoration:none;font-weight:600}
 /* Logo de l'entreprise */
 .sh img.logo{display:block;max-height:64px;max-width:200px;margin-bottom:6px;object-fit:contain}
 .logo-c{margin:6px 0 10px}.logo-r{display:flex;align-items:center;gap:10px;margin:4px 0 8px}#e_logo_v{max-height:64px;max-width:200px;background:#fff;border:1px solid var(--bd);border-radius:6px;padding:4px;object-fit:contain}
+.line.part{background:var(--card);border-top:2px solid var(--ac)}.line.part .t input{font-family:Fraunces,serif;font-size:17px}.line.part small{display:block;text-align:right}
+.mv{border:1px solid var(--bd);background:none;color:var(--mu);border-radius:6px;width:30px;min-width:30px;font-size:15px;line-height:1;cursor:pointer;padding:0}.line .t{align-items:center}
+#sheet tr.ptl td,#dv_s tr.ptl td,.pdf-s tr.ptl td{font-weight:700;background:#efe9dc;color:#222;padding-top:8px}
+#sheet tr.sst td,#dv_s tr.sst td,.pdf-s tr.sst td{font-style:italic;text-align:right;color:#444}
+table.rcp{max-width:360px;margin-left:auto!important}

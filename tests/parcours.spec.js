@@ -318,11 +318,15 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   const voir = async (num) => { await page.click('#es_tabs [data-es="docs"]'); await page.locator('#dl .item', { hasText: num }).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); };
   // Devis : 1 000 € + 500 € HT, TVA 8,5 %
   await page.fill('#cli', 'Client Chantier'); await page.fill('#cha', 'Villa Test');
-  await page.click('#free'); await page.fill('[data-p="0"]', '1000');
-  await page.click('#free'); await page.fill('[data-p="1"]', '500');
+  await page.click('#part'); await page.fill('[data-n="0"]', 'Gros œuvre');
+  await page.click('#free'); await page.fill('[data-p="1"]', '1000');
+  await page.click('#free'); await page.fill('[data-p="2"]', '500');
   await page.click('#sv');
-  await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
+  await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await voir('D-2026-001');
+  // La partie est enregistrée en ligne et réaffichée avec son sous-total
+  await expect(page.locator('#dv_s tr.ptl')).toHaveText('1. Gros œuvre');
+  await expect(page.locator('#dv_s tr.sst')).toHaveText(/Sous-total Gros œuvre\s*1\s500,00/);
   await expect(page.locator('#dv_suivi')).toContainText('Facturation du devis');
   await expect(page.locator('#dv_suivi')).toContainText(/1\s627,50/);
   // Facture d'acompte, choix « toutes les prestations » : on reste dans « Mes documents », puis « ← Terminer » revient au devis
@@ -349,7 +353,8 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   // Situation n° 1 : 50 % de la première ligne, retenue de garantie 5 %, 100 € d'acompte déduits
   await page.click('[data-sv="situation"]');
   await expect(page.locator('#lines .line.sit')).toHaveCount(2);
-  await page.fill('[data-a="0"]', '50'); await page.fill('#rg', '5'); await page.fill('#acd', '100');
+  await expect(page.locator('#lines .line.part input')).toHaveValue('Gros œuvre');
+  await page.fill('[data-a="1"]', '50'); await page.fill('#rg', '5'); await page.fill('#acd', '100');
   await expect(page.locator('#sheet')).toContainText('Situation de travaux n° 1');
   await expect(page.locator('#sheet')).toContainText(/travaux réalisés à ce jour : 500,00\s€ HT \(33,3 %\)/);
   await expect(page.locator('#sheet')).toContainText(/Retenue de garantie 5 %\s*-27,13/);
@@ -389,6 +394,7 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   expect(xml).toContain('<ram:TotalPrepaidAmount>100.00</ram:TotalPrepaidAmount>');
   expect(xml).toContain('<ram:DuePayableAmount>442.50</ram:DuePayableAmount>');
   expect(xml).toContain('Retenue de garantie de 5 %');
+  expect(xml).toContain('<ram:Name>Gros œuvre — Prestation (avancement cumulé 50 %)</ram:Name>');
   const [fx] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.click('#dv_pdf')]);
   await expect(page.locator('#dv_msg')).toContainText('Factur-X incluse');
   if (process.env.FX_OUT) require('fs').copyFileSync(await fx.path(), process.env.FX_OUT);

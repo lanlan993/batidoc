@@ -57,6 +57,44 @@ test('calcul d’un devis : remise, TVA et acompte', async ({ page }) => {
   expect(k.acompte).toBeCloseTo(58.59, 2);
 });
 
+test('devis par parties : titres, sous-totaux, récapitulatif, déplacement, Factur-X', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
+  await page.click('#part'); await page.fill('[data-n="0"]', 'Maçonnerie');
+  await page.click('#free'); await page.fill('[data-p="1"]', '1000');
+  await page.click('#free'); await page.fill('[data-p="2"]', '200');
+  await page.click('#part'); await page.fill('[data-n="3"]', 'Électricité');
+  await page.click('#free'); await page.fill('[data-p="4"]', '300');
+  await expect(page.locator('#lines .line.part')).toHaveCount(2);
+  await expect(page.locator('#lt0')).toHaveText(/Sous-total : 1\s200,00/);
+  await expect(page.locator('#lt3')).toHaveText(/Sous-total : 300,00/);
+  await expect(page.locator('#ht')).toHaveText(/1\s500,00/);
+  const sh = page.locator('#sheet');
+  await expect(sh.locator('tr.ptl')).toHaveText(['1. Maçonnerie', '2. Électricité']);
+  await expect(sh.locator('tr.sst').first()).toHaveText(/Sous-total Maçonnerie\s*1\s200,00/);
+  await expect(sh.locator('table.rcp')).toContainText('Récapitulatif');
+  await expect(sh.locator('table.rcp')).toContainText(/2\. Électricité\s*300,00/);
+  // Déplacer la ligne à 200 € dans la partie Électricité
+  await page.click('[data-dn="2"]');
+  await expect(page.locator('#lt0')).toHaveText(/Sous-total : 1\s000,00/);
+  await expect(page.locator('#lt2')).toHaveText(/Sous-total : 500,00/);
+  await page.click('[data-up="3"]');
+  await expect(page.locator('#lt0')).toHaveText(/Sous-total : 1\s200,00/);
+  // Supprimer une partie : ses lignes restent
+  await page.click('#lines [data-d="3"]');
+  await expect(page.locator('#lines .line.part')).toHaveCount(1);
+  await expect(page.locator('#lt0')).toHaveText(/Sous-total : 1\s500,00/);
+  await expect(sh.locator('table.rcp')).toHaveCount(0);
+  // Factur-X : pas de ligne pour le titre, le nom de la partie devant la désignation
+  const x = await page.evaluate(() => { E = { nom: 'BTP', siret: '12345678900012', adresse: '1 rue A, 97200 Fort-de-France', tva_intra: 'FR32123456789' };
+    return fxDonnees({ type: 'facture', numero: 'F-2026-009', statut: 'envoye', date_emission: '2026-12-19', territoire: 'martinique', taux_tva: 8.5, remise_pct: 0, acompte_pct: 0, nature_operation: 'services', delai_paiement: 0, clients: { nom: 'Client' }, chantiers: null,
+      lignes_document: [{ position: 0, designation: 'Maçonnerie', unite: '', quantite: 0, prix_unitaire: 0, titre: true }, { position: 1, designation: 'Dalle', unite: 'm²', quantite: 2, prix_unitaire: 50 }] }).xml });
+  expect(x).toContain('<ram:Name>Maçonnerie — Dalle</ram:Name>');
+  expect(x).toContain('<ram:LineID>1</ram:LineID>');
+  expect(x).not.toContain('<ram:LineID>2</ram:LineID>');
+  expect(x).toContain('<ram:TaxBasisTotalAmount>100.00</ram:TaxBasisTotalAmount>');
+});
+
 test('TVA par défaut selon le territoire', async ({ page }) => {
   await page.goto('/');
   const t = await page.evaluate(() => [0, 1, 2, 3].map(i => { $('terr').selectedIndex = i; $('terr').onchange(); return $('terr').options[i].text + ' ' + $('tva').value; }));
