@@ -10,7 +10,7 @@ function dateHeure(d){d=new Date(d);return d.toLocaleDateString("fr-FR")+" à "+
 // Bloc imprimé à la place de « Bon pour accord » quand le devis est signé
 function blocSigne(s){return'<div class="sig-ok"><b>Bon pour accord, signé électroniquement</b> le '+esc(dateHeure(s.signe_le))+' par '+esc(s.signataire||"")+(s.signature_image&&/^data:image\/png;base64,/.test(s.signature_image)?'<br><img alt="Signature du client" src="'+esc(s.signature_image)+'">':'')+'<br><small>Signature électronique simple via BatiDoc. Empreinte du devis signé (SHA-256) : '+esc(s.empreinte||"")+'</small></div>'}
 function texteSignature(){var f=DVF||{},c=f.clients||{};return"Bonjour"+(c.nom?" "+c.nom:"")+",\n\nVoici notre devis n° "+f.numero+" ("+eur(+f.total_ttc||0)+" TTC). Vous pouvez le lire et le signer en ligne ici :\n"+lienSignature(SIGL.code)+"\n\nCordialement,\n"+((E&&E.nom)||"")}
-async function signatureDevis(f){var b=$("dv_sig");SIGL=null;b.hidden=true;b.innerHTML="";if(!f||f.type!="devis")return;
+async function signatureDevis(f){var b=$("dv_sig");SIGL=null;b.hidden=true;b.innerHTML="";if(!f||f.type!="devis"||f.accepte_manuel)return;
  var r=await SB.from("signatures_devis").select("id,code,statut,created_at,expire_le,signe_le,signataire,signature_image,motif_refus,particulier,empreinte").eq("document_id",f.id).order("created_at",{ascending:false}).limit(1);
  if(DVF!==f)return;var s=(r.data||[])[0]||null,h='<h3>Signature en ligne</h3>';SIGL=s;
  var dd=DOCS.filter(function(x){return x.id==f.id})[0],st=s&&{signe:"accepte",refuse:"refuse"}[s.statut];if(dd&&st&&dd.statut!=st)docs().then(function(){document.querySelectorAll("#dl .item").forEach(function(x){var d=DOCS[+x.dataset.i];x.classList.toggle("sel",!!d&&d.id==f.id)})});
@@ -29,7 +29,7 @@ async function signatureDevis(f){var b=$("dv_sig");SIGL=null;b.hidden=true;b.inn
 $("dv_sig").onclick=async function(e){var k=e.target.dataset.sg;if(!k||!DVF)return;var m=function(t){$("sg_msg").textContent=t};
  if(k=="creer"){e.target.disabled=true;var r=await SB.rpc("creer_signature",{p_doc:DVF.id,p_contenu:'<div class="pdf-s">'+$("dv_s").innerHTML+"</div>",p_particulier:$("sg_part").checked});
   if(r.error){e.target.disabled=false;m(/abonnement_inactif/.test(r.error.message)?"Abonnement requis.":/deja_signe/.test(r.error.message)?"Ce devis est déjà signé.":"Le lien n’a pas pu être créé, réessayez.");return}
-  await signatureDevis(DVF);$("sg_msg").textContent="Lien créé. Envoyez-le à votre client avec un des boutons. Le devis est maintenant rangé dans le dossier « Factures ».";docs();return}
+  await signatureDevis(DVF);$("sg_msg").textContent="Lien créé. Envoyez-le à votre client avec un des boutons. Il passera dans « Factures » une fois signé.";if(typeof marquerEnvoye=="function")await marquerEnvoye();else docs();return}
  if(!SIGL)return;var u=lienSignature(SIGL.code),c=DVF.clients||{};
  if(k=="copier"){try{await navigator.clipboard.writeText(u);m("Lien copié.")}catch(x){prompt("Copiez ce lien :",u)}}
  if(k=="wa")ouvrirLien("https://wa.me/"+telWa(c.telephone)+"?text="+encodeURIComponent(texteSignature()),true);

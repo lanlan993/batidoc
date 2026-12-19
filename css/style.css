@@ -216,3 +216,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 .dv-del{background:#fdecea;color:#7a1d16;border:1px solid #f3b8b2;border-radius:12px;padding:12px;margin:0 0 12px;text-align:center}.dv-del p{margin:0 0 10px}.dv-del .row{justify-content:center}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #dv .btn.o.dng{color:#f28b82!important;border-color:#f28b82}:root:not([data-theme="light"]) #dv .btn.dng-f{color:#fff!important}:root:not([data-theme="light"]) .dv-del{background:#3a1f1c;color:#f6c7c2;border-color:#6b2e28}}
 :root[data-theme="dark"] #dv .btn.o.dng{color:#f28b82!important;border-color:#f28b82}:root[data-theme="dark"] #dv .btn.dng-f{color:#fff!important}:root[data-theme="dark"] .dv-del{background:#3a1f1c;color:#f6c7c2;border-color:#6b2e28}
+/* Suivi du devis (Brouillon → Envoyé → Accepté) et groupes du dossier « Devis » (19/12/2026) */
+.et-p{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.et-p span{border:1px solid var(--bd);border-radius:99px;padding:4px 10px;font-size:13px;color:var(--mu)}
+.et-p span.ok{color:var(--ac);border-color:var(--ac)}.et-p span.on{background:var(--ac);border-color:var(--ac);color:var(--act);font-weight:600}.et-p i{font-style:normal;color:var(--mu)}
+#dv_etat>label{display:block;text-align:center}#dv_etat>input{display:block;margin:0 auto 8px;max-width:220px}#dv_etat>.btn{display:block;margin:6px auto}
+.dl-g{margin:16px 0 0;font-size:15px;text-align:left;padding-bottom:2px}.dl-g small{color:var(--mu);font-weight:400}.dl-v{color:var(--mu);font-size:13px;margin:6px 0 4px}

@@ -35,7 +35,7 @@ $("dv_pdf").onclick=async function(){var fin=attente(this,"Préparation du PDF�
 async function envoyer(mode,b){var fin=attente(b,"Préparation du PDF…");pmsg("");
  try{var blob=await fabriquerPdf(),file=new File([blob],nomPdf(),{type:"application/pdf"});
   // Téléphone : menu de partage avec le PDF joint (choisir Mail, Gmail ou WhatsApp)
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:sujetEnvoi(),text:texteEnvoi()})}catch(e){if(e&&e.name!="AbortError")pmsg("L’envoi n’a pas abouti.")}return}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:sujetEnvoi(),text:texteEnvoi()});if(typeof marquerEnvoye=="function")marquerEnvoye()}catch(e){if(e&&e.name!="AbortError")pmsg("L’envoi n’a pas abouti.")}return}
   // Ordinateur : demander le destinataire, puis télécharger le PDF et ouvrir le message
   var c=(DVF&&DVF.clients)||{};ENV=mode;$("dv_env_l").textContent=mode=="mail"?"Adresse e-mail du client":"Numéro WhatsApp du client (facultatif)";
   $("dv_dest").type=mode=="mail"?"email":"tel";$("dv_dest").value=(mode=="mail"?c.email:c.telephone)||"";$("dv_dest").placeholder=mode=="mail"?"client@exemple.fr":"0696 12 34 56";$("dv_env").hidden=false;$("dv_dest").focus()}
@@ -51,4 +51,4 @@ $("dv_go").onclick=async function(){var v=$("dv_dest").value.trim(),f=DVF;if(!f|
  telecharger(PDFB.blob);
  if(ENV=="mail")ouvrirLien("mailto:"+encodeURIComponent(v)+"?subject="+encodeURIComponent(sujetEnvoi())+"&body="+encodeURIComponent(texteEnvoi()),false);
  else ouvrirLien("https://wa.me/"+telWa(v)+"?text="+encodeURIComponent(texteEnvoi()),true);
- $("dv_env").hidden=true;pmsg("Le PDF est téléchargé. Ajoutez-le en pièce jointe dans le message qui vient de s’ouvrir.");ENV=null};
+ $("dv_env").hidden=true;pmsg("Le PDF est téléchargé. Ajoutez-le en pièce jointe dans le message qui vient de s’ouvrir.");ENV=null;if(typeof marquerEnvoye=="function")marquerEnvoye()};

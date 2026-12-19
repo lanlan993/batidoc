@@ -22,6 +22,12 @@ async function inscrire(page, type, nom) {
 // Dossiers de « Mes documents » : « Devis » d'un côté, factures, avoirs et avenants de l'autre.
 // Un devis passe dans « Factures » dès son envoi en signature, sa signature ou sa première facture.
 async function dossier(page, k) { await page.click('#es_tabs [data-es="docs"]'); await page.click('#dl_f [data-dlf="' + k + '"]'); }
+// Choix de l'utilisateur : on ne facture qu'un devis accepté (signature en ligne ou « Le client a accepté »)
+async function accepter(page) {
+  await expect(page.locator('#dv_suivi')).toContainText('le client doit d’abord accepter le devis');
+  await page.click('[data-et="ok"]');
+  await expect(page.locator('#dv_etat')).toContainText('Accepté par le client le');
+}
 async function trouver(page, num) {
   for (const k of ['devis', 'factures']) { await dossier(page, k); const it = page.locator('#dl .item', { hasText: num }); if (await it.count()) return it.first(); }
   throw new Error('document introuvable : ' + num);
@@ -35,6 +41,7 @@ async function facturerDevis(page, prep) {
   const num = await page.inputValue('#num');
   await dossier(page, 'devis');
   await page.locator('#dl .item', { hasText: num }).locator('[data-o]').click();
+  await accepter(page);
   await expect(page.locator('[data-sv="finale"]')).toHaveText('Facturer tout le devis');
   await page.click('[data-sv="finale"]');
   await expect(page.locator('#ed')).toBeVisible();
@@ -279,7 +286,7 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await expect(page.locator('#dl_f [data-dlf="factures"]')).toHaveClass(/on/);
   await expect(page.locator('#dl .item')).toHaveCount(4);
   await expect(page.locator('#dl .item.sub')).toHaveCount(2);
-  await expect(page.locator('#dl_f [data-dlf="devis"]')).toContainText('0 document');
+  await expect(page.locator('#dl_f [data-dlf="devis"]')).toContainText('2 documents');
   await expect(page.locator('#dl [data-r]')).toHaveCount(0);
   await page.locator('#dl .item', { hasText: 'F-2026-001' }).locator('[data-o]').click();
   await expect(page.locator('#dv_del')).toBeHidden();
@@ -345,7 +352,7 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
 test('facturation d’un devis : acompte, situation avec retenue de garantie, solde', async ({ page }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   const emettre = async () => { await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em'); };
-  const voir = async (num) => { await (await trouver(page, num)).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); };
+  const voir = async (num) => { await (await trouver(page, num)).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); await expect(page.locator('#dv_t')).toContainText(num); };
   // Devis : 1 000 € + 500 € HT, TVA 8,5 %
   await page.fill('#cli', 'Client Chantier'); await page.fill('#cha', 'Villa Test');
   await page.click('#part'); await page.fill('[data-n="0"]', 'Gros œuvre');
@@ -359,6 +366,7 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await expect(page.locator('#dv_s tr.sst')).toHaveText(/Sous-total Gros œuvre\s*1\s500,00/);
   await expect(page.locator('#dv_suivi')).toContainText('Facturation du devis');
   await expect(page.locator('#dv_suivi')).toContainText(/1\s627,50/);
+  await accepter(page);
   // Facture d'acompte, choix « toutes les prestations » : on reste dans « Mes documents », puis « ← Terminer » revient au devis
   await page.click('[data-sv="acompte"]'); await page.fill('#sv_pct', '30'); await page.check('[name="sv_mode"][value="tout"]'); await page.click('[data-sv="acompte_ok"]');
   await expect(page.locator('#ed')).toBeVisible();
@@ -444,9 +452,8 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await expect(page.locator('#dv_pay')).toContainText(/Retenue de garantie de 27,13\s€ : reçue/);
   await voir('D-2026-001');
   // Le devis facturé ne peut plus être supprimé
-  await page.click('#dv_del'); await page.click('#dv_delok');
-  await expect(page.locator('#dv_msg')).toContainText('déjà des factures');
-  await expect(page.locator('#dl .item')).toHaveCount(4);
+  await expect(page.locator('#dv_del')).toBeHidden();
+  await expect(page.locator('#dl .item')).toHaveCount(1);
   // Factur-X de la situation : retenue et acompte déduit dans le fichier
   await page.evaluate(async () => { const o = { siret: '12345678900012', adresse: '10 avenue du Test, 97200 Fort-de-France', tva_intra: 'FR32123456789' }; await SB.from('entreprises').update(o).eq('id', E.id); Object.assign(E, o); });
   await voir('F-2026-002');
@@ -466,7 +473,7 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   test.setTimeout(180_000);
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   const emettre = async () => { await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em'); };
-  const voir = async (num) => { await (await trouver(page, num)).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); };
+  const voir = async (num) => { await (await trouver(page, num)).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); await expect(page.locator('#dv_t')).toContainText(num); };
   // Choix de l'utilisateur : un avenant se fait depuis une facture émise (bouton dans le cadre « Avenants » de la facture)
   const avenant = async (n, fac) => {
     await page.click('[data-sa="creer"]');
@@ -483,6 +490,7 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   await expect(page.locator('#dv_suivi')).toContainText('Facturation du devis');
   await expect(page.locator('[data-sv="avenant"], [data-sa="creer"]')).toHaveCount(0);
   await expect(page.locator('#dv_avn')).toBeHidden();
+  await accepter(page);
   // Facture d'acompte de 30 %, émise : cadre « Avenants » dans la facture
   await page.click('[data-sv="acompte"]'); await page.fill('#sv_pct', '30'); await page.click('[data-sv="acompte_ok"]');
   await expect(page.locator('#ed')).toBeVisible();
@@ -506,17 +514,15 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   // Rangé dans le dossier « Factures », juste sous sa facture
   await expect(page.locator('#dl_f [data-dlf="factures"]')).toHaveClass(/on/);
   const ordre = await page.locator('#dl .item > span:first-child').allInnerTexts();
-  expect(ordre.map(x => x.split('\n')[0].replace('🔒 ', ''))).toEqual(['Devis D-2026-001', '↳ Facture d’acompte F-2026-001', '↳ Avenant D-2026-001-A1']);
+  expect(ordre.map(x => x.split('\n')[0].replace('🔒 ', ''))).toEqual(['Devis D-2026-001 ✅ accepté', '↳ Facture d’acompte F-2026-001', '↳ Avenant D-2026-001-A1']);
   await page.click('[data-sv="depuis"]');
   await expect(page.locator('#dv_t')).toHaveText('Facture d’acompte F-2026-001');
   await expect(page.locator('#dv_avn')).toContainText(/Avenant n° 1 · à facturer\s*\+217,00/);
   await expect(page.locator('#dv_avn')).toContainText('sera ajouté à la prochaine situation de travaux');
-  // La base refuse un avenant sans facture, et un avenant d'avenant
-  const err = await page.evaluate(async () => { const d = (await SB.from('documents').select('id').eq('numero', 'D-2026-001').single()).data, a = (await SB.from('documents').select('id').eq('numero', 'D-2026-001-A1').single()).data;
-    const e1 = (await SB.from('documents').insert({ entreprise_id: E.id, type: 'devis', numero: 'AV-TEST', avenant_de: d.id, total_ht: 0, total_tva: 0, total_ttc: 0 })).error?.message || '';
-    const e2 = (await SB.from('documents').insert({ entreprise_id: E.id, type: 'devis', numero: 'AV-TEST', avenant_de: a.id, total_ht: 0, total_tva: 0, total_ttc: 0 })).error?.message || '';
-    return e1 + ' / ' + e2; });
-  expect(err).toContain('avenant_sans_facture'); expect(err).toContain('avenant_sans_devis');
+  // La base refuse un avenant d'avenant
+  const err = await page.evaluate(async () => { const a = (await SB.from('documents').select('id').eq('numero', 'D-2026-001-A1').single()).data;
+    return (await SB.from('documents').insert({ entreprise_id: E.id, type: 'devis', numero: 'AV-TEST', avenant_de: a.id, total_ht: 0, total_tva: 0, total_ttc: 0 })).error?.message || ''; });
+  expect(err).toContain('avenant_sans_devis');
   await voir('Devis D-2026-001');
   await expect(page.locator('#dv_suivi')).toContainText(/Avenant n° 1\s*\+217,00/);
   await expect(page.locator('#dv_suivi')).toContainText(/Montant du marché TTC\s*1\s302,00/);
@@ -569,7 +575,7 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
 
 test('signature du devis en ligne : lien, signature du client sans compte, verrouillage, refus', async ({ page, browser }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
-  const voir = async (num) => { await (await trouver(page, num)).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); };
+  const voir = async (num) => { await (await trouver(page, num)).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); await expect(page.locator('#dv_t')).toContainText(num); };
   const devis = async (cli) => { await page.click('#es_tabs [data-es="doc"]'); await page.click('#nw'); await page.selectOption('#type', 'Devis'); await page.fill('#cli', cli); await page.click('#free'); await page.fill('[data-p="0"]', '200'); await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓'); };
   const creerLien = async () => { await page.click('[data-sg="creer"]'); await expect(page.locator('#dv_sig')).toContainText('en attente de signature'); return page.evaluate(() => lienSignature(SIGL.code)); };
   await devis('Client Signature');
@@ -578,10 +584,12 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   await expect(page.locator('#sg_part')).toBeChecked();
   const lien = await creerLien();
   expect(lien).toMatch(/\?signer=[0-9a-f]{36}$/);
-  // Envoyé en signature : le devis passe dans le dossier « Factures »
-  await expect(page.locator('#dl_f [data-dlf="factures"]')).toHaveClass(/on/);
+  // Envoyé en signature : le devis passe dans le groupe « Envoyé » du dossier « Devis » (pas encore dans « Factures »)
+  await expect(page.locator('#dl_f [data-dlf="devis"]')).toHaveClass(/on/);
   await expect(page.locator('#dl .item', { hasText: 'D-2026-001' })).toContainText('en signature');
-  await expect(page.locator('#dl_f [data-dlf="devis"]')).toContainText('0 document');
+  await expect(page.locator('#dl .dl-g[data-g="env"]')).toContainText('1');
+  await expect(page.locator('#dl_f [data-dlf="factures"]')).toContainText('0 document');
+  await expect(page.locator('#dv_etat')).toContainText('Envoyé au client');
   // Le client ouvre le lien, sans compte
   const ctx = await browser.newContext(); const cl = await ctx.newPage();
   await cl.goto(lien.replace(/^https?:\/\/[^/]+\/(batidoc\/)?/, '/'));
@@ -608,7 +616,9 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   await expect(page.locator('#dv_s')).toContainText('signé électroniquement');
   await expect(page.locator('#dv_s .sig-ok img')).toHaveCount(1);
   await expect(page.locator('#dv_mod')).toBeHidden();
-  await expect(page.locator('#dl')).toContainText('signé');
+  await expect(page.locator('#dl')).toContainText('accepté');
+  await expect(page.locator('#dv_etat')).toContainText('Signé en ligne par le client');
+  await expect(page.locator('#dl_f [data-dlf="factures"]')).toContainText('1 document');
   const verrou = await page.evaluate(async () => (await SB.from('lignes_document').delete().eq('document_id', DVI)).error?.message || '');
   expect(verrou).toContain('devis_signe');
   const sig = await page.evaluate(async () => (await SB.from('signatures_devis').select('statut,signataire,ip,empreinte').eq('document_id', DVI).eq('statut', 'signe').single()).data);
@@ -655,7 +665,35 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   await page.click('#ed_x');
   await expect(page.locator('#dv_t')).toHaveText('Avenant D-2026-001-A1');
   const ordre = await page.locator('#dl .item > span:first-child').allInnerTexts();
-  expect(ordre.map(x => x.split('\n')[0])).toEqual(['🔒 Devis D-2026-001 ✍️ signé', '↳ Avenant D-2026-001-A1']);
+  expect(ordre.map(x => x.split('\n')[0])).toEqual(['🔒 Devis D-2026-001 ✅ accepté', '↳ Avenant D-2026-001-A1']);
+  // Acceptation à la main : devis remis en main propre, signé sur papier
+  await devis('Client Papier');
+  await voir('D-2026-003');
+  await expect(page.locator('#dv_etat')).toContainText('Pas encore envoyé au client');
+  await expect(page.locator('#dv_suivi [data-sv="finale"]')).toHaveCount(0);
+  await page.click('[data-et="env"]');
+  await expect(page.locator('#dv_etat')).toContainText('Envoyé au client, en attente de sa réponse');
+  // Ni facture ni avenant tant que le devis n'est pas accepté
+  const refus = await page.evaluate(async () => { const d = DVF;
+    const e1 = (await SB.from('documents').insert({ entreprise_id: E.id, type: 'devis', numero: 'AV-TEST', avenant_de: d.id, total_ht: 0, total_tva: 0, total_ttc: 0 })).error?.message || '';
+    const e2 = (await SB.from('documents').insert({ entreprise_id: E.id, type: 'facture', numero: 'BR-TESTNONACC', devis_origine: d.id, total_ht: 0, total_tva: 0, total_ttc: 0 })).error?.message || '';
+    return e1 + ' / ' + e2; });
+  expect(refus).toContain('avenant_sans_facture'); expect(refus).toContain('devis_non_accepte');
+  await page.fill('#et_d', '2099-01-01'); await page.click('[data-et="ok"]');
+  await expect(page.locator('#et_msg')).toHaveText('La date ne peut pas être dans le futur.');
+  const fut = await page.evaluate(async () => (await SB.from('documents').update({ accepte_manuel: true, accepte_le: '2099-01-01' }).eq('id', DVI)).error?.message || '');
+  expect(fut).toContain('date_future');
+  await page.fill('#et_d', '2026-12-01'); await page.click('[data-et="ok"]');
+  await expect(page.locator('#dv_etat')).toContainText('Accepté par le client le 01/12/2026 (indiqué à la main)');
+  await expect(page.locator('#dv_mod')).toBeHidden();
+  await expect(page.locator('#dv_sig')).toBeHidden();
+  await expect(page.locator('#dv_suivi [data-sv="finale"]')).toBeVisible();
+  const verrou2 = await page.evaluate(async () => (await SB.from('documents').update({ notes: 'changé' }).eq('id', DVI)).error?.message || '');
+  expect(verrou2).toContain('devis_signe');
+  // Erreur de saisie : l'acceptation s'annule tant qu'il n'y a pas de facture
+  await page.click('[data-et="annul"]');
+  await expect(page.locator('#dv_etat')).toContainText('Envoyé au client');
+  await expect(page.locator('#dv_mod')).toBeVisible();
   await ctx.close();
 });
 
@@ -667,6 +705,7 @@ test('rentabilité d’un chantier : devis, facture, dépenses, marge', async ({
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   // Facture : situation de travaux à 75 % du devis, soit 1 500 € HT
   await (await trouver(page, 'D-2026-001')).locator('[data-o]').click();
+  await accepter(page);
   await page.click('[data-sv="situation"]');
   await expect(page.locator('#ed')).toBeVisible();
   await page.fill('[data-a="0"]', '75');
