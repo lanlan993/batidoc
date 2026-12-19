@@ -217,3 +217,55 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await page.goto('/#marches');
   await expect(page.locator('#m_l .item').first()).toBeVisible();
 });
+
+test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page }) => {
+  await inscrire(page, 'ent', 'Entreprise Test Claude');
+  const emettre = async () => { await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em'); };
+  // Facture en brouillon : pas de numéro tant qu'elle n'est pas émise
+  await page.selectOption('#type', 'Facture');
+  await page.fill('#cli', 'Client Facture');
+  await page.locator('#cat .item').first().click();
+  await page.click('#sv');
+  await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
+  await expect(page.locator('#num')).toHaveValue('');
+  await expect(page.locator('#sheet')).toContainText('FACTURE — BROUILLON');
+  // La base refuse d'émettre sans passer par la numérotation
+  const err = await page.evaluate(async () => (await SB.from('documents').update({ statut: 'envoye' }).eq('id', CUR.id)).error?.message || '');
+  expect(err).toContain('emission_requise');
+  await emettre();
+  await expect(page.locator('#em')).toContainText('F-2026-001', { timeout: 15_000 });
+  await expect(page.locator('#num')).toHaveValue('F-2026-001');
+  // Deuxième facture, émise directement : numéro suivant
+  await page.click('#nw');
+  await page.selectOption('#type', 'Facture');
+  await page.fill('#cli', 'Client Deux');
+  await page.locator('#cat .item').first().click();
+  await emettre();
+  await expect(page.locator('#em')).toContainText('F-2026-002', { timeout: 15_000 });
+  // Factures émises : verrouillées, impossibles à supprimer
+  await page.click('#es_tabs [data-es="docs"]');
+  await expect(page.locator('#dl .item')).toHaveCount(2);
+  await expect(page.locator('#dl [data-r]')).toHaveCount(0);
+  await page.locator('#dl .item', { hasText: 'F-2026-001' }).locator('[data-o]').click();
+  await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001');
+  await expect(page.locator('#dv_mod')).toBeHidden();
+  // Avoir depuis la facture émise
+  await page.click('#dv_av');
+  await expect(page.locator('#ed')).toBeVisible();
+  await expect(page.locator('#type')).toHaveValue('Avoir');
+  await expect(page.locator('#sheet')).toContainText('Avoir sur la facture n° F-2026-001');
+  // Plus que la facture : refusé
+  await page.locator('#cat .item').first().click();
+  await emettre();
+  await expect(page.locator('#em')).toHaveText('Montant supérieur au reste de la facture', { timeout: 15_000 });
+  await page.locator('#lines [data-d]').first().click();
+  await expect(page.locator('#em')).not.toHaveText('Montant supérieur au reste de la facture', { timeout: 5_000 });
+  await emettre();
+  await expect(page.locator('#ed')).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator('#dv_t')).toHaveText('Avoir A-2026-001');
+  await expect(page.locator('#dv_s')).toContainText('AVOIR A-2026-001');
+  await expect(page.locator('#dv_s')).toContainText('Avoir sur la facture n° F-2026-001');
+  await expect(page.locator('#dv_s')).toContainText('-');
+  await expect(page.locator('#dl .item')).toHaveCount(3);
+  await expect(page.locator('#dl [data-r]')).toHaveCount(0);
+});

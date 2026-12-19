@@ -1,5 +1,5 @@
 // BatiDoc — outils communs et éditeur de devis et factures (fonctionne aussi sans connexion)
-var cur="Tous",L=[],P=["nom","siret","adr","tel","mail","ass","forme","rcs","tvai","zone"],DATEDOC=null,MQ=[];
+var cur="Tous",L=[],CUR=null,P=["nom","siret","adr","tel","mail","ass","forme","rcs","tvai","zone"],DATEDOC=null,MQ=[];
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function eur(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}
@@ -11,7 +11,7 @@ function tot(){var k=calc();$("ht").textContent=eur(k.ht);$("tl").textContent="T
 // Aperçu du devis ou de la facture, avec les mentions obligatoires.
 // Sources : service-public (mentions des factures), loi Pinel 2014 (assurance décennale), art. 294 du CGI (Guyane).
 function plusJours(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
-function sheet(k){var f=$("type").value=="Facture",v=function(i){return esc($(i).value.trim())},e=function(i){return v("e_"+i)};
+function sheet(k){var f=$("type").value=="Facture",av=$("type").value=="Avoir",o=(av&&CUR)||{},neg=function(x){return eur(av?-x:x)},v=function(i){return esc($(i).value.trim())},e=function(i){return v("e_"+i)};
 var rows=L.map(function(l){return'<tr><td>'+esc(l.l)+'</td><td class="n">'+l.q+'</td><td>'+esc(l.u)+'</td><td class="n">'+eur(l.p)+'</td><td class="n">'+eur(l.q*l.p)+'</td></tr>'}).join("")||'<tr><td colspan="5">Aucune ligne</td></tr>';
 var d0=DATEDOC?new Date(DATEDOC):new Date(),dl=+$("delai").value||0,terr=["martinique","guadeloupe","guyane","saint_martin"][$("terr").selectedIndex],ligne=function(x){return x?x+"<br>":""};
 var pay=dl?"à "+dl+" jours, soit au plus tard le "+plusJours(d0,dl).toLocaleDateString("fr-FR"):"à réception de la facture";
@@ -19,20 +19,21 @@ var tva0=terr=="guyane"?"TVA non applicable, article 294 du Code général des i
 var m=[];if(k.t==0)m.push(tva0);
 if(f){m.push("Date d’exécution des travaux : "+(v("trav")||"—")+".");m.push("Paiement "+pay+". Pas d’escompte pour paiement anticipé.");
  m.push("En cas de retard de paiement, des pénalités au taux de trois fois le taux d’intérêt légal sont dues sans qu’un rappel soit nécessaire, ainsi que, pour les clients professionnels, une indemnité forfaitaire de 40 € pour frais de recouvrement (articles L441-10 et D441-5 du Code de commerce).")}
+else if(av){m.push("Montant à déduire de la facture n° "+esc(o.origNum||"—")+" ou à rembourser au client.")}
 else{m.push("Devis gratuit, valable "+(+$("val").value||30)+" jours.");if(v("trav"))m.push("Travaux : "+v("trav")+".");
  m.push("Conditions de paiement : "+((+$("aco").value||0)?"acompte de "+(+$("aco").value)+" % à la signature, solde ":"")+(dl?"à "+dl+" jours après la facture":"à réception de la facture")+".")}
-if(e("ass"))m.push("Assurance décennale : "+e("ass")+(e("zone")?", zone couverte : "+e("zone"):"")+".");
+if(e("ass")&&!av)m.push("Assurance décennale : "+e("ass")+(e("zone")?", zone couverte : "+e("zone"):"")+".");
 // Mentions manquantes : signalées à l'écran, jamais imprimées
 MQ=[];if(!e("siret"))MQ.push("SIRET");if(!e("adr"))MQ.push("adresse de l’entreprise");if(!e("ass"))MQ.push("assurance décennale");else if(!e("zone"))MQ.push("zone couverte par l’assurance");
 if(f&&!v("cadr"))MQ.push("adresse du client");if(f&&!v("trav"))MQ.push("date d’exécution des travaux");
 if($("mq")){$("mq").hidden=!MQ.length;$("mq").innerHTML=MQ.length?"À compléter pour un document conforme : "+esc(MQ.join(", "))+".":""}
-if($("trav_l")){$("trav_l").textContent=f?"Date d’exécution des travaux":"Début et durée des travaux";$("val_c").hidden=f}
-$("sheet").innerHTML='<div class="sh"><div><b>'+(e("nom")||"Votre entreprise")+'</b><br>'+ligne(e("forme"))+ligne(e("adr"))+ligne(e("siret")?"SIRET "+e("siret"):"")+ligne(e("rcs"))+ligne(e("tvai")?"TVA intracommunautaire "+e("tvai"):"")+(e("tel")+' '+e("mail")).trim()+'</div><div class="r"><h3>'+(f?"FACTURE":"DEVIS")+' '+v("num")+'</h3>Date : '+d0.toLocaleDateString("fr-FR")+(f?'<br>Échéance : '+(dl?plusJours(d0,dl).toLocaleDateString("fr-FR"):"à réception"):'')+'</div></div>'
-+'<div><b>Client :</b> '+v("cli")+(v("cadr")?'<br>'+v("cadr"):'')+'<br><b>Chantier :</b> '+v("cha")+'</div>'
+if($("trav_l")){$("trav_l").textContent=f?"Date d’exécution des travaux":"Début et durée des travaux";$("val_c").hidden=f||av}
+$("sheet").innerHTML='<div class="sh"><div><b>'+(e("nom")||"Votre entreprise")+'</b><br>'+ligne(e("forme"))+ligne(e("adr"))+ligne(e("siret")?"SIRET "+e("siret"):"")+ligne(e("rcs"))+ligne(e("tvai")?"TVA intracommunautaire "+e("tvai"):"")+(e("tel")+' '+e("mail")).trim()+'</div><div class="r"><h3>'+(f?"FACTURE":av?"AVOIR":"DEVIS")+' '+(v("num")||((f||av)?"— BROUILLON":""))+'</h3>'+((f||av)&&!v("num")?'<small>Numéro attribué à l’émission</small><br>':'')+'Date : '+d0.toLocaleDateString("fr-FR")+(f?'<br>Échéance : '+(dl?plusJours(d0,dl).toLocaleDateString("fr-FR"):"à réception"):'')+'</div></div>'
++'<div><b>Client :</b> '+v("cli")+(v("cadr")?'<br>'+v("cadr"):'')+'<br><b>Chantier :</b> '+v("cha")+'</div>'+(av?'<div><b>Avoir sur la facture n° '+esc(o.origNum||"—")+(o.origDate?' du '+new Date(o.origDate).toLocaleDateString("fr-FR"):'')+'</b></div>':'')
 +'<div class="tw"><table><tr><th>Désignation</th><th class="n">Qté</th><th>Unité</th><th class="n">PU HT</th><th class="n">Total HT</th></tr>'+rows+'</table></div>'
-+'<div class="st">'+(k.r?'<div><span>Remise</span><span>'+k.r+' %</span></div>':'')+'<div><span>Total HT</span><span>'+eur(k.ht)+'</span></div><div><span>TVA '+String(k.t).replace(".",",")+' %</span><span>'+eur(k.tv)+'</span></div><div><b>Total TTC</b><b>'+eur(k.ttc)+'</b></div><div><span>'+(f?"Acompte déjà versé":"Acompte à la commande")+'</span><span>'+eur(k.a)+'</span></div></div>'
++'<div class="st">'+(k.r?'<div><span>Remise</span><span>'+k.r+' %</span></div>':'')+'<div><span>Total HT</span><span>'+neg(k.ht)+'</span></div><div><span>TVA '+String(k.t).replace(".",",")+' %</span><span>'+neg(k.tv)+'</span></div><div><b>Total TTC</b><b>'+neg(k.ttc)+'</b></div>'+(av?'':'<div><span>'+(f?"Acompte déjà versé":"Acompte à la commande")+'</span><span>'+eur(k.a)+'</span></div>')+'</div>'
 +'<div class="mentions">'+m.map(function(x){return'<p>'+x+'</p>'}).join("")+(v("notes")?'<p><b>Conditions :</b> '+v("notes")+'</p>':'')+'</div>'
-+(f?'':'<div style="border:1px solid #bbb;border-radius:6px;min-height:70px;padding:6px;margin-top:10px">Bon pour accord, date et signature du client</div>')}
++((f||av)?'':'<div style="border:1px solid #bbb;border-radius:6px;min-height:70px;padding:6px;margin-top:10px">Bon pour accord, date et signature du client</div>')}
 function save(){try{var o={};P.forEach(function(p){o[p]=$("e_"+p).value});localStorage.setItem("bd_p",JSON.stringify(o))}catch(x){}}
 function load(){try{var o=JSON.parse(localStorage.getItem("bd_p")||"{}");P.forEach(function(p){if(o[p])$("e_"+p).value=o[p]})}catch(x){}}
 $("chips").onclick=function(e){var c=e.target.dataset.c;if(c){cur=c;chips();cat()}};
