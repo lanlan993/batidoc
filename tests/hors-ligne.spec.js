@@ -574,6 +574,7 @@ test('Mes documents : dossier Devis en groupes Brouillon / Envoyé / Accepté ; 
 
 test('situation de travaux : avancement du mois passé, de ce mois et cumulé ; pas de catalogue', async ({ page }) => {
   await page.goto('/');
+  await page.waitForLoadState('networkidle');
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = x.id != 'v-espace'); ongletEspace('doc'); });
   await expect(page.locator('#cat_c')).toBeVisible();
   await page.evaluate(() => { $('type').value = 'Facture'; CUR = { type: 'facture', dev: 'd1', tf: 'situation', sit: 2 };
