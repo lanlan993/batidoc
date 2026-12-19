@@ -325,13 +325,25 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await voir('D-2026-001');
   await expect(page.locator('#dv_suivi')).toContainText('Facturation du devis');
   await expect(page.locator('#dv_suivi')).toContainText(/1\s627,50/);
-  // Facture d'acompte de 30 %
+  // Facture d'acompte, choix « toutes les prestations » : on reste dans « Mes documents », puis « ← Terminer » revient au devis
+  await page.click('[data-sv="acompte"]'); await page.fill('#sv_pct', '30'); await page.check('[name="sv_mode"][value="tout"]'); await page.click('[data-sv="acompte_ok"]');
+  await expect(page.locator('#ed')).toBeVisible();
+  await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);
+  await expect(page.locator('#ed_t')).toContainText('Facture d’acompte — devis D-2026-001');
+  await expect(page.locator('#sheet')).toContainText('Acompte 30 % : ');
+  await expect(page.locator('#ht')).toHaveText(/450,00/);
+  await page.click('#ed_x');
+  await expect(page.locator('#ed')).toBeHidden();
+  await expect(page.locator('#dv_t')).toHaveText('Devis D-2026-001');
+  // Facture d'acompte de 30 % sur une seule ligne
   await page.click('[data-sv="acompte"]'); await page.fill('#sv_pct', '30'); await page.click('[data-sv="acompte_ok"]');
+  await expect(page.locator('#ed')).toBeVisible();
   await expect(page.locator('#tf_i')).toContainText('Facture d’acompte selon le devis D-2026-001');
   await expect(page.locator('#sheet')).toContainText('Acompte de 30 % sur le devis n° D-2026-001');
   await expect(page.locator('#ht')).toHaveText(/450,00/);
   await emettre();
-  await expect(page.locator('#em')).toContainText('F-2026-001', { timeout: 15_000 });
+  await expect(page.locator('#ed')).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator('#dv_t')).toHaveText('Facture d’acompte F-2026-001');
   await voir('D-2026-001');
   await expect(page.locator('#dv_suivi')).toContainText(/Acomptes facturés\s*488,25/);
   // Situation n° 1 : 50 % de la première ligne, retenue de garantie 5 %, 100 € d'acompte déduits
@@ -343,8 +355,10 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await expect(page.locator('#sheet')).toContainText(/Retenue de garantie 5 %\s*-27,13/);
   await expect(page.locator('#sheet')).toContainText(/Net à payer\s*415,37/);
   await expect(page.locator('#sheet')).toContainText('loi n° 71-584 du 16 juillet 1971');
+  await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);
   await emettre();
-  await expect(page.locator('#em')).toContainText('F-2026-002', { timeout: 15_000 });
+  await expect(page.locator('#ed')).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator('#dv_t')).toHaveText('Situation n° 1 F-2026-002');
   await voir('D-2026-001');
   await expect(page.locator('#dv_suivi')).toContainText(/situation n° 1\)\s*500,00/);
   // Facture de solde : tout à 100 %, reste des acomptes déduit, même retenue
@@ -355,7 +369,8 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await expect(page.locator('#ht')).toHaveText(/1\s000,00/);
   await expect(page.locator('#sheet')).toContainText(/Net à payer\s*642,50/);
   await emettre();
-  await expect(page.locator('#em')).toContainText('F-2026-003', { timeout: 15_000 });
+  await expect(page.locator('#ed')).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator('#dv_t')).toHaveText('Facture de solde F-2026-003');
   await voir('D-2026-001');
   await expect(page.locator('#dv_suivi')).toContainText('Devis entièrement facturé');
   await expect(page.locator('#dv_suivi [data-sv]')).toHaveCount(0);

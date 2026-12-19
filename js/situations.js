@@ -19,15 +19,19 @@ async function suiviDevis(f){var box=$("dv_suivi");SV=null;box.hidden=true;box.i
  if(fin)h+='<p class="note">Devis entièrement facturé.</p>';
  else if(br.length)h+='<p class="note">Une facture de ce devis est en brouillon : émettez-la ou supprimez-la avant d’en faire une autre.</p>';
  else h+='<div class="row sv-b"><button class="btn o sm" type="button" data-sv="acompte">Facture d’acompte</button><button class="btn o sm" type="button" data-sv="situation">Situation de travaux</button><button class="btn sm" type="button" data-sv="finale">'+(em.length?"Facture de solde":"Facturer tout le devis")+'</button></div>'
-  +'<div class="row sv-p" id="sv_ac" hidden><div><label for="sv_pct">Acompte (% du devis)</label><input id="sv_pct" type="number" min="1" max="100" value="30"></div><button class="btn sm" type="button" data-sv="acompte_ok">Créer la facture d’acompte</button></div>';
+  +'<div class="sv-p" id="sv_ac" hidden><label for="sv_pct">Acompte (% du devis)</label><input id="sv_pct" type="number" min="1" max="100" value="30"><label class="cgu"><input type="radio" name="sv_mode" value="un" checked> <span>Une seule ligne : le montant de l’acompte</span></label><label class="cgu"><input type="radio" name="sv_mode" value="tout"> <span>Reprendre toutes les prestations du devis, chacune au pourcentage de l’acompte</span></label><button class="btn sm" type="button" data-sv="acompte_ok">Créer la facture d’acompte</button></div>';
  box.innerHTML=h;box.hidden=false}
-// Prépare la facture dans « Nouveau document » (brouillon à vérifier, enregistrer puis émettre)
-function nouvelleFacture(tf,prep){var s=SV,f=s.f;chargerDoc(f);$("type").value="Facture";$("num").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;
- CUR={type:"facture",tf:tf,dev:f.id,devNum:f.numero,devDate:f.created_at,acRest:s.acRest};prep(s);emR();lines();fermerDoc();ongletEspace("doc");scrollTo({top:0,behavior:"smooth"})}
+// Prépare la facture SUR PLACE, dans « Mes documents » (mode modification, comme « Modifier ») :
+// brouillon à vérifier, enregistrer puis émettre ; « ← Terminer » revient au document. Choix de l'utilisateur : pas « Nouveau document ».
+var TFT={acompte:"Facture d’acompte",situation:"Situation de travaux",solde:"Facture de solde",normale:"Facture"};
+function nouvelleFacture(tf,prep){var s=SV;editerSurPlace(TFT[tf]+" — devis "+s.f.numero,function(f){$("type").value="Facture";$("num").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;
+ CUR={type:"facture",tf:tf,dev:f.id,devNum:f.numero,devDate:f.created_at,acRest:s.acRest};prep(s)})}
 $("dv_suivi").onclick=function(e){var k=e.target.dataset.sv;if(!k||!SV)return;
  if(k=="acompte"){$("sv_ac").hidden=false;$("sv_pct").focus();return}
  if(k=="acompte_ok"){var pc=Math.min(100,Math.max(0,+$("sv_pct").value||0));if(!pc)return;
-  nouvelleFacture("acompte",function(s){$("rem").value=0;L=[{l:"Acompte de "+String(pc).replace(".",",")+" % sur le devis n° "+s.f.numero,u:"forfait",q:1,p:rd(s.dv.ht*pc/100)}]});return}
+  var tout=document.querySelector('[name="sv_mode"]:checked').value=="tout",pt=String(pc).replace(".",",");
+  nouvelleFacture("acompte",function(s){if(tout){L=lignesDe(s.f).map(function(l){return{l:"Acompte "+pt+" % : "+l.l,u:l.u,q:l.q,p:Math.round(l.p*pc*100)/10000}});return}
+   $("rem").value=0;L=[{l:"Acompte de "+pt+" % sur le devis n° "+s.f.numero,u:"forfait",q:1,p:rd(s.dv.ht*pc/100)}]});return}
  if(k=="situation")nouvelleFacture("situation",function(s){CUR.sit=s.n+1;$("rg").value=String(s.rg);
   L=s.base.map(function(l){var b=rd(l.q*l.p);return{l:l.l,u:l.u,q:l.q,p:l.p,a:l.a||0,df:rd(b*(l.a||0)/100)}})});
  if(k=="finale"){if(SV.rien){nouvelleFacture("normale",function(){});return}
