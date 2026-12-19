@@ -20,7 +20,7 @@ async function suiviDevis(f){var box=$("dv_suivi");SV=null;box.hidden=true;box.i
  else if(br.length)h+='<p class="note">Une facture de ce devis est en brouillon : émettez-la ou supprimez-la avant d’en faire une autre.</p>';
  else h+='<div class="row sv-b"><button class="btn o sm" type="button" data-sv="acompte">Facture d’acompte</button><button class="btn o sm" type="button" data-sv="situation">Situation de travaux</button><button class="btn sm" type="button" data-sv="finale">'+(em.length?"Facture de solde":"Facturer tout le devis")+'</button></div>'
   +'<div class="sv-p" id="sv_ac" hidden><label for="sv_pct">Acompte (% du devis)</label><input id="sv_pct" type="number" min="1" max="100" value="30"><label class="cgu"><input type="radio" name="sv_mode" value="un" checked> <span>Une seule ligne : le montant de l’acompte</span></label><label class="cgu"><input type="radio" name="sv_mode" value="tout"> <span>Reprendre toutes les prestations du devis, chacune au pourcentage de l’acompte</span></label><button class="btn sm" type="button" data-sv="acompte_ok">Créer la facture d’acompte</button></div>';
- box.innerHTML=h;box.hidden=false}
+ box.innerHTML=h+'<div id="rgl" class="rgl" hidden></div>';box.hidden=false;blocRetenue(f)}
 // Prépare la facture SUR PLACE, dans « Mes documents » (mode modification, comme « Modifier ») :
 // brouillon à vérifier, enregistrer puis émettre ; « ← Terminer » revient au document. Choix de l'utilisateur : pas « Nouveau document ».
 var TFT={acompte:"Facture d’acompte",situation:"Situation de travaux",solde:"Facture de solde",normale:"Facture"};

@@ -419,3 +419,21 @@ test('« Émettre la facture » caché sur un devis, affiché sur une facture', 
   await page.evaluate(() => emR());
   await expect(page.locator('#em')).not.toHaveAttribute('hidden', '');
 });
+
+test('retenue de garantie : un an après la réception, état, répartition du montant reçu', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => ({
+    an: ajouterUnAn('2025-03-15'), bis: ajouterUnAn('2024-02-29'),
+    ok: etatRetenue(0, '2030-01-01').c, sans: etatRetenue(10, null).t, lib: etatRetenue(10, '2020-01-01').t, att: etatRetenue(10, '2999-01-01').c,
+    rep: repartirRetenue([{ id: 'a', retenue_reste: 27.13 }, { id: 'b', retenue_reste: 0 }, { id: 'c', retenue_reste: 54.25 }], 50),
+    trop: repartirRetenue([{ id: 'a', retenue_reste: 10 }], 12).surplus
+  }));
+  expect(r.an).toBe('2026-03-15');
+  expect(r.bis).toBe('2025-03-01');
+  expect(r.ok).toBe('ok');
+  expect(r.sans).toBe('Indiquez la date de réception des travaux');
+  expect(r.lib).toBe('🔔 Libérable depuis le 01/01/2020');
+  expect(r.att).toBe('att');
+  expect(r.rep).toEqual({ l: [{ id: 'a', m: 27.13 }, { id: 'c', m: 22.87 }], surplus: 0 });
+  expect(r.trop).toBe(2);
+});

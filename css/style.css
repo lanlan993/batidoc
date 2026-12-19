@@ -191,3 +191,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 #an_back a,.back a{color:var(--ac)}
 #abo{text-align:center}#abo .row,#abo .tabs{justify-content:center}
 @media(max-width:480px){.sh .r{text-align:left}#sheet table,#dv_s table{font-size:12px}#sheet th,#sheet td,#dv_s th,#dv_s td{padding:5px 2px}}
+/* Retenue de garantie (cadre dans « Facturation du devis ») */
+.rgl{margin-top:16px;padding-top:12px;border-top:1px solid var(--bd,rgba(127,127,127,.25))}
+.rg-rec{align-items:center;justify-content:center}.rg-rec input{flex:1 1 160px;max-width:220px}
+.rgl-t{margin-top:12px}
+#rgl>label{display:block;text-align:center}#rgl>p.note{text-align:center}#rgl>.btn{display:table;margin:8px auto 0}

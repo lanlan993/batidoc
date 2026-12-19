@@ -29,13 +29,13 @@ function lignesVentes(ds,suivi){var t=[["Date","N° pièce","Type","Client","SIR
    s*(+d.total_ht||0),+d.taux_tva||0,s*(+d.total_tva||0),s*(+d.total_ttc||0),d.autoliquidation?"oui":"non",a.ht,a.tva,
    d.type=="avoir"?"":+v.retenue||0,d.type=="avoir"?-(+d.total_ttc||0):(v.net!=null?+v.net:+d.total_ttc||0),d.type=="avoir"?"":+v.paye||0,d.type=="avoir"?"":+v.reste||0,d.type=="avoir"?"":dateFr(v.echeance)])});
  return t}
-function lignesEncaissements(ps){var t=[["Date","Facture","Client","Moyen de paiement","Montant"]];
- ps.forEach(function(p){var d=p.documents||{};t.push([dateFr(p.date_paiement),d.numero||"",d.clients&&d.clients.nom||"",MODES[p.mode]||p.mode,+p.montant||0])});return t}
+function lignesEncaissements(ps){var t=[["Date","Facture","Client","Moyen de paiement","Montant","Objet"]];
+ ps.forEach(function(p){var d=p.documents||{};t.push([dateFr(p.date_paiement),d.numero||"",d.clients&&d.clients.nom||"",MODES[p.mode]||p.mode,+p.montant||0,p.objet=="retenue"?"Retenue de garantie":"Facture"])});return t}
 async function chargerExport(){var box=$("cx_r");if(!E||!S){box.innerHTML="";return}var p=periodeExport($("cx_p").value);
  if(!p[0]||!p[1]||p[0]>p[1]){CX=null;box.innerHTML='<p class="note">Choisissez une date de début et une date de fin.</p>';return}
  box.innerHTML='<p class="note">Calcul…</p>';
  var r=await Promise.all([SB.from("documents").select("id,type,statut,numero,date_emission,type_facture,situation_numero,total_ht,total_tva,total_ttc,taux_tva,autoliquidation,acompte_deduit,clients(nom,siren),chantiers(nom),devis:devis_origine(numero),origine:facture_origine(numero)").eq("entreprise_id",E.id).in("type",["facture","avoir"]).neq("statut","brouillon").gte("date_emission",p[0]).lte("date_emission",p[1]).order("date_emission").order("numero"),
-  SB.from("paiements").select("date_paiement,mode,montant,documents(numero,clients(nom))").eq("entreprise_id",E.id).gte("date_paiement",p[0]).lte("date_paiement",p[1]).order("date_paiement"),
+  SB.from("paiements").select("date_paiement,mode,montant,objet,documents(numero,clients(nom))").eq("entreprise_id",E.id).gte("date_paiement",p[0]).lte("date_paiement",p[1]).order("date_paiement"),
   SB.from("suivi_factures").select("id,retenue,net,paye,reste,echeance").eq("entreprise_id",E.id).gte("date_emission",p[0]).lte("date_emission",p[1])]);
  if(r[0].error||r[1].error){box.innerHTML='<p class="note">Erreur de chargement, réessayez.</p>';return}
  var su={};(r[2].data||[]).forEach(function(x){su[x.id]=x});CX={p:p,ds:r[0].data||[],ps:r[1].data||[],su:su};var k=resumeExport(CX.ds,CX.ps);

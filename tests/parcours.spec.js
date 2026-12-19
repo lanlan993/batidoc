@@ -382,6 +382,36 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await expect(page.locator('#dl')).toContainText('Facture d’acompte F-2026-001');
   await expect(page.locator('#dl')).toContainText('Situation n° 1 F-2026-002');
   await expect(page.locator('#dl')).toContainText('Facture de solde F-2026-003');
+  // Retenue de garantie : 27,13 € (situation) + 54,25 € (solde), date de réception, libération, retenue reçue en deux fois
+  await expect(page.locator('#rgl')).toBeVisible();
+  await expect(page.locator('#rgl')).toContainText(/Retenue totale\s*81,38/);
+  await expect(page.locator('#rgl')).toContainText('Indiquez la date de réception des travaux');
+  await expect(page.locator('#rgl [data-rgl="mail"]')).toHaveCount(0);
+  await page.fill('#rg_rec', '2025-11-02'); await page.click('[data-rgl="rec"]');
+  await expect(page.locator('#rg_msg')).toHaveText('Date de réception enregistrée.');
+  await expect(page.locator('#rgl .pay-e')).toHaveText('🔔 Libérable depuis le 02/11/2026');
+  await expect(page.locator('#rgl [data-rgl="mail"]')).toBeVisible();
+  const lettre = await page.evaluate(() => texteLiberation(RGL));
+  expect(lettre).toContain('réceptionnés le 02/11/2025');
+  expect(lettre).toMatch(/retenue de garantie de 81,38\s€ \(factures n° F-2026-002, F-2026-003\)/);
+  expect(lettre).toContain('loi n° 71-584 du 16 juillet 1971');
+  await expect(page.locator('#paie')).toContainText(/Retenues de garantie à récupérer \(1 chantier\)\s*81,38/);
+  await expect(page.locator('#paie')).toContainText('Retenue libérable · devis D-2026-001');
+  await page.fill('#rg_m', '50'); await page.click('[data-rgl="ok"]');
+  await expect(page.locator('#rg_msg')).toHaveText('Retenue reçue enregistrée.');
+  await expect(page.locator('#rgl')).toContainText(/Déjà reçue\s*50,00/);
+  await expect(page.locator('#rgl')).toContainText(/Reste à récupérer\s*31,38/);
+  await page.fill('#rg_m', '40'); await page.click('[data-rgl="ok"]');
+  await expect(page.locator('#rg_msg')).toContainText('dépasse le reste de la retenue');
+  await page.fill('#rg_m', '31.38'); await page.click('[data-rgl="ok"]');
+  await expect(page.locator('#rgl .pay-e')).toHaveText('✅ Retenue récupérée');
+  await expect(page.locator('#rgl .sv-f li')).toHaveCount(3);
+  await expect(page.locator('#paie')).not.toContainText('Retenues de garantie');
+  // La retenue reçue ne change pas le paiement de la facture, qui l'affiche comme reçue
+  await voir('F-2026-002');
+  await expect(page.locator('#dv_pay')).toContainText(/Déjà payé\s*0,00/);
+  await expect(page.locator('#dv_pay')).toContainText(/Retenue de garantie de 27,13\s€ : reçue/);
+  await voir('D-2026-001');
   // Le devis facturé ne peut plus être supprimé
   await page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-r]').click();
   await expect(page.locator('#dl .item')).toHaveCount(4);
@@ -573,7 +603,7 @@ test('suivi des paiements : paiement partiel, relance, facture payée, carte « 
   expect(lv[1]).toContain(';1000,00;8,50;85,00;1085,00;non;0,00;0,00;0,00;1085,00;500,00;585,00;');
   const [en] = await Promise.all([page.waitForEvent('download'), page.click('[data-cx="enc"]')]);
   const le = fs.readFileSync(await en.path(), 'utf8').slice(1).trim().split('\r\n');
-  expect(le).toEqual(['Date;Facture;Client;Moyen de paiement;Montant', expect.stringMatching(/^\d{2}\/\d{2}\/\d{4};F-2026-001;Client Paiement;Chèque;500,00$/)]);
+  expect(le).toEqual(['Date;Facture;Client;Moyen de paiement;Montant;Objet', expect.stringMatching(/^\d{2}\/\d{2}\/\d{4};F-2026-001;Client Paiement;Chèque;500,00;Facture$/)]);
   // L'année dernière : rien
   await page.selectOption('#cx_p', 'an_p');
   await expect(page.locator('#cx_r')).toContainText(/Factures émises\s*0/);
