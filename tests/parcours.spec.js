@@ -669,6 +669,43 @@ test('rentabilité d’un chantier : devis, facture, dépenses, marge', async ({
   await expect(tp.locator('.rt-ts')).toContainText(/Jean.*10 h\s*300,00/s);
 });
 
+test('dépense depuis la photo d’une facture de fournisseur : lecture, photo gardée, suppression', async ({ page }) => {
+  test.setTimeout(240_000);
+  await inscrire(page, 'ent', 'Entreprise Test Claude');
+  await page.fill('#cli', 'Client Photo'); await page.fill('#cha', 'Villa Photo');
+  await page.click('#free'); await page.fill('[data-p="0"]', '2000');
+  await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
+  await page.click('#es_tabs [data-es="cha"]');
+  const rt = page.locator('#rt');
+  await rt.locator('[data-rt]').click();
+  await expect(rt.locator('[data-ph]')).toBeVisible();
+  // Image d'une facture de fournisseur
+  const p2 = await page.context().newPage();
+  await p2.setContent('<body style="font:22px Arial;padding:30px;background:#fff;color:#000;width:700px"><b style="font-size:30px">MATERIAUX DES ILES</b><br>ZI de la Jambette, 97232 Le Lamentin<br><br>Facture N° FA-2026-0412<br>Date : 05/12/2026<br><br><table style="font:22px Arial;width:100%"><tr><td>Ciment 35 kg</td><td>10</td><td>89,00</td></tr><tr><td>Parpaings</td><td>200</td><td>250,00</td></tr></table><br>Total HT 339,00<br>TVA 8,5 % 28,82<br>Total TTC 367,82</body>');
+  const img = await p2.screenshot({ type: 'png' }); await p2.close();
+  await page.setInputFiles('#rt_ph', { name: 'facture.png', mimeType: 'image/png', buffer: img });
+  await expect(page.locator('#rt_phv')).toBeVisible();
+  await expect(page.locator('#rt_phm')).toContainText('Lu sur la photo', { timeout: 180_000 });
+  await expect(page.locator('#rt_m')).toHaveValue('339');
+  await expect(page.locator('#rt_date')).toHaveValue('2026-12-05');
+  await expect(page.locator('#rt_lib')).toHaveValue(/MATERIAUX DES ILES — facture FA-2026-0412/);
+  await page.click('[data-rt-add]');
+  await expect(rt.locator('.rt-d .item')).toHaveCount(1, { timeout: 20_000 });
+  await expect(rt.locator('.rt-d')).toContainText(/339,00/);
+  // La photo est gardée : lien temporaire vers le fichier privé
+  await page.evaluate(() => { window.LIENS = []; window.ouvrirLien = (u) => window.LIENS.push(u); });
+  await rt.locator('[data-ph-voir]').click();
+  await expect.poll(() => page.evaluate(() => window.LIENS.length)).toBe(1);
+  expect(await page.evaluate(() => window.LIENS[0])).toMatch(/\/storage\/v1\/object\/sign\/justificatifs\//);
+  const chemin = await page.evaluate(() => RT.deps[0].justificatif);
+  expect(chemin).toMatch(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/);
+  // La suppression de la dépense efface aussi la photo
+  await rt.locator('[data-rt-del]').click();
+  await expect(rt.locator('.rt-d .item')).toHaveCount(0);
+  const reste = await page.evaluate(async () => (await SB.storage.from('justificatifs').list(E.id)).data.length);
+  expect(reste).toBe(0);
+});
+
 test('suivi des paiements : paiement partiel, relance, facture payée, carte « À encaisser »', async ({ page }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   await facturerDevis(page, async () => {

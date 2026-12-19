@@ -200,3 +200,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 .rt-t{margin-top:18px;padding-top:12px;border-top:1px solid var(--bd)}.rt-t>label{display:block;text-align:center}.rt-t>select{max-width:240px;display:block;margin:0 auto 8px}
 .rt-ts .item{width:100%;align-items:center}.rt-ts .item>span:first-child{min-width:0}.rt-ts .item>span:last-child{flex:none;text-align:right;white-space:nowrap}.rt-ts .item b{color:inherit}
 .rt-t>.btn{display:table;margin:8px auto 0}.rt-t>p.note{text-align:center}
+/* Photo de la facture du fournisseur (dépense d'un chantier) */
+.rt-ph{text-align:center;margin-bottom:8px}.rt-ph>.btn{display:table;margin:0 auto}
+#rt_phv{position:relative;display:inline-block;margin-top:8px}#rt_phv img{max-width:100%;max-height:240px;border-radius:8px;border:1px solid var(--bd);display:block}#rt_phv .x{position:absolute;top:4px;right:4px;background:var(--card)}

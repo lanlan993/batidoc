@@ -486,3 +486,19 @@ test('temps par salarié : heures et coût par période, répartition par chanti
   expect(r[0]).toMatchObject({ h: 11.5, m: 345, parCh: { c1: 8, c2: 3.5 } });
   expect(r[2]).toMatchObject({ h: 0, m: 0 });
 });
+
+test('photo de facture : lecture du fournisseur, de la date, du numéro et des montants', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => [
+    lireFacture('MATÉRIAUX DES ÎLES SARL\nZI de la Jambette, 97232 Le Lamentin\nTél. 0596 00 00 00\nFacture N° FA-2026-0412\nDate : 05/12/2026\nCiment 35 kg  10  8,90  89,00\nParpaings  200  1,25  250,00\nTotal HT 339,00 €\nTVA 8,5 % 28,82 €\nTotal TTC 367,82 €'),
+    lireFacture('Quincaillerie Caraïbe\nTICKET 15.11.26\nTOTAL TTC 1.234,56\nTVA 96,56'),
+    lireFacture('Bois & Co\nNet à payer : 120,00'),
+    lireFacture('Photo floue sans chiffres'),
+    nombreLu('1 234,56'), nombreLu('1.234,56'), nombreLu('1234.56')
+  ]);
+  expect(r[0]).toMatchObject({ fournisseur: 'MATÉRIAUX DES ÎLES SARL', numero: 'FA-2026-0412', date: '2026-12-05', ht: 339, tva: 28.82, ttc: 367.82, ttcSeul: false });
+  expect(r[1]).toMatchObject({ fournisseur: 'Quincaillerie Caraïbe', date: '2026-11-15', ttc: 1234.56, ht: 1138, ttcSeul: false });
+  expect(r[2]).toMatchObject({ fournisseur: 'Bois & Co', ht: 120, ttcSeul: true });
+  expect(r[3]).toMatchObject({ ht: null, date: null, numero: null });
+  expect(r.slice(4)).toEqual([1234.56, 1234.56, 1234.56]);
+});

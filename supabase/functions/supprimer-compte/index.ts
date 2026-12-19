@@ -1,6 +1,6 @@
 // Supprime le compte de l'utilisateur connecté (droit à l'effacement, RGPD).
 // 1. Client Stripe supprimé : l'abonnement s'arrête tout de suite, plus aucun prélèvement.
-// 2. Fichiers des dossiers de réponse effacés.
+// 2. Fichiers des dossiers de réponse et photos des factures de fournisseurs (justificatifs) effacés.
 // 3. Données et compte effacés par la fonction SQL supprimer_utilisateur (réservée au serveur).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -48,6 +48,13 @@ Deno.serve(async (req) => {
         const { data: fichiers } = await bucket.list(`${eid}/${d.name}`, { limit: 1000 });
         const chemins = (fichiers ?? []).map((f) => `${eid}/${d.name}/${f.name}`);
         if (chemins.length) await bucket.remove(chemins);
+      }
+      const just = admin.storage.from("justificatifs");
+      for (let tour = 0; tour < 50; tour++) {
+        const { data: photos } = await just.list(eid, { limit: 1000 });
+        const chemins = (photos ?? []).map((f) => `${eid}/${f.name}`);
+        if (!chemins.length) break;
+        await just.remove(chemins);
       }
     }
     const { error } = await admin.rpc("supprimer_utilisateur", { p_user: user.id });
