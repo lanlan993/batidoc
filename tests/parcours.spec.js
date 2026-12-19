@@ -555,6 +555,28 @@ test('suivi des paiements : paiement partiel, relance, facture payée, carte « 
   await page.locator('#dv_pay [data-pd]').last().click();
   await expect(page.locator('#dv_pay')).toContainText(/Reste à payer\s*585,00/);
   expect(await page.evaluate(async () => (await SB.from('documents').select('statut').eq('id', DVI).single()).data.statut)).toBe('envoye');
+  // Export pour le comptable : résumé du mois et fichiers CSV
+  await page.click('[data-cx="ouvrir"]');
+  await expect(page.locator('#cx_r')).toContainText(/Factures émises\s*1/);
+  await expect(page.locator('#cx_r')).toContainText(/Chiffre d’affaires HT\s*1\s000,00/);
+  await expect(page.locator('#cx_r')).toContainText(/TVA 8,5 % sur 1\s000,00\s€ HT\s*85,00/);
+  await expect(page.locator('#cx_r')).toContainText(/Encaissé sur la période\s*500,00/);
+  const fs = require('fs');
+  const [v] = await Promise.all([page.waitForEvent('download'), page.click('[data-cx="ventes"]')]);
+  expect(v.suggestedFilename()).toMatch(/^batidoc-ventes-\d{4}-\d{2}-01_\d{4}-\d{2}-\d{2}\.csv$/);
+  const tv = fs.readFileSync(await v.path(), 'utf8');
+  expect(tv.charCodeAt(0)).toBe(0xfeff);
+  const lv = tv.slice(1).trim().split('\r\n');
+  expect(lv).toHaveLength(2);
+  expect(lv[0]).toMatch(/^Date;N° pièce;Type;Client;/);
+  expect(lv[1]).toMatch(/;F-2026-001;Facture;Client Paiement;/);
+  expect(lv[1]).toContain(';1000,00;8,50;85,00;1085,00;non;0,00;0,00;0,00;1085,00;500,00;585,00;');
+  const [en] = await Promise.all([page.waitForEvent('download'), page.click('[data-cx="enc"]')]);
+  const le = fs.readFileSync(await en.path(), 'utf8').slice(1).trim().split('\r\n');
+  expect(le).toEqual(['Date;Facture;Client;Moyen de paiement;Montant', expect.stringMatching(/^\d{2}\/\d{2}\/\d{4};F-2026-001;Client Paiement;Chèque;500,00$/)]);
+  // L'année dernière : rien
+  await page.selectOption('#cx_p', 'an_p');
+  await expect(page.locator('#cx_r')).toContainText(/Factures émises\s*0/);
 });
 
 test('logo de l’entreprise : enregistré en ligne, gardé après rechargement, sur le document affiché', async ({ page }) => {

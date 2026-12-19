@@ -110,6 +110,30 @@ test('rentabilité : calcul de la marge d’un chantier (acomptes, avoirs, broui
   await expect(page.locator('#es_tabs [data-es="cha"]')).toHaveText('Chantiers');
 });
 
+test('export comptable : périodes, CSV pour Excel (point-virgule, virgule, formules neutralisées), totaux sans doublon', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => {
+    const ref = new Date(2026, 1, 14); // 14 février 2026
+    const per = ['mois', 'mois_p', 'trim', 'trim_p', 'an', 'an_p'].map(k => periodeExport(k, ref));
+    const c = csv([['Nom', 'Montant'], ['=HYPERLINK("x")', 1234.5], ['Dupont; "Le Bâtisseur"', -20], ['-3 m²', 0]]);
+    const ds = [
+      { id: 'a', type: 'facture', type_facture: 'acompte', numero: 'F-1', date_emission: '2026-02-01', total_ht: 1000, total_tva: 85, total_ttc: 1085, taux_tva: 8.5, clients: { nom: 'C', siren: '123456789' } },
+      { id: 'b', type: 'facture', type_facture: 'solde', numero: 'F-2', date_emission: '2026-02-10', total_ht: 4000, total_tva: 340, total_ttc: 4340, taux_tva: 8.5, acompte_deduit: 1085 },
+      { id: 'c', type: 'avoir', numero: 'A-1', date_emission: '2026-02-11', total_ht: 100, total_tva: 8.5, total_ttc: 108.5, taux_tva: 8.5, origine: { numero: 'F-2' } },
+      { id: 'd', type: 'facture', type_facture: 'normale', numero: 'F-3', date_emission: '2026-02-12', total_ht: 500, total_tva: 0, total_ttc: 500, taux_tva: 0, autoliquidation: true }];
+    const k = resumeExport(ds, [{ montant: 100 }, { montant: 250.5 }]);
+    const v = lignesVentes(ds, { b: { retenue: 0, net: 3255, paye: 0, reste: 3255, echeance: '2026-03-12' } });
+    return { per, c, k, v };
+  });
+  expect(r.per).toEqual([['2026-02-01', '2026-02-28'], ['2026-01-01', '2026-01-31'], ['2026-01-01', '2026-03-31'], ['2025-10-01', '2025-12-31'], ['2026-01-01', '2026-12-31'], ['2025-01-01', '2025-12-31']]);
+  expect(r.c).toBe('\ufeffNom;Montant\r\n"\'=HYPERLINK(""x"")";1234,50\r\n"Dupont; ""Le Bâtisseur""";-20,00\r\n\'-3 m²;0,00\r\n');
+  expect(r.k).toMatchObject({ nf: 3, na: 1, ht: 4400, tva: 331.5, ttc: 4731.5, enc: 350.5 });
+  expect(r.k.taux).toEqual({ '8.5': { ht: 3900, tva: 331.5 }, autoliquidation: { ht: 500, tva: 0 } });
+  expect(r.v[2].slice(0, 3)).toEqual(['10/02/2026', 'F-2', 'Facture de solde']);
+  expect(r.v[2].slice(13, 20)).toEqual([1000, 85, 0, 3255, 0, 3255, '12/03/2026']);
+  expect(r.v[3].slice(2, 12)).toEqual(['Avoir', '', '', '', '', 'F-2', -100, 8.5, -8.5, -108.5]);
+});
+
 test('TVA par défaut selon le territoire', async ({ page }) => {
   await page.goto('/');
   const t = await page.evaluate(() => [0, 1, 2, 3].map(i => { $('terr').selectedIndex = i; $('terr').onchange(); return $('terr').options[i].text + ' ' + $('tva').value; }));
