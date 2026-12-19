@@ -14,7 +14,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261219m">
+<link rel="stylesheet" href="css/style.css?v=20261219n">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -158,18 +158,19 @@
 <div class="chips" id="chips"></div><div id="cat"></div>
 <p class="note">Prix HT indicatifs, fourniture et pose, à ajuster selon votre chantier.</p><button class="btn o sm" id="free" type="button">+ Ajouter une ligne libre</button></div>
 
-<div class="card noprint" data-es="doc"><h2>Lignes du document</h2><div id="lines"></div></div>
+<div class="card noprint" data-es="doc"><h2>Lignes du document</h2><p class="note" id="tf_i" hidden></p><div id="lines"></div></div>
 
 <div class="card noprint" data-es="doc"><div class="row"><div><label>Taux de TVA</label><select id="tva"><option value="0">0 % (non applicable)</option><option value="2.1">2,1 %</option><option value="8.5">8,5 %</option><option value="10">10 %</option><option value="20">20 %</option></select></div>
 <div><label>Remise (%)</label><input id="rem" type="number" min="0" max="100" value="0"></div>
-<div><label>Acompte (%)</label><input id="aco" type="number" min="0" max="100" value="30"></div></div>
+<div id="aco_c"><label>Acompte (%)</label><input id="aco" type="number" min="0" max="100" value="30"></div></div>
+<div class="row" id="sit_c" hidden><div><label for="rg">Retenue de garantie (%)</label><input id="rg" type="number" min="0" max="5" step="any" value="0"></div><div><label for="acd">Acomptes à déduire (€ TTC)</label><input id="acd" type="number" min="0" step="0.01" value="0"></div></div>
 <label class="cgu" id="al_c"><input type="checkbox" id="alq"> <span>Sous-traitance pour une autre entreprise du BTP : <b>autoliquidation de la TVA</b> (document hors taxes, la TVA est déclarée par l’entreprise cliente)</span></label>
 <div class="tot"><span>Total HT</span><span id="ht"></span></div>
 <div class="tot"><span id="tl"></span><span id="tv"></span></div>
 <div class="tot big"><span>Total TTC</span><span id="ttc"></span></div></div>
 
 <div class="card noprint" data-es="doc"><div class="row"><button class="btn sm" id="sv" type="button">Enregistrer ce document</button><button class="btn o sm" id="nw" type="button">Nouveau document</button><button class="btn o sm" id="em" type="button">Émettre la facture</button></div></div>
-<div class="card noprint" data-es="docs"><h2>Mes documents</h2><div id="dl"></div><p class="note">Vos devis et factures enregistrés. Touchez « Voir » pour en afficher un.</p></div><div class="card noprint" id="dv" data-es="docs" hidden><div class="dv-h"><h2 id="dv_t">Document</h2><div class="row"><button class="btn sm" id="dv_mod" type="button">Modifier</button><button class="btn sm" id="dv_fac" type="button" hidden>Facturer ce devis</button><button class="btn sm" id="dv_av" type="button" hidden>Faire un avoir</button><span class="note" id="dv_lk" hidden>Émis : non modifiable</span><button class="btn o sm" id="dv_x" type="button">Fermer</button></div></div><div class="dv-p" id="dv_p"><button class="btn o sm" id="dv_pdf" type="button"><span class="lg">Télécharger le PDF</span><span class="sm">PDF</span></button><button class="btn o sm" id="dv_mail" type="button"><span class="lg">Envoyer par e-mail</span><span class="sm">E-mail</span></button><button class="btn o sm" id="dv_wa" type="button"><span class="lg">Envoyer par WhatsApp</span><span class="sm">WhatsApp</span></button></div><div class="dv-env" id="dv_env" hidden><label for="dv_dest" id="dv_env_l">Adresse e-mail du client</label><div class="row"><input id="dv_dest" autocomplete="off"><button class="btn sm" id="dv_go" type="button">Envoyer</button><button class="btn o sm" id="dv_ann" type="button">Annuler</button></div></div><p class="note mq" id="dv_mq" hidden></p><p class="note" id="dv_pro" hidden></p><p class="note" id="dv_msg" role="status"></p><div id="dv_s"></div></div>
+<div class="card noprint" data-es="docs"><h2>Mes documents</h2><div id="dl"></div><p class="note">Vos devis et factures enregistrés. Touchez « Voir » pour en afficher un.</p></div><div class="card noprint" id="dv" data-es="docs" hidden><div class="dv-h"><h2 id="dv_t">Document</h2><div class="row"><button class="btn sm" id="dv_mod" type="button">Modifier</button><button class="btn sm" id="dv_fac" type="button" hidden>Facturer ce devis</button><button class="btn sm" id="dv_av" type="button" hidden>Faire un avoir</button><span class="note" id="dv_lk" hidden>Émis : non modifiable</span><button class="btn o sm" id="dv_x" type="button">Fermer</button></div></div><div class="dv-p" id="dv_p"><button class="btn o sm" id="dv_pdf" type="button"><span class="lg">Télécharger le PDF</span><span class="sm">PDF</span></button><button class="btn o sm" id="dv_mail" type="button"><span class="lg">Envoyer par e-mail</span><span class="sm">E-mail</span></button><button class="btn o sm" id="dv_wa" type="button"><span class="lg">Envoyer par WhatsApp</span><span class="sm">WhatsApp</span></button></div><div class="dv-env" id="dv_env" hidden><label for="dv_dest" id="dv_env_l">Adresse e-mail du client</label><div class="row"><input id="dv_dest" autocomplete="off"><button class="btn sm" id="dv_go" type="button">Envoyer</button><button class="btn o sm" id="dv_ann" type="button">Annuler</button></div></div><div class="suivi" id="dv_suivi" hidden></div><p class="note mq" id="dv_mq" hidden></p><p class="note" id="dv_pro" hidden></p><p class="note" id="dv_msg" role="status"></p><div id="dv_s"></div></div>
 <div class="card" id="prev" data-es="doc"><h2 class="noprint">Aperçu du document</h2>
 <p class="note noprint">Une fois enregistré, retrouvez-le dans « Mes documents » pour le télécharger en PDF ou l’envoyer.</p>
 <p class="note mq noprint" id="mq" hidden></p><div id="sheet"></div></div>
@@ -177,16 +178,17 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/catalogue.js?v=20261218c"></script>
-<script src="js/devis.js?v=20261219p"></script>
+<script src="js/devis.js?v=20261219q"></script>
 <script src="js/compte.js?v=20261219o"></script>
 <script src="js/abonnement.js?v=20261219g"></script>
 <script src="js/accueil.js?v=20261219i"></script>
-<script src="js/documents.js?v=20261219p"></script>
+<script src="js/documents.js?v=20261219q"></script>
+<script src="js/situations.js?v=20261219a"></script>
 <script src="js/marches.js?v=20261218c"></script>
 <script src="js/annonces.js?v=20261218c"></script>
 <script src="js/dossiers.js?v=20261218m"></script>
 <script src="js/espace.js?v=20261218t"></script>
-<script src="js/facturx.js?v=20261219a"></script>
+<script src="js/facturx.js?v=20261219b"></script>
 <script src="js/partage.js?v=20261219f"></script>
 <script src="js/equipe.js?v=20261219i"></script>
 <script src="js/rgpd.js?v=20261219i"></script>

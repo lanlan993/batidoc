@@ -312,6 +312,73 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   expect(r).not.toBe('connecté');
 });
 
+test('facturation d’un devis : acompte, situation avec retenue de garantie, solde', async ({ page }) => {
+  await inscrire(page, 'ent', 'Entreprise Test Claude');
+  const emettre = async () => { await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em'); };
+  const voir = async (num) => { await page.click('#es_tabs [data-es="docs"]'); await page.locator('#dl .item', { hasText: num }).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); };
+  // Devis : 1 000 € + 500 € HT, TVA 8,5 %
+  await page.fill('#cli', 'Client Chantier'); await page.fill('#cha', 'Villa Test');
+  await page.click('#free'); await page.fill('[data-p="0"]', '1000');
+  await page.click('#free'); await page.fill('[data-p="1"]', '500');
+  await page.click('#sv');
+  await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
+  await voir('D-2026-001');
+  await expect(page.locator('#dv_suivi')).toContainText('Facturation du devis');
+  await expect(page.locator('#dv_suivi')).toContainText(/1\s627,50/);
+  // Facture d'acompte de 30 %
+  await page.click('[data-sv="acompte"]'); await page.fill('#sv_pct', '30'); await page.click('[data-sv="acompte_ok"]');
+  await expect(page.locator('#tf_i')).toContainText('Facture d’acompte selon le devis D-2026-001');
+  await expect(page.locator('#sheet')).toContainText('Acompte de 30 % sur le devis n° D-2026-001');
+  await expect(page.locator('#ht')).toHaveText(/450,00/);
+  await emettre();
+  await expect(page.locator('#em')).toContainText('F-2026-001', { timeout: 15_000 });
+  await voir('D-2026-001');
+  await expect(page.locator('#dv_suivi')).toContainText(/Acomptes facturés\s*488,25/);
+  // Situation n° 1 : 50 % de la première ligne, retenue de garantie 5 %, 100 € d'acompte déduits
+  await page.click('[data-sv="situation"]');
+  await expect(page.locator('#lines .line.sit')).toHaveCount(2);
+  await page.fill('[data-a="0"]', '50'); await page.fill('#rg', '5'); await page.fill('#acd', '100');
+  await expect(page.locator('#sheet')).toContainText('Situation de travaux n° 1');
+  await expect(page.locator('#sheet')).toContainText(/travaux réalisés à ce jour : 500,00\s€ HT \(33,3 %\)/);
+  await expect(page.locator('#sheet')).toContainText(/Retenue de garantie 5 %\s*-27,13/);
+  await expect(page.locator('#sheet')).toContainText(/Net à payer\s*415,37/);
+  await expect(page.locator('#sheet')).toContainText('loi n° 71-584 du 16 juillet 1971');
+  await emettre();
+  await expect(page.locator('#em')).toContainText('F-2026-002', { timeout: 15_000 });
+  await voir('D-2026-001');
+  await expect(page.locator('#dv_suivi')).toContainText(/situation n° 1\)\s*500,00/);
+  // Facture de solde : tout à 100 %, reste des acomptes déduit, même retenue
+  await page.click('[data-sv="finale"]');
+  await expect(page.locator('#tf_i')).toContainText('Facture de solde');
+  await expect(page.locator('#acd')).toHaveValue('388.25');
+  await expect(page.locator('#rg')).toHaveValue('5');
+  await expect(page.locator('#ht')).toHaveText(/1\s000,00/);
+  await expect(page.locator('#sheet')).toContainText(/Net à payer\s*642,50/);
+  await emettre();
+  await expect(page.locator('#em')).toContainText('F-2026-003', { timeout: 15_000 });
+  await voir('D-2026-001');
+  await expect(page.locator('#dv_suivi')).toContainText('Devis entièrement facturé');
+  await expect(page.locator('#dv_suivi [data-sv]')).toHaveCount(0);
+  await expect(page.locator('#dl')).toContainText('Facture d’acompte F-2026-001');
+  await expect(page.locator('#dl')).toContainText('Situation n° 1 F-2026-002');
+  await expect(page.locator('#dl')).toContainText('Facture de solde F-2026-003');
+  // Le devis facturé ne peut plus être supprimé
+  await page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-r]').click();
+  await expect(page.locator('#dl .item')).toHaveCount(4);
+  // Factur-X de la situation : retenue et acompte déduit dans le fichier
+  await page.evaluate(async () => { const o = { siret: '12345678900012', adresse: '10 avenue du Test, 97200 Fort-de-France', tva_intra: 'FR32123456789' }; await SB.from('entreprises').update(o).eq('id', E.id); Object.assign(E, o); });
+  await voir('F-2026-002');
+  await expect(page.locator('#dv_s')).toContainText('Situation de travaux n° 1');
+  await expect(page.locator('#dv_s')).toContainText(/Net à payer\s*415,37/);
+  const xml = await page.evaluate(() => fxDonnees(DVF).xml);
+  expect(xml).toContain('<ram:TotalPrepaidAmount>100.00</ram:TotalPrepaidAmount>');
+  expect(xml).toContain('<ram:DuePayableAmount>442.50</ram:DuePayableAmount>');
+  expect(xml).toContain('Retenue de garantie de 5 %');
+  const [fx] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.click('#dv_pdf')]);
+  await expect(page.locator('#dv_msg')).toContainText('Factur-X incluse');
+  if (process.env.FX_OUT) require('fs').copyFileSync(await fx.path(), process.env.FX_OUT);
+});
+
 test('formule Équipe : invitation par lien, employé, droits, retrait, 5 places', async ({ page, browser }) => {
   await inscrire(page, 'ent', 'Patron Test Claude');
   await page.evaluate(() => { window.LIENS = []; window.ouvrirLien = (u) => window.LIENS.push(u); });
