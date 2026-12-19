@@ -42,11 +42,12 @@ $("dv_pay").onclick=async function(e){var k=e.target.dataset.py,pd=e.target.data
  if(k=="sms")ouvrirLien("sms:"+String(s.client_tel||"").replace(/\s/g,"")+"?body="+encodeURIComponent(t),false);
  if(k=="copie"){try{await navigator.clipboard.writeText(t)}catch(x){prompt("Copiez ce texte :",t)}}
  await paiementFacture(f);$("py_msg").textContent=k=="copie"?"Texte copié. Relance enregistrée.":"Message prêt. Relance enregistrée."};
-async function apresPaiement(f){await paiementFacture(f);await docs();document.querySelectorAll("#dl .item").forEach(function(x,j){x.classList.toggle("sel",DOCS[j]&&DOCS[j].id==f.id)})}
-// Carte « À encaisser » et pastilles dans la liste des documents
+async function apresPaiement(f){await paiementFacture(f);await docs();document.querySelectorAll("#dl .item").forEach(function(x){var d=DOCS[+x.dataset.i];x.classList.toggle("sel",!!d&&d.id==f.id)})}
+// Carte « À encaisser » et pastilles dans la liste des documents (rangée en dossiers : data-i = place dans DOCS)
+function pastillesPaiement(){document.querySelectorAll("#dl .item").forEach(function(x){var d=DOCS[+x.dataset.i],s=d&&SUIVI[d.id],sm=x.querySelector("small");if(!s||!sm||x.querySelector(".pay-t"))return;var et=etatPaiement(s);sm.insertAdjacentHTML("beforeend",' <span class="pay-t '+et.c+'">'+(et.c=="ok"?"payée":et.c=="retard"?"en retard":"à payer")+'</span>')})}
 async function resumePaiements(){var c=$("paie");if(!E||!c)return;var r=await SB.from("suivi_factures").select("id,numero,reste,echeance,client_nom,type_facture,situation_numero,retenue_reste,liberation,devis_origine").eq("entreprise_id",E.id).order("echeance");
  var l=(r.data||[]).map(nombres);SUIVI={};l.forEach(function(s){SUIVI[s.id]=s});
- document.querySelectorAll("#dl .item").forEach(function(x,j){var d=DOCS[j],s=d&&SUIVI[d.id],sm=x.querySelector("small");if(!s||!sm||x.querySelector(".pay-t"))return;var et=etatPaiement(s);sm.insertAdjacentHTML("beforeend",' <span class="pay-t '+et.c+'">'+(et.c=="ok"?"payée":et.c=="retard"?"en retard":"à payer")+'</span>')});
+ pastillesPaiement();
  if(!l.length){c.hidden=true;c.innerHTML="";return}
  var RT={};l.forEach(function(s){if(s.retenue_reste>0.005&&s.devis_origine){var g=RT[s.devis_origine]||(RT[s.devis_origine]={id:s.devis_origine,m:0,lib:s.liberation,cli:s.client_nom});g.m=rd(g.m+s.retenue_reste)}});
  var rts=Object.keys(RT).map(function(k){return RT[k]}),totRT=rts.reduce(function(a,g){return rd(a+g.m)},0),libs=rts.filter(function(g){return g.lib&&g.lib<=aujourdhui()});

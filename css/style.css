@@ -205,3 +205,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 #rt_phv{position:relative;display:inline-block;margin-top:8px}#rt_phv img{max-width:100%;max-height:240px;border-radius:8px;border:1px solid var(--bd);display:block}#rt_phv .x{position:absolute;top:4px;right:4px;background:var(--card)}
 /* Relecture des nouveautés 19/12/2026 : titres du tableau de situation sur 2 lignes sur petit écran */
 @media(max-width:480px){#sheet th.n,#dv_s th.n{white-space:normal}#sheet table.tsit,#dv_s table.tsit{font-size:10.5px}#sheet .tsit th,#sheet .tsit td,#dv_s .tsit th,#dv_s .tsit td{padding:5px 1px}#sheet .tsit td:first-child,#dv_s .tsit td:first-child,#sheet .tsit th,#dv_s .tsit th{hyphens:auto;overflow-wrap:anywhere}}
+/* Dossiers « Devis » et « Factures » de « Mes documents » (19/12/2026) */
+.dos-r{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+.dos{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:14px;padding:12px 8px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.dos span{font-size:28px;line-height:1.1}.dos small{color:var(--mu);font-weight:400;font-size:12.5px}
+.dos.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac);color:var(--ac)}
+#dl .item.sub{padding-left:16px}#dl .item.sub>span:first-child{font-size:.95em}

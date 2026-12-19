@@ -13,7 +13,7 @@ function texteSignature(){var f=DVF||{},c=f.clients||{};return"Bonjour"+(c.nom?"
 async function signatureDevis(f){var b=$("dv_sig");SIGL=null;b.hidden=true;b.innerHTML="";if(!f||f.type!="devis")return;
  var r=await SB.from("signatures_devis").select("id,code,statut,created_at,expire_le,signe_le,signataire,signature_image,motif_refus,particulier,empreinte").eq("document_id",f.id).order("created_at",{ascending:false}).limit(1);
  if(DVF!==f)return;var s=(r.data||[])[0]||null,h='<h3>Signature en ligne</h3>';SIGL=s;
- var dd=DOCS.filter(function(x){return x.id==f.id})[0],st=s&&{signe:"accepte",refuse:"refuse"}[s.statut];if(dd&&st&&dd.statut!=st)docs().then(function(){document.querySelectorAll("#dl .item").forEach(function(x,j){x.classList.toggle("sel",DOCS[j]&&DOCS[j].id==f.id)})});
+ var dd=DOCS.filter(function(x){return x.id==f.id})[0],st=s&&{signe:"accepte",refuse:"refuse"}[s.statut];if(dd&&st&&dd.statut!=st)docs().then(function(){document.querySelectorAll("#dl .item").forEach(function(x){var d=DOCS[+x.dataset.i];x.classList.toggle("sel",!!d&&d.id==f.id)})});
  if(s&&s.statut=="signe"){$("dv_mod").hidden=true;$("dv_lk").hidden=false;$("dv_lk").textContent="Signé : non modifiable";
   h+='<p>✅ <b>Devis signé</b> par '+esc(s.signataire)+' le '+esc(dateHeure(s.signe_le))+'.</p><p class="note">La signature figure sur le devis et sur son PDF.</p>'}
  else if(!niveauPro())h+='<p class="note">La signature en ligne est incluse dans les formules Pro et Équipe.</p>';

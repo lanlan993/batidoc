@@ -451,7 +451,7 @@ test('avenant : en-tête, travaux en moins (quantité négative), nouveau montan
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
   await expect(page.locator('#moins')).toBeHidden();
-  await page.evaluate(() => { CUR = { type: 'devis', avDe: 'x', avN: 2, avNum: 'D-2026-001', avDate: '2026-12-01T12:00:00', avBase: 1000, avPrev: 200 }; $('aco').value = 0; L = [{ l: 'Prise en plus', u: 'u', q: 2, p: 100 }]; lines(); emR(); });
+  await page.evaluate(() => { CUR = { type: 'devis', avDe: 'x', avN: 2, avNum: 'D-2026-001', avDate: '2026-12-01T12:00:00', avBase: 1000, avPrev: 200, avF: 'f', avFNum: 'F-2026-004' }; $('aco').value = 0; L = [{ l: 'Prise en plus', u: 'u', q: 2, p: 100 }]; lines(); emR(); });
   await expect(page.locator('#moins')).toBeVisible();
   await expect(page.locator('#type_i')).toBeHidden();
   await page.click('#moins');
@@ -461,6 +461,7 @@ test('avenant : en-tête, travaux en moins (quantité négative), nouveau montan
   const sh = page.locator('#sheet');
   await expect(sh.locator('h3')).toContainText('AVENANT');
   await expect(sh).toContainText('Avenant n° 2 au devis n° D-2026-001 du 01/12/2026');
+  await expect(sh).toContainText('Suite à la facture n° F-2026-004');
   await expect(sh).toContainText(/Montant initial du devis : 1\s000,00\s€ HT · avenants précédents : 200,00\s€ HT · cet avenant : 150,00\s€ HT/);
   await expect(sh).toContainText(/Nouveau montant des travaux : 1\s350,00\s€ HT/);
   await expect(sh).toContainText('Avenant valable 30 jours. Les autres conditions du devis n° D-2026-001 restent inchangées.');
@@ -470,6 +471,31 @@ test('avenant : en-tête, travaux en moins (quantité négative), nouveau montan
   await expect(page.locator('#moins')).toBeHidden();
   await expect(sh.locator('h3')).toContainText('DEVIS');
   await expect(page.locator('#type_i')).toBeVisible();
+});
+
+test('Mes documents : dossiers Devis et Factures, avenant rangé sous sa facture', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('docs'); });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => {
+    DOCS = [
+      { id: 'a1', type: 'devis', numero: 'D-2026-001-A1', avenant_numero: 1, avenant_depuis: 'f1', statut: 'brouillon', total_ttc: 100, clients: { nom: 'Mme A' } },
+      { id: 'f2', type: 'facture', numero: 'F-2026-002', statut: 'envoye', type_facture: 'normale', total_ttc: 300, clients: { nom: 'Mme A' } },
+      { id: 'av', type: 'avoir', numero: 'A-2026-001', statut: 'envoye', total_ttc: 50, clients: { nom: 'Mme A' } },
+      { id: 'f1', type: 'facture', numero: 'F-2026-001', statut: 'envoye', type_facture: 'normale', total_ttc: 900, clients: { nom: 'Mme A' } },
+      { id: 'd1', type: 'devis', numero: 'D-2026-001', statut: 'accepte', total_ttc: 900, clients: { nom: 'Mme A' } }];
+    ouvrirClasseur('devis'); });
+  await expect(page.locator('#dl_f [data-dlf="devis"]')).toContainText('1 document');
+  await expect(page.locator('#dl_f [data-dlf="factures"]')).toContainText('4 documents');
+  await expect(page.locator('#dl .item')).toHaveCount(1);
+  await expect(page.locator('#dl .item')).toContainText('Devis D-2026-001');
+  await page.click('#dl_f [data-dlf="factures"]');
+  await expect(page.locator('#dl_f [data-dlf="factures"]')).toHaveClass(/on/);
+  const t = await page.locator('#dl .item > span:first-child').allInnerTexts();
+  expect(t.map(x => x.split('\n')[0])).toEqual(['🔒 Facture F-2026-002', '🔒 Avoir A-2026-001', '🔒 Facture F-2026-001', '↳ Avenant D-2026-001-A1']);
+  await expect(page.locator('#dl .item.sub')).toHaveCount(1);
+  expect(await page.evaluate(() => sessionStorage.getItem('bd_dlf'))).toBe('factures');
 });
 
 test('temps par salarié : heures et coût par période, répartition par chantier, salarié retiré', async ({ page }) => {

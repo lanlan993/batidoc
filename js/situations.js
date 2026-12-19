@@ -9,11 +9,11 @@ function lignesDe(d){return lignesTriees(d)}
 // facture complète, aux situations (à 0 % la première fois) et au solde. Avenants refusés ignorés.
 var LCOLS="position,designation,unite,quantite,prix_unitaire,avancement,deja_facture,titre,source_avenant";
 function lignesAvenant(a){return[{t:true,l:"Avenant n° "+a.avenant_numero,u:"",q:0,p:0,av:a.id}].concat(lignesDe(a).map(function(l){l.av=a.id;return l}))}
-async function suiviDevis(f){var box=$("dv_suivi");SV=null;box.hidden=true;box.innerHTML="";if(!f||f.type!="devis")return;
- if(f.avenant_de){box.innerHTML='<h3>Avenant n° '+f.avenant_numero+'</h3><p class="note">Cet avenant est facturé avec le devis '+esc((f.parent&&f.parent.numero)||"")+' : ses lignes s’ajoutent à la facture, aux situations et au solde.</p><button class="btn o sm" type="button" data-sv="parent">Voir le devis</button>';box.hidden=false;SV={f:f};return}
+// État de facturation d'un devis (avec ses avenants) : utilisé par le panneau du devis et par le cadre « Avenants » d'une facture.
+async function etatDevis(f){
  var q=await Promise.all([SB.from("documents").select("id,numero,statut,type_facture,situation_numero,total_ht,total_ttc,acompte_deduit,retenue_pct,date_emission,lignes_document("+LCOLS+")").eq("devis_origine",f.id).eq("type","facture").order("created_at"),
-  SB.from("documents").select("id,numero,statut,avenant_numero,total_ht,total_ttc,lignes_document("+LCOLS+")").eq("avenant_de",f.id).order("avenant_numero")]);
- if(DVF!==f)return;var fs=q[0].data||[],em=fs.filter(function(x){return x.statut!="brouillon"}),br=fs.filter(function(x){return x.statut=="brouillon"});
+  SB.from("documents").select("id,numero,statut,avenant_numero,avenant_depuis,total_ht,total_ttc,lignes_document("+LCOLS+")").eq("avenant_de",f.id).order("avenant_numero")]);
+ var fs=q[0].data||[],em=fs.filter(function(x){return x.statut!="brouillon"}),br=fs.filter(function(x){return x.statut=="brouillon"});
  var avAll=q[1].data||[],avs=avAll.filter(function(a){return a.statut!="refuse"}),avNext=avAll.reduce(function(m,a){return Math.max(m,a.avenant_numero)},0)+1;
  var inclus={};em.forEach(function(x){(x.lignes_document||[]).forEach(function(l){if(l.source_avenant)inclus[l.source_avenant]=1})});
  var ldv=lignesDe(f),lav=[];avs.forEach(function(a){lav=lav.concat(lignesAvenant(a))});
@@ -24,12 +24,17 @@ async function suiviDevis(f){var box=$("dv_suivi");SV=null;box.hidden=true;box.i
  avs.forEach(function(a){if(!dans[a.id])base=base.concat(lignesAvenant(a).map(function(l){if(!l.t){l.a=0;l.df=0}return l}))});
  base.forEach(function(l){cumul=rd(cumul+rd(rd(l.q*l.p)*(l.a||0)/100))});
  var pend=avs.filter(function(a){return!inclus[a.id]}),lpend=[];pend.forEach(function(a){lpend=lpend.concat(lignesAvenant(a))});
- SV={f:f,base:base,tout:ldv.concat(lav),pend:lpend,acRest:rd(acT-acD),rg:der?+der.retenue_pct||0:0,n:sits.length,rien:!em.length,dv:dv,avNext:avNext,avBase:dv0.ht,avPrev:rd(dv.ht-dv0.ht)};
- var h='<h3>Facturation du devis</h3><div class="sv-l"><div><span>Montant du devis TTC</span><b>'+eur(dv0.ttc)+'</b></div>'
-  +avs.map(function(a){var m=montants(lignesDe(a),rm,tx,0);return'<div><span>Avenant n° '+a.avenant_numero+'</span><b>'+(m.ttc>0?"+":"")+eur(m.ttc)+'</b></div>'}).join("")
+ return{f:f,base:base,tout:ldv.concat(lav),pend:lpend,acRest:rd(acT-acD),rg:der?+der.retenue_pct||0:0,n:sits.length,rien:!em.length,dv:dv,avNext:avNext,avBase:dv0.ht,avPrev:rd(dv.ht-dv0.ht),
+  fs:fs,em:em,br:br,avAll:avAll,avs:avs,inclus:inclus,pendAv:pend,dv0:dv0,acT:acT,sits:sits,cumul:cumul,fin:fin,rm:rm,tx:tx}}
+async function suiviDevis(f){var box=$("dv_suivi");SV=null;box.hidden=true;box.innerHTML="";if(!f||f.type!="devis")return;
+ if(f.avenant_de){box.innerHTML='<h3>Avenant n° '+f.avenant_numero+'</h3><p class="note">'+(f.depuis?'Fait depuis la facture '+esc(f.depuis.numero)+'. ':'')+'Ses travaux sont facturés avec le chantier'+(f.parent?' (devis '+esc(f.parent.numero)+')':'')+' : facture de l’avenant, prochaine situation ou solde.</p>'+(f.avenant_depuis?'<button class="btn o sm" type="button" data-sv="depuis">Voir la facture</button>':'<button class="btn o sm" type="button" data-sv="parent">Voir le devis</button>');box.hidden=false;SV={f:f};return}
+ var e=await etatDevis(f);if(DVF!==f)return;var fs=e.fs,em=e.em,br=e.br,avs=e.avs,fin=e.fin,pend=e.pendAv,sits=e.sits,dv=e.dv;
+ SV=e;
+ var h='<h3>Facturation du devis</h3><div class="sv-l"><div><span>Montant du devis TTC</span><b>'+eur(e.dv0.ttc)+'</b></div>'
+  +avs.map(function(a){var m=montants(lignesDe(a),e.rm,e.tx,0);return'<div><span>Avenant n° '+a.avenant_numero+'</span><b>'+(m.ttc>0?"+":"")+eur(m.ttc)+'</b></div>'}).join("")
   +(avs.length?'<div><span>Montant du marché TTC</span><b>'+eur(dv.ttc)+'</b></div>':'')
-  +(acT?'<div><span>Acomptes facturés</span><b>'+eur(acT)+'</b></div>':'')
-  +(sits.length?'<div><span>Travaux facturés HT (situation n° '+sits.length+')</span><b>'+eur(rd(cumul-rd(cumul*dv.r/100)))+'</b></div>':'')+'</div>';
+  +(e.acT?'<div><span>Acomptes facturés</span><b>'+eur(e.acT)+'</b></div>':'')
+  +(sits.length?'<div><span>Travaux facturés HT (situation n° '+sits.length+')</span><b>'+eur(rd(e.cumul-rd(e.cumul*dv.r/100)))+'</b></div>':'')+'</div>';
  if(fs.length)h+='<ul class="sv-f">'+fs.map(function(x){return'<li>'+esc(nomDoc(Object.assign({type:"facture"},x)))+' · '+eur(+x.total_ttc)+'</li>'}).join("")+'</ul>';
  if(fin&&br.length)h+='<p class="note">Une facture de ce devis est en brouillon : émettez-la ou supprimez-la avant d’en faire une autre.</p>';
  else if(fin&&pend.length)h+='<p class="note">Devis facturé. '+(pend.length>1?"Des avenants restent":"Un avenant reste")+' à facturer.</p><button class="btn o sm" type="button" data-sv="avfin">Facturer '+(pend.length>1?"les avenants":"l’avenant")+'</button>';
@@ -37,17 +42,34 @@ async function suiviDevis(f){var box=$("dv_suivi");SV=null;box.hidden=true;box.i
  else if(br.length)h+='<p class="note">Une facture de ce devis est en brouillon : émettez-la ou supprimez-la avant d’en faire une autre.</p>';
  else h+='<div class="row sv-b"><button class="btn o sm" type="button" data-sv="acompte">Facture d’acompte</button><button class="btn o sm" type="button" data-sv="situation">Situation de travaux</button><button class="btn sm" type="button" data-sv="finale">'+(em.length?"Facture de solde":"Facturer tout le devis")+'</button></div>'
   +'<div class="sv-p" id="sv_ac" hidden><label for="sv_pct">Acompte (% du '+(avs.length?"marché":"devis")+')</label><input id="sv_pct" type="number" min="1" max="100" value="30"><label class="cgu"><input type="radio" name="sv_mode" value="un" checked> <span>Une seule ligne : le montant de l’acompte</span></label><label class="cgu"><input type="radio" name="sv_mode" value="tout"> <span>Reprendre toutes les prestations du devis, chacune au pourcentage de l’acompte</span></label><button class="btn sm" type="button" data-sv="acompte_ok">Créer la facture d’acompte</button></div>';
- if(f.statut!="refuse")h+='<h3 class="pay-r">Avenants</h3><p class="note">Travaux en plus ou en moins après l’accord du client : faites un avenant, à faire signer comme un devis.</p><button class="btn o sm" type="button" data-sv="avenant">Créer un avenant</button>';
  box.innerHTML=h+'<div id="rgl" class="rgl" hidden></div>';box.hidden=false;blocRetenue(f)}
+// Choix de l'utilisateur (19/12/2026) : un avenant se fait depuis une FACTURE émise (jamais depuis le devis).
+// Cadre « Avenants » (#dv_avn) dans la facture affichée : avenants du chantier, « Créer un avenant », « Facturer l'avenant ».
+// L'avenant reste rattaché au devis (le marché, `avenant_de`) et garde la facture d'où il part (`avenant_depuis`).
+var SVA=null;
+async function avenantsFacture(f){var box=$("dv_avn");SVA=null;box.hidden=true;box.innerHTML="";
+ if(!f||f.type!="facture"||f.statut=="brouillon"||!f.devis_origine)return;
+ var d=(await SB.from("documents").select("*,lignes_document(*)").eq("id",f.devis_origine).single()).data;if(!d||DVF!==f)return;
+ var e=await etatDevis(d);if(DVF!==f)return;SVA={fac:f,e:e};
+ var h='<h3>Avenants</h3>';
+ if(e.avAll.length)h+='<div class="sv-l">'+e.avAll.map(function(a){var m=montants(lignesDe(a),e.rm,e.tx,0);return'<div><span>Avenant n° '+a.avenant_numero+(a.statut=="refuse"?" · refusé":a.statut=="accepte"?" · signé":"")+(a.statut!="refuse"?(e.inclus[a.id]?" · facturé":" · à facturer"):"")+'</span><b>'+(m.ttc>0?"+":"")+eur(m.ttc)+'</b></div>'}).join("")+'</div>';
+ if(e.fin&&e.br.length)h+='<p class="note">Une facture de ce chantier est en brouillon : émettez-la ou supprimez-la avant d’en faire une autre.</p>';
+ else if(e.fin&&e.pendAv.length)h+='<button class="btn o sm" type="button" data-sa="facturer">Facturer '+(e.pendAv.length>1?"les avenants":"l’avenant")+'</button>';
+ else if(e.pendAv.length)h+='<p class="note">'+(e.pendAv.length>1?"Ces avenants seront ajoutés":"Cet avenant sera ajouté")+' à la prochaine situation de travaux ou à la facture de solde (depuis le devis '+esc(d.numero)+').</p>';
+ if(d.statut!="refuse")h+='<p class="note">Travaux en plus ou en moins après cette facture : faites un avenant, à faire signer par le client. Ses travaux seront facturés à part.</p><button class="btn o sm" type="button" data-sa="creer">Créer un avenant</button>';
+ box.innerHTML=h;box.hidden=false}
+$("dv_avn").onclick=function(ev){var k=ev.target.dataset.sa;if(!k||!SVA)return;var e=SVA.e,fa=SVA.fac;
+ if(k=="creer"){editerSurPlace("Avenant n° "+e.avNext+" — facture "+fa.numero,function(){$("type").value="Devis";$("num").value="";$("notes").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;
+  CUR={type:"devis",avDe:e.f.id,avF:fa.id,avFNum:fa.numero,avN:e.avNext,avNum:e.f.numero,avDate:e.f.created_at,avBase:e.avBase,avPrev:e.avPrev};L=[]});return}
+ if(k=="facturer"){SV=e;nouvelleFacture("normale",function(s){L=s.pend.map(function(l){return Object.assign({},l)})});return}};
 // Prépare la facture SUR PLACE, dans « Mes documents » (mode modification, comme « Modifier ») :
 // brouillon à vérifier, enregistrer puis émettre ; « ← Terminer » revient au document. Choix de l'utilisateur : pas « Nouveau document ».
 var TFT={acompte:"Facture d’acompte",situation:"Situation de travaux",solde:"Facture de solde",normale:"Facture"};
-function nouvelleFacture(tf,prep){var s=SV;editerSurPlace(TFT[tf]+" — devis "+s.f.numero,function(f){$("type").value="Facture";$("num").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;
+function nouvelleFacture(tf,prep){var s=SV;editerSurPlace(TFT[tf]+" — devis "+s.f.numero,function(){var f=s.f;$("type").value="Facture";$("num").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;
  CUR={type:"facture",tf:tf,dev:f.id,devNum:f.numero,devDate:f.created_at,acRest:s.acRest};prep(s)})}
 $("dv_suivi").onclick=function(e){var k=e.target.dataset.sv;if(!k||!SV)return;
  if(k=="parent"){var ip=DOCS.findIndex(function(d){return d.id==SV.f.avenant_de});if(ip>-1)voirDoc(ip);return}
- if(k=="avenant"){var sa=SV;editerSurPlace("Avenant n° "+sa.avNext+" au devis "+sa.f.numero,function(f){$("type").value="Devis";$("num").value="";$("notes").value="";$("aco").value=0;LK=false;DATEDOC=null;SIGN=null;
-  CUR={type:"devis",avDe:f.id,avN:sa.avNext,avNum:f.numero,avDate:f.created_at,avBase:sa.avBase,avPrev:sa.avPrev};L=[]});return}
+ if(k=="depuis"){var id=SV.f.avenant_depuis,ix=DOCS.findIndex(function(d){return d.id==id});if(ix>-1)voirDoc(ix);return}
  if(k=="avfin"){nouvelleFacture("normale",function(s){L=s.pend.map(function(l){return Object.assign({},l)})});return}
  if(k=="acompte"){$("sv_ac").hidden=false;$("sv_pct").focus();return}
  if(k=="acompte_ok"){var pc=Math.min(100,Math.max(0,+$("sv_pct").value||0));if(!pc)return;
