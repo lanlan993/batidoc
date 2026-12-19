@@ -183,3 +183,26 @@ test('pages légales, liens du pied de page et case d’acceptation à l’inscr
   for (const h of ['#mentions', '#confidentialite', '#conditions']) await expect(page.locator(h + ' h1')).toBeVisible();
   await expect(page.locator('#confidentialite')).toContainText('Supprimer mon compte');
 });
+
+test('autoliquidation de la TVA (sous-traitance) : hors taxes, mention, seulement Martinique et Guadeloupe', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => {
+    L = [{ l: 'Pose de carrelage', u: 'm²', p: 50, q: 10 }];
+    $('type').value = 'Facture'; $('terr').selectedIndex = 0; $('tva').value = '8.5'; $('rem').value = '0'; $('aco').value = '0';
+    $('alq').checked = true; tot();
+    const k = calc();
+    return { s: $('sheet').innerText.replace(/[\u00a0\u202f]/g, ' '), tv: k.tv, ttc: k.ttc, tl: $('tl').innerText, dis: $('tva').disabled };
+  });
+  expect(r.tv).toBe(0);
+  expect(r.ttc).toBe(500);
+  expect(r.s).toContain('Autoliquidation : TVA due par le preneur assujetti (article 283-2 nonies du Code général des impôts).');
+  expect(r.s).toContain('Net à payer HT');
+  expect(r.s).not.toContain('TVA non applicable');
+  expect(r.tl).toBe('TVA autoliquidée');
+  expect(r.dis).toBe(true);
+  // En Guyane (TVA non applicable), la case n'est pas proposée et n'a pas d'effet
+  const g = await page.evaluate(() => { $('terr').selectedIndex = 2; $('tva').value = '0'; tot(); return { c: $('al_c').hidden, s: $('sheet').innerText }; });
+  expect(g.c).toBe(true);
+  expect(g.s).not.toContain('Autoliquidation');
+  expect(g.s).toContain('article 294');
+});
