@@ -364,3 +364,7 @@ details.reg{margin:0 0 10px}details.reg>summary{padding:10px 0}details.reg[open]
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 #tot_c select{padding:0 26px 0 10px;background-position:right 9px center}#tot_c input{padding:0 10px}
 details.plus .row>*{flex-basis:120px}
+/* Choix du client dans « Tâches » : liste seulement, fiche complète dans 📁 Clients (19/12/2026) */
+#cli_m{color:var(--ac);font-weight:600;text-align:left!important;margin:4px 0}
+.cli-nf{border:1px solid var(--bd);border-radius:12px;padding:10px;margin:8px 0}
+.cl-ret{font-weight:600}

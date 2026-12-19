@@ -5,43 +5,74 @@ async function chargerClients(){if(!S||!E){CLIENTS=[];majChoixClient();return}va
 function docsClient(c){return DOCS.filter(function(d){return d.clients&&d.clients.nom==c.nom}).length}
 function formClient(c){c=c||{};return'<div class="cl-f"><label for="cl_n">Nom du client *</label><input id="cl_n" maxlength="120" value="'+esc(c.nom||"")+'" placeholder="Ex. : Mme Joseph, Commune du Lamentin"><label for="cl_a">Adresse</label><input id="cl_a" maxlength="300" value="'+esc(c.adresse||"")+'" placeholder="Obligatoire sur une facture"><label for="cl_s">SIREN (si c’est une entreprise)</label><input id="cl_s" inputmode="numeric" maxlength="20" value="'+esc(c.siren||"")+'" placeholder="9 chiffres, ou son SIRET"><div class="row"><div><label for="cl_t">Téléphone</label><input id="cl_t" type="tel" maxlength="30" value="'+esc(c.telephone||"")+'"></div><div><label for="cl_m">E-mail</label><input id="cl_m" type="email" maxlength="120" value="'+esc(c.email||"")+'"></div></div><p class="note" id="cl_e" hidden></p><div class="row"><button class="btn sm" type="button" data-cl="ok">Enregistrer le client</button><button class="btn o sm" type="button" data-cl="annul">Annuler</button></div></div>'}
 function listeClients(){var h='<div class="row cl-h"><button class="btn o sm" type="button" data-cl="new">+ Nouveau client</button></div>';
- if(CLX=="new")h+=formClient();
+ if(CLX=="new")h+=(CLRET?'<p class="note cl-ret">Remplissez la fiche du client : après « Enregistrer », vous revenez à votre document avec ce client choisi.</p>':'')+formClient();
  if(!CLIENTS.length&&CLX!="new")h+='<div class="empty">Aucun client pour l’instant. Ajoutez-les ici, puis choisissez-les dans vos devis.</div>';
  CLIENTS.forEach(function(c){if(CLX==c.id){h+=formClient(c);return}var n=docsClient(c);
   h+='<div class="item cl" data-c="'+c.id+'"><span>'+esc(c.nom)+'<br><small>'+esc([c.adresse,c.telephone,c.email].filter(Boolean).join(" · ")||"Coordonnées à compléter")+' · '+n+' document'+(n>1?'s':'')+'</small></span><span class="cl-b"><button class="chip" data-cl="devis">Faire un devis</button><button class="chip" data-cl="mod">Modifier</button>'+(n?'':'<button class="chip dng" data-cl="del">Supprimer</button>')+'</span></div>'});
  return h}
 async function enregistrerClient(){var nom=$("cl_n").value.trim(),e=$("cl_e"),sd=$("cl_s").value.replace(/\D/g,""),sn=sd.length==14?sd.slice(0,9):sd.length==9?sd:null;e.hidden=true;
- var err=function(t){e.textContent=t;e.hidden=false};
+ var err=function(t){e.textContent=t;e.hidden=false;return false};
  if(!nom)return err("Indiquez le nom du client.");
  if(sd&&!sn)return err("Le SIREN a 9 chiffres (ou le SIRET 14).");
  if(CLIENTS.some(function(c){return c.id!=CLX&&c.nom.toLowerCase()==nom.toLowerCase()}))return err("Un client porte déjà ce nom.");
  var o={nom:nom,adresse:$("cl_a").value.trim()||null,siren:sn,telephone:$("cl_t").value.trim()||null,email:$("cl_m").value.trim()||null};
  var r=CLX=="new"?await SB.from("clients").insert(Object.assign({entreprise_id:E.id},o)):await SB.from("clients").update(o).eq("id",CLX);
  if(r.error)return err("Enregistrement impossible : "+r.error.message);
- CLX=null;await docs()}
+ CLX=null;await chargerClients();listeDocs();docs().catch(function(){});return nom} // la liste est redessinée tout de suite, le reste se recharge ensuite
 function faireDevisClient(c){ongletEspace("doc");$("nw").click();$("type").value="Devis";choisirClient(c.id);$("cli_s").scrollIntoView({block:"center"})}
-// Choix du client dans « Nouveau document »
-function majChoixClient(){var s=$("cli_s");if(!s)return;var v=s.value;s.innerHTML='<option value="">— Nouveau client (à saisir ci-dessous) —</option>'+CLIENTS.map(function(c){return'<option value="'+c.id+'">'+esc(c.nom)+'</option>'}).join("");$("cli_sw").hidden=!CLIENTS.length;syncCli(v)}
+// Choix du client dans « Nouveau document » (choix de l'utilisateur, 19/12/2026) : une fois connecté, on CHOISIT
+// seulement un client qui a sa fiche. « + Nouveau client » envoie vers 📁 Clients pour remplir la fiche complète,
+// puis revient au document avec ce client choisi (CLRET). Sans compte, la saisie libre du nom reste.
+var CLRET=false;
+function clientsEnLigne(){return !!(S&&E)}
+function majChoixClient(){var s=$("cli_s");if(!s)return;var v=s.value;
+ s.innerHTML='<option value="">Choisir…</option>'+CLIENTS.map(function(c){return'<option value="'+c.id+'">'+esc(c.nom)+'</option>'}).join("")+'<option value="new">+ Nouveau client (fiche complète)</option>';
+ $("cli_sw").hidden=!clientsEnLigne();syncCli(v=="new"||v=="x"?"":v)}
 function syncCli(v){var s=$("cli_s");if(!s)return;var c=null;if(v)c=CLIENTS.find(function(x){return x.id==v})||null;var nom=$("cli").value.trim().toLowerCase();if(!c&&nom)c=CLIENTS.find(function(x){return x.nom.toLowerCase()==nom})||null;
  if(c&&$("cli").value.trim().toLowerCase()!=c.nom.toLowerCase())c=null;s.value=c?c.id:"";afficherCli(c)}
-function afficherCli(c){var on=!!c;$("cli").hidden=on;$("cli_x").hidden=on;$("cli_r").hidden=!on;
- if(on)$("cli_r").innerHTML=esc([c.adresse||"Adresse à compléter",c.siren?"SIREN "+c.siren:""].filter(Boolean).join(" · "))+' — <button type="button" class="lnk" data-cl="fiche">modifier la fiche</button>'}
+function afficherCli(c){var en=clientsEnLigne(),s=$("cli_s"),r=$("cli_r"),nom=$("cli").value.trim(),x=s.querySelector('option[value="x"]');if(x)x.remove();
+ $("cli").hidden=en||!!c;$("cli_x").hidden=en||!!c;
+ if(c){r.hidden=false;r.innerHTML=esc([c.adresse||"Adresse à compléter",c.siren?"SIREN "+c.siren:""].filter(Boolean).join(" · "))+(EDIT?'':' — <button type="button" class="lnk" data-cl="fiche">modifier la fiche</button>');return}
+ if(en&&nom){// nom sans fiche : ancien document, devis préparé depuis un marché
+  var o=document.createElement("option");o.value="x";o.textContent=nom+" (sans fiche)";s.insertBefore(o,s.options[1]||null);s.value="x";
+  r.hidden=false;r.innerHTML='Ce client n’a pas encore de fiche — <button type="button" class="lnk" data-cl="creer">créer sa fiche</button>';return}
+ r.hidden=true}
 function choisirClient(id){var c=CLIENTS.find(function(x){return x.id==id});if(!c){$("cli_s").value="";afficherCli(null);return}
  $("cli").value=c.nom;$("cadr").value=c.adresse||"";$("csiren").value=c.siren||"";$("cli_s").value=c.id;afficherCli(c);if(typeof tot=="function")tot()}
-CLASSEURS_EXT.clients={titre:"Clients",u:" client",nb:function(){return CLIENTS.length},rendu:listeClients};
+function msgCli(t){var m=$("cli_m");m.textContent=t||"";m.hidden=!t}
+// Nouveau client : fiche complète dans 📁 Clients (pendant une modification sur place, la fiche s'ouvre dans la carte).
+function nouveauClient(nom){var pre={};if(nom)pre={nom:nom,adresse:$("cadr").value.trim(),siren:$("csiren").value.replace(/\D/g,"")};syncCli();msgCli("");
+ if(EDIT){CLX="new";$("cli_nf").innerHTML='<p class="note">Nouveau client : remplissez sa fiche.</p>'+formClient(pre);$("cli_nf").hidden=false;$("cl_n").focus();return}
+ CLRET=true;ongletEspace("docs");$("dl").innerHTML="";CLX="new";ouvrirClasseur("clients");
+ if(nom){$("cl_n").value=pre.nom;$("cl_a").value=pre.adresse;$("cl_s").value=pre.siren}
+ $("dl").scrollIntoView({block:"start"});$("cl_n").focus({preventScroll:true})}
+function revenirDocument(nom){CLRET=false;var nf=$("cli_nf");nf.hidden=true;nf.innerHTML="";if(!EDIT)ongletEspace("doc");
+ var c=nom&&CLIENTS.find(function(x){return x.nom.toLowerCase()==String(nom).toLowerCase()});
+ if(c){choisirClient(c.id);msgCli("Fiche de «\u00a0"+c.nom+"\u00a0» enregistrée\u00a0: client choisi.")}
+ $("cli_s").scrollIntoView({block:"center"})}
+// Si la liste est redessinée pendant la saisie d'une fiche (rechargement en arrière-plan), on garde ce qui est tapé.
+function rendreClients(){var ids=["cl_n","cl_a","cl_s","cl_t","cl_m"],f=document.querySelector("#dl .cl-f");
+ if(f&&f.dataset.x==String(CLX)){var v={},a=document.activeElement&&document.activeElement.id;ids.forEach(function(i){v[i]=$(i).value});
+  Promise.resolve().then(function(){var g=document.querySelector("#dl .cl-f");if(!g||g.dataset.x!=String(CLX))return;ids.forEach(function(i){$(i).value=v[i]});if(ids.indexOf(a)>=0)$(a).focus({preventScroll:true})})}
+ return listeClients().replace('<div class="cl-f">','<div class="cl-f" data-x="'+esc(String(CLX))+'">')}
+CLASSEURS_EXT.clients={titre:"Clients",u:" client",nb:function(){return CLIENTS.length},rendu:rendreClients};
 (function(){
- $("cli_s").onchange=function(){var v=$("cli_s").value;if(v)choisirClient(v);else{$("cli").value="";$("cadr").value="";$("csiren").value="";afficherCli(null);$("cli").focus();if(typeof tot=="function")tot()}};
- $("cli_r").onclick=function(e){if(e.target.dataset.cl=="fiche"){var id=$("cli_s").value;ongletEspace("docs");CLX=id||null;ouvrirClasseur("clients")}};
+ $("cli_s").onchange=function(){var v=$("cli_s").value;msgCli("");if(v=="new"){nouveauClient("");return}if(v=="x")return;if(v)choisirClient(v);else{$("cli").value="";$("cadr").value="";$("csiren").value="";afficherCli(null);if(!clientsEnLigne())$("cli").focus();if(typeof tot=="function")tot()}};
+ $("cli_r").onclick=function(e){var k=e.target.dataset.cl;if(k=="creer"){nouveauClient($("cli").value.trim());return}if(k=="fiche"){var id=$("cli_s").value;CLRET=true;ongletEspace("docs");CLX=id||null;ouvrirClasseur("clients")}};
+ $("cli_nf").addEventListener("click",function(e){var b=e.target.closest("[data-cl]");if(!b)return;
+  if(b.dataset.cl=="annul"){CLX=null;$("cli_nf").hidden=true;$("cli_nf").innerHTML="";return}
+  if(b.dataset.cl=="ok")enregistrerClient().then(function(nom){if(nom)revenirDocument(nom)})});
+ $("es_tabs").addEventListener("click",function(){CLRET=false},true);
  $("dl").addEventListener("click",function(e){var b=e.target.closest("[data-cl]");if(!b||DLF!="clients")return;var k=b.dataset.cl,it=b.closest("[data-c]"),c=it&&CLIENTS.find(function(x){return x.id==it.dataset.c});
   if(k=="new"){CLX="new";listeDocs();$("cl_n").focus();return}
-  if(k=="annul"){CLX=null;listeDocs();return}
-  if(k=="ok"){enregistrerClient();return}
+  if(k=="annul"){CLX=null;if(CLRET){revenirDocument(null);return}listeDocs();return}
+  if(k=="ok"){var ret=CLRET;enregistrerClient().then(function(nom){if(nom&&ret&&CLRET)revenirDocument(nom)});return}
   if(!c)return;
   if(k=="mod"){CLX=c.id;listeDocs();return}
   if(k=="devis"){faireDevisClient(c);return}
   if(k=="del"){if(b.dataset.c2!="1"){b.dataset.c2="1";b.textContent="Confirmer la suppression";return}
    SB.from("clients").delete().eq("id",c.id).then(function(r){if(r.error){b.textContent="Suppression impossible";return}docs()})}});
- $("nw").addEventListener("click",function(){$("cli_s").value="";afficherCli(null)});
+ $("nw").addEventListener("click",function(){$("cli_s").value="";msgCli("");$("cli_nf").hidden=true;$("cli_nf").innerHTML="";afficherCli(null)});
  var cd=chargerDoc;chargerDoc=function(f){cd.apply(this,arguments);syncCli()};
  var re=remettreEditeur;remettreEditeur=function(o){re.apply(this,arguments);syncCli()};
  var dc=docs;docs=async function(){await chargerClients();return dc.apply(this,arguments)};
