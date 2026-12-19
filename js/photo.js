@@ -1,4 +1,4 @@
-// BatiDoc — dépense depuis la photo d'une facture de fournisseur (onglet « Chantiers », détail d'un chantier).
+// BatiDoc — dépense depuis la photo d'une facture de fournisseur (dossier « Dépenses » de « Mes documents »).
 // La photo est réduite dans le navigateur (JPEG, 1600 px au plus), lue SUR LE TÉLÉPHONE par tesseract.js 5.1.1 (jsDelivr,
 // chargé au premier usage, langue française ; aucune image envoyée à un service de lecture), puis gardée dans le bucket privé
 // `justificatifs` (chemin « entreprise/uuid.jpg », colonne `depenses.justificatif`). Les montants proposés sont à vérifier.
@@ -35,7 +35,7 @@ function remplirDepuisFacture(o){var ok=[];
  var lib=[o.fournisseur,o.numero?"facture "+o.numero:""].filter(Boolean).join(" — ");if(lib&&!$("rt_lib").value.trim()){$("rt_lib").value=lib.slice(0,200);ok.push("fournisseur")}
  photoMsg(ok.length?"Lu sur la photo : "+ok.join(", ")+". Vérifiez avant d’ajouter"+(o.ttcSeul?" : seul le total TTC a été trouvé, indiquez le montant HT.":"."):"Montant non trouvé sur la photo : saisissez-le. La photo sera gardée avec la dépense.")}
 document.addEventListener("change",function(e){if(e.target.id=="rt_ph")photoChoisie(e.target.files&&e.target.files[0])});
-document.addEventListener("click",async function(e){var t=e.target.closest&&e.target.closest("button");if(!t||!$("rt")||!$("rt").contains(t))return;var d=t.dataset;
+document.addEventListener("click",async function(e){var t=e.target.closest&&e.target.closest("button");if(!t||!t.closest("#rt,#dl"))return;var d=t.dataset;
  if(d.ph){$("rt_ph").click();return}
  if(d.phX!=null){retirerPhoto();photoMsg("");return}
  if(d.phVoir){var r=await SB.storage.from("justificatifs").createSignedUrl(d.phVoir,300);if(r.data&&r.data.signedUrl)ouvrirLien(r.data.signedUrl,true);else alert("La photo n’a pas pu être ouverte.")}});

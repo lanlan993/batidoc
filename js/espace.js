@@ -1,4 +1,4 @@
-// BatiDoc — « Mon espace » rangé en 5 onglets : Nouveau document, Mes documents, Chantiers,
+// BatiDoc — « Mon espace » rangé en 5 onglets : Nouveau document, Mes documents, Synthèse des opérations,
 // Mon entreprise, Abonnement. Une seule rubrique est affichée à la fois.
 var ES="doc";try{ES=sessionStorage.getItem("es")||"doc"}catch(e){}
 // EDIT : un document de « Mes documents » est en cours de modification, sur place.

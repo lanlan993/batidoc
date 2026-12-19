@@ -134,7 +134,7 @@ test('rentabilité : calcul de la marge d’un chantier (acomptes, avoirs, broui
   expect(b.parCat).toEqual({ materiaux: 1500, main_oeuvre: 500 });
   const p = await page.evaluate(() => bilanChantier([{ type: 'devis', statut: 'envoye', total_ht: 3000 }], [{ categorie: 'autre', montant_ht: 3500 }]));
   expect(p).toMatchObject({ prevu: 3000, fact: 0, marge: -500, reelle: false });
-  await expect(page.locator('#es_tabs [data-es="cha"]')).toHaveText('Chantiers');
+  await expect(page.locator('#es_tabs [data-es="cha"]')).toHaveText('Synthèse des opérations');
 });
 
 test('export comptable : périodes, CSV pour Excel (point-virgule, virgule, formules neutralisées), totaux sans doublon', async ({ page }) => {
@@ -634,4 +634,22 @@ test('photo de facture : lecture du fournisseur, de la date, du numéro et des m
   expect(r[2]).toMatchObject({ fournisseur: 'Bois & Co', ht: 120, ttcSeul: true });
   expect(r[3]).toMatchObject({ ht: null, date: null, numero: null });
   expect(r.slice(4)).toEqual([1234.56, 1234.56, 1234.56]);
+});
+
+test('synthèse des opérations : chiffres de la période, semaine du lundi au dimanche', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => {
+    const R = { ch: [{ id: 'c1' }, { id: 'c2' }], sal: [], suivi: [{ reste: 500 }, { reste: 0 }],
+      docs: [{ id: 'd1', chantier_id: 'c1', type: 'devis', statut: 'accepte', total_ht: 1000 }, { id: 'f1', chantier_id: 'c1', type: 'facture', statut: 'envoye', total_ht: 1000, total_ttc: 1085, acompte_deduit: 0, date_emission: '2026-12-10' },
+        { id: 'd2', chantier_id: 'c2', type: 'devis', statut: 'accepte', total_ht: 2000 }, { id: 'f2', chantier_id: 'c2', type: 'facture', statut: 'brouillon', total_ht: 900, total_ttc: 900, date_emission: null },
+        { id: 'a1', chantier_id: 'c2', type: 'avoir', statut: 'envoye', total_ht: 100, total_ttc: 108.5, date_emission: '2026-11-30' }],
+      paie: [{ document_id: 'f1', montant: 585, date_paiement: '2026-12-12' }],
+      deps: [{ chantier_id: 'c1', montant_ht: 200, date_depense: '2026-12-01', categorie: 'materiaux' }, { chantier_id: 'c2', montant_ht: 50, date_depense: '2026-11-01', categorie: 'autre' }] };
+    RT = R;
+    return { dec: syntheseChiffres(R, '2026-12-01', '2026-12-31'), tout: syntheseChiffres(R, '0000-01-01', '9999-12-31'),
+      lundi: lundiDe('2026-12-19'), dim: lundiDe('2026-12-20'), suite: jPlus('2026-12-28', 6), fin: finMois('2026-02') };
+  });
+  expect(r.dec).toMatchObject({ fact: 1000, nbF: 1, enc: 585, dep: 200, reste: 500, res: 800, cours: 1, term: 1 });
+  expect(r.tout).toMatchObject({ fact: 900, dep: 250, res: 650 });
+  expect([r.lundi, r.dim, r.suite, r.fin]).toEqual(['2026-12-14', '2026-12-14', '2027-01-03', '2026-02-28']);
 });

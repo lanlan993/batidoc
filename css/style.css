@@ -254,3 +254,22 @@ body.rat-on #rat ~ *,body.rat-on #doc_c>.row:first-of-type>div:not(:first-child)
 #cli_sw select{width:100%;margin-bottom:6px}
 .cli-r{text-align:left!important;margin:2px 0 6px}
 .lnk{background:none;border:0;padding:0;color:var(--ac);font:inherit;text-decoration:underline;cursor:pointer}
+/* Synthèse des opérations, dossiers Dépenses et Salariés (19/12/2026) */
+.sy{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 14px}
+@media(min-width:620px){.sy{grid-template-columns:repeat(3,1fr)}}
+.sy-t{border:1px solid var(--bd);border-radius:14px;padding:10px;background:var(--card);text-align:center;display:flex;flex-direction:column;gap:2px}
+.sy-t small{color:var(--mu);font-size:12px}.sy-t b{font-size:19px;font-family:Fraunces,Georgia,serif}
+.sy-t.sy-ok b{color:var(--ac)}.sy-t.sy-neg b{color:#c0392b}.sy-t.sy-av b{color:var(--tc)}
+.row.cl-h{justify-content:center;margin:6px 0}
+.sg-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 10px;text-align:center}
+.sg-j{border-top:1px solid var(--bd);padding:8px 0}
+.sg-d{margin-bottom:4px}.sg-d small{color:var(--mu)}
+.sg-l{display:grid;grid-template-columns:1fr 84px auto;gap:6px;align-items:center;margin:4px 0}
+.sg-l select,.sg-l input{margin:0}
+.rel{border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0;background:var(--card)}
+.rel-h{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.rel-h>div:last-child{text-align:right}.rel-h small{color:var(--mu)}
+.rel-t{width:100%;border-collapse:collapse;font-size:14px}.rel-t th,.rel-t td{padding:4px 6px;border-bottom:1px solid var(--bd);text-align:left}.rel-t .r{text-align:right;white-space:nowrap}
+.rel-s td{font-weight:700;background:var(--soft)}
+#impr{display:none}
+@media print{body.print-rel>*:not(#impr){display:none!important}body.print-rel #impr{display:block!important;color:#000}#impr .rel{break-after:page;border:0;background:#fff}#impr .rel-s td{background:#eee}#impr .rel-c,#impr .note:not(.rel-n){display:none}}
+@media(max-width:480px){.rel{padding:10px 8px}.rel-t{font-size:13px}.rel-t th,.rel-t td{padding:4px 3px}}

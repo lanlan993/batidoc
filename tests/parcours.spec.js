@@ -733,13 +733,13 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   await ctx.close();
 });
 
-test('rentabilité d’un chantier : devis, facture, dépenses, marge', async ({ page }) => {
+test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Salariés : semaine, relevé du mois', async ({ page }) => {
+  test.setTimeout(180_000);
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   // Devis 2 000 € HT puis situation de 1 500 € HT sur le même chantier
   await page.fill('#cli', 'Client Rentable'); await page.fill('#cha', 'Villa Rentable');
   await page.click('#free'); await page.fill('[data-p="0"]', '2000');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
-  // Facture : situation de travaux à 75 % du devis, soit 1 500 € HT
   await (await trouver(page, 'D-2026-001')).locator('[data-o]').click();
   await accepter(page);
   await page.click('[data-sv="situation"]');
@@ -748,78 +748,104 @@ test('rentabilité d’un chantier : devis, facture, dépenses, marge', async ({
   await expect(page.locator('#ht')).toHaveText(/1\s500,00/);
   await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em');
   await expect(page.locator('#dv_t')).toHaveText('Situation n° 1 F-2026-001', { timeout: 15_000 });
-  // Onglet « Chantiers »
+  // Onglet « Synthèse des opérations » : des chiffres, rien à remplir
   await page.click('#es_tabs [data-es="cha"]');
   const rt = page.locator('#rt');
-  await expect(rt).toContainText('Rentabilité des chantiers');
-  await expect(rt.locator('[data-rt]')).toHaveCount(1);
-  await expect(rt.locator('[data-rt]')).toContainText(/facturé 1\s500,00/);
+  await expect(rt.locator('h2')).toHaveText('Synthèse des opérations');
+  const sy = page.locator('#sy');
+  await expect(sy).toContainText(/Chantiers en cours\s*1/);
+  await expect(sy).toContainText(/Facturé HT\s*1\s500,00\s€\s*1 facture émise/);
+  await expect(sy).toContainText(/Encaissé\s*0,00/);
+  await expect(sy).toContainText('Reste à encaisser');
+  await expect(sy).toContainText(/Dépenses HT\s*0,00/);
+  await expect(rt.locator('input')).toHaveCount(0);
+  await expect(rt.locator('[data-rt]')).toContainText(/devis 2\s000,00.*facturé 1\s500,00.*encaissé 0,00/s);
   await rt.locator('[data-rt]').click();
   await expect(rt.locator('h2')).toHaveText('Villa Rentable');
   await expect(rt).toContainText(/Devis HT\s*2\s000,00/);
   await expect(rt).toContainText(/Facturé HT\s*1\s500,00/);
-  // Dépense de matériaux
-  await page.fill('#rt_lib', 'Ciment et fers'); await page.fill('#rt_m', '300'); await page.click('[data-rt-add]');
-  await expect(rt).toContainText(/Dépenses HT\s*300,00/);
-  // Main-d'œuvre : 10 h à 35 € = 350 €
-  await page.selectOption('#rt_cat', 'main_oeuvre');
-  await expect(page.locator('#rt_h')).toBeVisible();
-  await page.fill('#rt_h', '10'); await page.fill('#rt_th', '35');
-  await expect(page.locator('#rt_m')).toHaveValue('350');
-  await page.click('[data-rt-add]');
-  await expect(rt).toContainText(/Dépenses HT\s*650,00/);
-  await expect(rt.locator('.rt-mg')).toContainText(/Marge \(facturé − dépenses\)\s*850,00\s€\s*\(56,7 %\)/);
-  await expect(rt).toContainText('Dépenses : 33 % du montant des devis');
-  await expect(rt.locator('.rt-d .item')).toHaveCount(2);
-  await expect(rt.locator('.rt-d')).toContainText('10 h');
-  await expect(rt.locator('.sv-f')).toContainText(/Main-d’œuvre · 350,00/);
-  // Supprimer la main-d'œuvre
-  await rt.locator('.rt-d .item', { hasText: '10 h' }).locator('[data-rt-del]').click();
-  await expect(rt.locator('.rt-d .item')).toHaveCount(1);
-  await expect(rt.locator('.rt-mg')).toContainText(/1\s200,00/);
-  // Retour à la liste, puis rechargement : on revient sur l'onglet avec les données
+  await expect(rt.locator('input')).toHaveCount(0);
+  // « Ajouter une dépense » mène au dossier Dépenses de « Mes documents », chantier déjà choisi
+  await page.click('[data-rt-dep]');
+  await expect(page.locator('#dl_f [data-dlf="depenses"]')).toHaveClass(/on/);
+  await expect(page.locator('#dp_ch option:checked')).toHaveText('Villa Rentable');
+  await expect(page.locator('#rt_h')).toHaveCount(0);
+  await page.fill('#rt_lib', 'Ciment et fers'); await page.fill('#rt_m', '300'); await page.click('[data-dp="add"]');
+  await expect(page.locator('#rt_msg')).toContainText('Dépense ajoutée', { timeout: 15_000 });
+  await expect(page.locator('#dl .rt-d .item')).toHaveCount(1);
+  await expect(page.locator('#dl_f [data-dlf="depenses"]')).toContainText('1 dépense');
+  // Dossier Salariés : fiche avec poste, taux brut et coût chargé
+  await page.click('#dl_f [data-dlf="salaries"]');
+  await expect(page.locator('#dl')).toContainText('Aucun salarié');
+  await page.click('[data-sl="new"]');
+  await page.fill('#sl_nom', 'Jean Test'); await page.fill('#sl_poste', 'Maçon'); await page.fill('#sl_brut', '13.5'); await page.fill('#sl_cout', '30');
+  await page.click('[data-sl="ok"]');
+  await expect(page.locator('#sl_msg')).toHaveText('Salarié enregistré : Jean Test.', { timeout: 15_000 });
+  await expect(page.locator('#dl .cl-i')).toContainText(/Jean Test · Maçon\s*Brut 13,50\s€ \/ h · coût chargé 30,00\s€ \/ h · ce mois-ci : 0 h/);
+  // Heures de la semaine : grille du lundi au dimanche, chantier + heures ; deux lignes le même jour
+  const k = await page.evaluate(() => (new Date().getDay() + 6) % 7);
+  await page.click('[data-sl="sem"]');
+  await expect(page.locator('#sg_t')).toContainText('Semaine du');
+  await expect(page.locator('.sg-j')).toHaveCount(7);
+  await page.selectOption(`#sg_${k}_0_c`, { label: 'Villa Rentable' }); await page.fill(`#sg_${k}_0_h`, '8');
+  await page.click(`[data-sg-add="${k}"]`);
+  await expect(page.locator(`#sg_${k}_0_h`)).toHaveValue('8');
+  await page.selectOption(`#sg_${k}_1_c`, { label: 'Villa Rentable' }); await page.fill(`#sg_${k}_1_h`, '2');
+  await expect(page.locator('#sg_tot')).toHaveText('10 h');
+  await page.click('[data-sl="sg_ok"]');
+  await expect(page.locator('#sl_msg')).toHaveText('Semaine enregistrée : 10 h.', { timeout: 15_000 });
+  // La grille est relue depuis la base : les heures sont là ; on corrige (les anciennes lignes sont remplacées)
+  await expect(page.locator(`#sg_${k}_0_h`)).toHaveValue('8');
+  await expect(page.locator(`#sg_${k}_1_h`)).toHaveValue('2');
+  await page.fill(`#sg_${k}_1_h`, '1');
+  await page.click('[data-sl="sg_ok"]');
+  await expect(page.locator('#sl_msg')).toHaveText('Semaine enregistrée : 9 h.', { timeout: 15_000 });
+  const hs = await page.evaluate(async () => (await SB.from('depenses').select('heures,montant_ht').not('salarie_id', 'is', null)).data);
+  expect(hs.map(x => +x.heures).sort()).toEqual([1, 8]);
+  expect(hs.reduce((a, x) => a + +x.montant_ht, 0)).toBe(270);
+  await page.click('[data-sl="annul"]');
+  await expect(page.locator('#dl .cl-i')).toContainText('ce mois-ci : 9 h');
+  // Relevé du mois : semaines, total, montant brut, imprimable
+  await page.click('[data-sl="rel"]');
+  const rel = page.locator('#sl_rel');
+  await expect(rel).toContainText('Entreprise Test Claude');
+  await expect(rel).toContainText(/Jean Test\s*Maçon/);
+  await expect(rel.locator('.rel-t tbody tr:not(.rel-s)')).toHaveCount(2);
+  await expect(rel.locator('.rel-s')).toContainText(/Semaine du .*9 h/);
+  await expect(rel).toContainText(/Total des heures\s*9 h/);
+  await expect(rel).toContainText(/Montant brut \(heures × taux\)\s*121,50/);
+  await expect(rel).toContainText('Par chantier : Villa Rentable 9 h');
+  await page.evaluate(() => { window.IMPR = 0; window.print = () => { window.IMPR++; }; });
+  await page.click('[data-sl="print"]');
+  expect(await page.evaluate(() => window.IMPR)).toBe(1);
+  await expect(page.locator('#impr')).toContainText('Jean Test');
+  // La synthèse compte les dépenses et les heures
+  await page.click('[data-sl="annul"]');
+  await page.click('#es_tabs [data-es="cha"]');
   await page.click('[data-rt-x]');
-  await expect(rt.locator('[data-rt]')).toContainText(/Marge/);
-  await page.reload();
-  await expect(page.locator('#rt [data-rt]')).toContainText('Villa Rentable', { timeout: 20_000 });
-  // Temps par salarié : ajout d'un salarié, heures du jour, coût sur le chantier
-  const tp = page.locator('#rt_t');
-  await expect(tp).toContainText('Ajoutez vos salariés');
-  await page.fill('#sal_nom', 'Jean'); await page.fill('#sal_th', '30'); await page.click('[data-sal-add]');
-  await expect(page.locator('#ts_msg')).toHaveText('Salarié ajouté.');
-  await expect(tp.locator('.rt-d')).toContainText(/Jean\s*30,00\s€ de l’heure/);
-  await page.fill('#ts_h', '8'); await page.click('[data-ts-add]');
-  await expect(page.locator('#ts_msg')).toHaveText('8 h enregistrées.');
-  await expect(tp.locator('.rt-ts')).toContainText(/Jean\s*Villa Rentable : 8 h\s*8 h\s*240,00/);
+  await expect(sy).toContainText(/Dépenses HT\s*570,00/);
+  await expect(sy).toContainText(/Résultat HT\s*930,00/);
   await rt.locator('[data-rt]').click();
-  await expect(rt).toContainText('Heures sur ce chantier : Jean 8 h');
-  await expect(rt.locator('.rt-d')).toContainText(/Heures de Jean.*Main-d’œuvre · Jean · 8 h/s);
-  await expect(rt.locator('.rt-mg')).toContainText(/960,00/);
-  // Main-d'œuvre saisie depuis le chantier : le coût de l'heure vient du salarié
-  await page.selectOption('#rt_cat', 'main_oeuvre'); await page.selectOption('#rt_sal', { label: 'Jean' });
-  await expect(page.locator('#rt_th')).toHaveValue('30');
-  await page.fill('#rt_h', '2');
-  await expect(page.locator('#rt_m')).toHaveValue('60');
-  await page.click('[data-rt-add]');
-  await expect(rt).toContainText('Heures sur ce chantier : Jean 10 h');
-  // Salarié retiré : plus proposé, ses heures restent
-  await page.click('[data-rt-x]');
-  await page.click('[data-sal-off]');
-  await expect(tp.locator('[data-sal-off]')).toHaveCount(0);
-  await expect(page.locator('#ts_sal')).toHaveCount(0);
-  await expect(tp.locator('.rt-ts')).toContainText(/Jean.*10 h\s*300,00/s);
+  await expect(rt).toContainText('Heures sur ce chantier : Jean Test 9 h');
+  await expect(rt.locator('.rt-mg')).toContainText(/Marge \(facturé − dépenses\)\s*930,00\s€\s*\(62 %\)/);
+  await expect(rt.locator('.sv-f')).toContainText(/Main-d’œuvre · 270,00/);
+  // Salarié retiré : plus dans la liste, ses heures restent sur le chantier
+  await dossier(page, 'salaries');
+  await page.click('[data-sl="off"]');
+  await expect(page.locator('#dl')).toContainText('Aucun salarié', { timeout: 15_000 });
+  await page.click('#es_tabs [data-es="cha"]');
+  await expect(rt).toContainText('Heures sur ce chantier : Jean Test 9 h');
 });
 
-test('dépense depuis la photo d’une facture de fournisseur : lecture, photo gardée, suppression', async ({ page }) => {
+test('dépense depuis la photo d’une facture de fournisseur (dossier Dépenses) : lecture, photo gardée, suppression', async ({ page }) => {
   test.setTimeout(240_000);
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   await page.fill('#cli', 'Client Photo'); await page.fill('#cha', 'Villa Photo');
   await page.click('#free'); await page.fill('[data-p="0"]', '2000');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
-  await page.click('#es_tabs [data-es="cha"]');
-  const rt = page.locator('#rt');
-  await rt.locator('[data-rt]').click();
-  await expect(rt.locator('[data-ph]')).toBeVisible();
+  await dossier(page, 'depenses');
+  const dl = page.locator('#dl');
+  await expect(dl.locator('[data-ph]')).toBeVisible();
   // Image d'une facture de fournisseur
   const p2 = await page.context().newPage();
   await p2.setContent('<body style="font:22px Arial;padding:30px;background:#fff;color:#000;width:700px"><b style="font-size:30px">MATERIAUX DES ILES</b><br>ZI de la Jambette, 97232 Le Lamentin<br><br>Facture N° FA-2026-0412<br>Date : 05/12/2026<br><br><table style="font:22px Arial;width:100%"><tr><td>Ciment 35 kg</td><td>10</td><td>89,00</td></tr><tr><td>Parpaings</td><td>200</td><td>250,00</td></tr></table><br>Total HT 339,00<br>TVA 8,5 % 28,82<br>Total TTC 367,82</body>');
@@ -830,19 +856,25 @@ test('dépense depuis la photo d’une facture de fournisseur : lecture, photo g
   await expect(page.locator('#rt_m')).toHaveValue('339');
   await expect(page.locator('#rt_date')).toHaveValue('2026-12-05');
   await expect(page.locator('#rt_lib')).toHaveValue(/MATERIAUX DES ILES — facture FA-2026-0412/);
-  await page.click('[data-rt-add]');
-  await expect(rt.locator('.rt-d .item')).toHaveCount(1, { timeout: 20_000 });
-  await expect(rt.locator('.rt-d')).toContainText(/339,00/);
+  await page.click('[data-dp="add"]');
+  await expect(dl.locator('.rt-d .item')).toHaveCount(1, { timeout: 20_000 });
+  await expect(dl.locator('.rt-d')).toContainText(/339,00/);
   // La photo est gardée : lien temporaire vers le fichier privé
   await page.evaluate(() => { window.LIENS = []; window.ouvrirLien = (u) => window.LIENS.push(u); });
-  await rt.locator('[data-ph-voir]').click();
+  await dl.locator('[data-ph-voir]').click();
   await expect.poll(() => page.evaluate(() => window.LIENS.length)).toBe(1);
   expect(await page.evaluate(() => window.LIENS[0])).toMatch(/\/storage\/v1\/object\/sign\/justificatifs\//);
-  const chemin = await page.evaluate(() => RT.deps[0].justificatif);
+  const chemin = await page.evaluate(() => OPS.deps[0].justificatif);
   expect(chemin).toMatch(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/);
+  // Visible aussi (en lecture) dans la synthèse
+  await page.click('#es_tabs [data-es="cha"]');
+  await page.locator('#rt [data-rt]').click();
+  await expect(page.locator('#rt [data-ph-voir]')).toHaveCount(1);
+  await expect(page.locator('#rt [data-dp-del], #rt [data-rt-del]')).toHaveCount(0);
   // La suppression de la dépense efface aussi la photo
-  await rt.locator('[data-rt-del]').click();
-  await expect(rt.locator('.rt-d .item')).toHaveCount(0);
+  await dossier(page, 'depenses');
+  await dl.locator('[data-dp-del]').click();
+  await expect(dl.locator('.rt-d .item')).toHaveCount(0);
   const reste = await page.evaluate(async () => (await SB.storage.from('justificatifs').list(E.id)).data.length);
   expect(reste).toBe(0);
 });

@@ -17,11 +17,13 @@ function devisSeul(d){return d.type=="devis"&&!d.avenant_numero&&!d.avenant_de}
 function dans(d,k){if(!devisSeul(d))return k=="factures";return k=="devis"||d.statut=="accepte"||!!d._fac}
 function dossierDe(d){return devisSeul(d)&&d.statut!="accepte"&&!d._fac?"devis":"factures"}
 function groupeDevis(d){return d.statut=="accepte"?"acc":d.statut=="refuse"?"ref":(d.statut=="envoye"||lienEnCours(d))?"env":"bro"}
-function ouvrirClasseur(k){DLF=k=="factures"||k=="clients"?k:"devis";sessionStorage.setItem("bd_dlf",DLF);listeDocs()}
+// Autres dossiers (Clients, Dépenses, Salariés) : CLASSEURS_EXT[clé] = {titre, u (unité), nb(), rendu()}
+var CLASSEURS_EXT={};
+function ouvrirClasseur(k){DLF=k=="factures"||CLASSEURS_EXT[k]?k:"devis";sessionStorage.setItem("bd_dlf",DLF);listeDocs()}
 function ligneDoc(d,i,sub){var em=(d.statut!="brouillon"&&d.type!="devis")||(d.type=="devis"&&d.statut=="accepte");return'<div class="item'+(sub?" sub":"")+(i==DVX?" sel":"")+'" data-i="'+i+'"><span>'+(sub?"↳ ":"")+(em?"🔒 ":"")+esc(nomDoc(d))+(d.type=="devis"&&d.statut=="accepte"?" ✅ accepté":d.type=="devis"&&d.statut=="refuse"?" · refusé":d.type=="devis"&&lienEnCours(d)?" · ⏳ en signature":"")+'<br><small>'+esc((d.clients&&d.clients.nom)||"Sans client")+' · '+eur((d.type=="avoir"?-1:1)*d.total_ttc)+'</small></span><span><button class="chip" data-o="'+i+'">Voir</button></span></div>'}
-function listeDocs(){var nb={devis:0,factures:0,clients:(typeof CLIENTS!="undefined"?CLIENTS.length:0)};DOCS.forEach(function(d){if(dans(d,"devis"))nb.devis++;if(dans(d,"factures"))nb.factures++});
- $("dl_f").innerHTML=[["devis","Devis"],["factures","Factures"],["clients","Clients"]].map(function(x){var u=x[0]=="clients"?" client":" document";return'<button type="button" class="dos'+(DLF==x[0]?" on":"")+'" data-dlf="'+x[0]+'" aria-pressed="'+(DLF==x[0])+'"><span aria-hidden="true">📁</span>'+x[1]+'<small>'+nb[x[0]]+u+(nb[x[0]]>1?'s':'')+'</small></button>'}).join("");
- $("dl_n").hidden=DLF=="clients";if(DLF=="clients"){$("dl").innerHTML=listeClients();return}
+function listeDocs(){var nb={devis:0,factures:0};if(DLF!="devis"&&DLF!="factures"&&!CLASSEURS_EXT[DLF])DLF="devis";DOCS.forEach(function(d){if(dans(d,"devis"))nb.devis++;if(dans(d,"factures"))nb.factures++});
+ $("dl_f").innerHTML=[["devis","Devis"],["factures","Factures"]].concat(Object.keys(CLASSEURS_EXT).map(function(k){return[k,CLASSEURS_EXT[k].titre]})).map(function(x){var X=CLASSEURS_EXT[x[0]],n=X?X.nb():nb[x[0]],u=X?X.u:" document";return'<button type="button" class="dos'+(DLF==x[0]?" on":"")+'" data-dlf="'+x[0]+'" aria-pressed="'+(DLF==x[0])+'"><span aria-hidden="true">📁</span>'+x[1]+'<small>'+(n==null?"…":n+u+(n>1?'s':''))+'</small></button>'}).join("");
+ $("dl_n").hidden=!!CLASSEURS_EXT[DLF];if(CLASSEURS_EXT[DLF]){$("dl").innerHTML=CLASSEURS_EXT[DLF].rendu();return}
  var idx=[];DOCS.forEach(function(d,i){if(dans(d,DLF))idx.push(i)});var h="";
  if(DLF=="factures"){var tete={},pos={},sous={};DOCS.forEach(function(d,i){pos[d.id]=i});
   idx.forEach(function(i){var d=DOCS[i];if(d.type=="devis"&&!d.avenant_numero)tete[d.id]=1});
@@ -39,7 +41,7 @@ docs=async function(){
  var r=await SB.from("documents").select("id,type,numero,statut,total_ttc,type_facture,situation_numero,avenant_numero,avenant_de,avenant_depuis,devis_origine,facture_origine,created_at,clients(nom),signatures_devis(statut,expire_le)").eq("entreprise_id",E.id).order("created_at",{ascending:false}).limit(300);
  DOCS=r.data||[];var fac={};DOCS.forEach(function(d){if(d.type=="facture"&&d.devis_origine)fac[d.devis_origine]=1});DOCS.forEach(function(d){d._fac=!!fac[d.id]});
  if(typeof bienDemarrer=="function")bienDemarrer();
- DVX=DOCS.findIndex(function(d){return d.id==DVI});if(DVX>-1&&!dans(DOCS[DVX],DLF)){DLF=dossierDe(DOCS[DVX]);sessionStorage.setItem("bd_dlf",DLF)}
+ DVX=DOCS.findIndex(function(d){return d.id==DVI});if(DVX>-1&&!CLASSEURS_EXT[DLF]&&!dans(DOCS[DVX],DLF)){DLF=dossierDe(DOCS[DVX]);sessionStorage.setItem("bd_dlf",DLF)}
  listeDocs();if(typeof resumePaiements=="function")await resumePaiements()};
 async function ens(t,nom,x){var q=await SB.from(t).select("id").eq("entreprise_id",E.id).eq("nom",nom).limit(1);if(q.data&&q.data[0])return q.data[0].id;var n=await SB.from(t).insert(Object.assign({entreprise_id:E.id,nom:nom},x||{})).select("id").single();return n.data&&n.data.id}
 function svR(t){var b=$("sv");b.textContent=t;setTimeout(function(){b.textContent="Enregistrer ce document"},2500)}

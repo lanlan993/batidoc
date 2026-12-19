@@ -28,6 +28,7 @@ function afficherCli(c){var on=!!c;$("cli").hidden=on;$("cli_x").hidden=on;$("cl
  if(on)$("cli_r").innerHTML=esc([c.adresse||"Adresse à compléter",c.siren?"SIREN "+c.siren:""].filter(Boolean).join(" · "))+' — <button type="button" class="lnk" data-cl="fiche">modifier la fiche</button>'}
 function choisirClient(id){var c=CLIENTS.find(function(x){return x.id==id});if(!c){$("cli_s").value="";afficherCli(null);return}
  $("cli").value=c.nom;$("cadr").value=c.adresse||"";$("csiren").value=c.siren||"";$("cli_s").value=c.id;afficherCli(c);if(typeof tot=="function")tot()}
+CLASSEURS_EXT.clients={titre:"Clients",u:" client",nb:function(){return CLIENTS.length},rendu:listeClients};
 (function(){
  $("cli_s").onchange=function(){var v=$("cli_s").value;if(v)choisirClient(v);else{$("cli").value="";$("cadr").value="";$("csiren").value="";afficherCli(null);$("cli").focus();if(typeof tot=="function")tot()}};
  $("cli_r").onclick=function(e){if(e.target.dataset.cl=="fiche"){var id=$("cli_s").value;ongletEspace("docs");CLX=id||null;ouvrirClasseur("clients")}};
