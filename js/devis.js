@@ -1,5 +1,5 @@
 // BatiDoc — outils communs et éditeur de devis et factures (fonctionne aussi sans connexion)
-var cur="Tous",L=[],CUR=null,P=["nom","siret","adr","tel","mail","ass","forme","rcs","tvai","zone","dech"],DATEDOC=null,MQ=[];
+var cur="Tous",L=[],CUR=null,P=["nom","siret","adr","tel","mail","ass","forme","rcs","tvai","zone","dech"],DATEDOC=null,MQ=[],SIGN=null;
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function eur(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}
@@ -54,7 +54,7 @@ $("sheet").innerHTML='<div class="sh"><div><b>'+(e("nom")||"Votre entreprise")+'
 +'<div class="tw"><table>'+thead+rows+'</table></div>'
 +'<div class="st">'+(k.r?'<div><span>Remise</span><span>'+k.r+' %</span></div>':'')+'<div><span>Total HT</span><span>'+neg(k.ht)+'</span></div>'+(al?'<div><span>TVA</span><span>Autoliquidation</span></div><div><b>Net à payer HT</b><b>'+neg(k.ttc)+'</b></div>':'<div><span>TVA '+String(k.t).replace(".",",")+' %</span><span>'+neg(k.tv)+'</span></div><div><b>Total TTC</b><b>'+neg(k.ttc)+'</b></div>')+((av||tf!="normale")?'':'<div><span>'+(f?"Acompte déjà versé":"Acompte à la commande")+'</span><span>'+eur(k.a)+'</span></div>')+(k.ded?'<div><span>Acomptes déduits</span><span>'+eur(-k.ded)+'</span></div>':'')+(k.rg?'<div><span>Retenue de garantie '+String(k.rgp).replace(".",",")+' %</span><span>'+eur(-k.rg)+'</span></div>':'')+((k.ded||k.rg)?'<div><b>Net à payer</b><b>'+eur(k.net)+'</b></div>':'')+'</div>'
 +'<div class="mentions">'+m.map(function(x){return'<p>'+x+'</p>'}).join("")+(v("notes")?'<p><b>Conditions :</b> '+v("notes")+'</p>':'')+'</div>'
-+((f||av)?'':'<div style="border:1px solid #bbb;border-radius:6px;min-height:70px;padding:6px;margin-top:10px">Bon pour accord, date et signature du client</div>')}
++((f||av)?'':SIGN?blocSigne(SIGN):'<div style="border:1px solid #bbb;border-radius:6px;min-height:70px;padding:6px;margin-top:10px">Bon pour accord, date et signature du client</div>')}
 function save(){try{var o={};P.forEach(function(p){o[p]=$("e_"+p).value});localStorage.setItem("bd_p",JSON.stringify(o))}catch(x){}}
 function load(){try{var o=JSON.parse(localStorage.getItem("bd_p")||"{}");P.forEach(function(p){if(o[p])$("e_"+p).value=o[p]})}catch(x){}}
 $("chips").onclick=function(e){var c=e.target.dataset.c;if(c){cur=c;chips();cat()}};
@@ -71,7 +71,7 @@ function docs(){var a=getD();$("dl").innerHTML=a.length?a.map(function(d,i){retu
 $("dch_add").onclick=function(){L.push({l:"Gestion, évacuation et traitement des déchets de chantier",u:"forfait",p:+$("dch_cout").value||0,q:1});lines()};
 $("free").onclick=function(){L.push({l:"Prestation",u:"u",p:0,q:1});lines()};
 $("go").onclick=function(){$("prev").scrollIntoView({behavior:"smooth"})};
-$("nw").onclick=function(){L=[];$("rg").value="0";$("acd").value="0";DATEDOC=null;$("csiren").value="";$("nat").value="services";$("alq").checked=false;["dch_q","dch_tri","dch_col","dch_cout"].forEach(function(i){$(i).value=""});$("dch_sans").checked=false;$("cadr").value="";$("trav").value="";$("cli").value="";$("cha").value="";$("num").value=nextNum();lines();scrollTo({top:0,behavior:"smooth"})};
+$("nw").onclick=function(){L=[];SIGN=null;$("rg").value="0";$("acd").value="0";DATEDOC=null;$("csiren").value="";$("nat").value="services";$("alq").checked=false;["dch_q","dch_tri","dch_col","dch_cout"].forEach(function(i){$(i).value=""});$("dch_sans").checked=false;$("cadr").value="";$("trav").value="";$("cli").value="";$("cha").value="";$("num").value=nextNum();lines();scrollTo({top:0,behavior:"smooth"})};
 $("sv").onclick=function(){var a=getD(),n=$("num").value,d={type:$("type").value,num:n,cli:$("cli").value,cha:$("cha").value,terr:$("terr").selectedIndex,tva:$("tva").value,rem:$("rem").value,aco:$("aco").value,L:L,ttc:calc().ttc},j=a.findIndex(function(x){return x.num==n&&x.type==d.type});if(j>-1)a[j]=d;else a.push(d);putD(a);docs();$("sv").textContent="Enregistré ✓";setTimeout(function(){$("sv").textContent="Enregistrer ce document"},1500)};
 $("dl").onclick=function(e){var a=getD(),o=e.target.dataset.o,r=e.target.dataset.r;if(o!=null){var d=a[+o];$("type").value=d.type;$("num").value=d.num;$("cli").value=d.cli;$("cha").value=d.cha;$("terr").selectedIndex=d.terr;$("tva").value=d.tva;$("rem").value=d.rem;$("aco").value=d.aco;L=d.L;lines();scrollTo({top:0,behavior:"smooth"})}if(r!=null){a.splice(+r,1);putD(a);docs()}};
 ["input","change"].forEach(function(n){$("v-espace").addEventListener(n,function(){save();tot()})});

@@ -149,3 +149,8 @@ footer a{color:var(--ac);text-decoration:none;font-weight:600}
 .suivi{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:10px 0}.suivi h3{margin:0 0 6px;font-size:1rem}
 .sv-l div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.sv-f{margin:6px 0;padding-left:18px;font-size:.9rem}
 .sv-b,.sv-p{margin-top:8px;flex-wrap:wrap;gap:8px;align-items:flex-end}.line.sit small{display:block;margin-top:4px}
+/* Signature du devis en ligne */
+.sig-ok{border:1px solid #1f6b58;border-radius:6px;padding:8px;margin-top:10px}.sig-ok img{display:block;max-height:90px;max-width:260px;margin:6px 0}.sig-ok small{word-break:break-all;color:#555}
+.sg-doc{width:100%;height:65vh;border:1px solid var(--bd);border-radius:8px;background:#fff}
+.sg-f{display:grid;gap:8px;margin-top:12px}.sg-cv{width:100%;height:170px;border:2px dashed var(--bd);border-radius:8px;background:#fff;touch-action:none}
+.sg-etat{font-weight:600}.sg-b{flex-wrap:wrap;gap:8px}.sg-r{margin-top:8px}

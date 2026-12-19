@@ -379,6 +379,70 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   if (process.env.FX_OUT) require('fs').copyFileSync(await fx.path(), process.env.FX_OUT);
 });
 
+test('signature du devis en ligne : lien, signature du client sans compte, verrouillage, refus', async ({ page, browser }) => {
+  await inscrire(page, 'ent', 'Entreprise Test Claude');
+  const voir = async (num) => { await page.click('#es_tabs [data-es="docs"]'); await page.locator('#dl .item', { hasText: num }).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); };
+  const devis = async (cli) => { await page.click('#es_tabs [data-es="doc"]'); await page.click('#nw'); await page.selectOption('#type', 'Devis'); await page.fill('#cli', cli); await page.click('#free'); await page.fill('[data-p="0"]', '200'); await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓'); };
+  const creerLien = async () => { await page.click('[data-sg="creer"]'); await expect(page.locator('#dv_sig')).toContainText('en attente de signature'); return page.evaluate(() => lienSignature(SIGL.code)); };
+  await devis('Client Signature');
+  await voir('D-2026-001');
+  await expect(page.locator('#dv_sig')).toContainText('Faire signer en ligne');
+  await expect(page.locator('#sg_part')).toBeChecked();
+  const lien = await creerLien();
+  expect(lien).toMatch(/\?signer=[0-9a-f]{36}$/);
+  // Le client ouvre le lien, sans compte
+  const ctx = await browser.newContext(); const cl = await ctx.newPage();
+  await cl.goto(lien.replace(/^https?:\/\/[^/]+\/(batidoc\/)?/, '/'));
+  await expect(cl.locator('#v-signer')).toBeVisible();
+  await expect(cl.locator('#sg_c')).toContainText('Devis n° D-2026-001');
+  await expect(cl.locator('#sg_c')).toContainText('Entreprise Test Claude');
+  await expect(cl.frameLocator('.sg-doc').locator('body')).toContainText('DEVIS D-2026-001');
+  await expect(cl.locator('#sg_c')).toContainText('Droit de rétractation');
+  await cl.click('#sg_go');
+  await expect(cl.locator('#sg_m')).toContainText('nom et prénom');
+  await cl.fill('#sg_nom', 'Marie Cliente'); await cl.check('#sg_ok');
+  await cl.click('#sg_go');
+  await expect(cl.locator('#sg_m')).toContainText('Signez dans le cadre');
+  const bx = await cl.locator('#sg_cv').boundingBox();
+  await cl.mouse.move(bx.x + 20, bx.y + 40); await cl.mouse.down();
+  for (let i = 1; i <= 12; i++) await cl.mouse.move(bx.x + 20 + i * 15, bx.y + 40 + (i % 2 ? 50 : 0));
+  await cl.mouse.up();
+  await cl.click('#sg_go');
+  await expect(cl.locator('#sg_c')).toContainText('Ce devis a été signé', { timeout: 15_000 });
+  await expect(cl.locator('#sg_c')).toContainText('Marie Cliente');
+  // L'entreprise voit la signature, le devis est verrouillé
+  await page.click('#dv_x'); await voir('D-2026-001');
+  await expect(page.locator('#dv_sig')).toContainText('Devis signé');
+  await expect(page.locator('#dv_s')).toContainText('signé électroniquement');
+  await expect(page.locator('#dv_s .sig-ok img')).toHaveCount(1);
+  await expect(page.locator('#dv_mod')).toBeHidden();
+  await expect(page.locator('#dl')).toContainText('signé');
+  const verrou = await page.evaluate(async () => (await SB.from('lignes_document').delete().eq('document_id', DVI)).error?.message || '');
+  expect(verrou).toContain('devis_signe');
+  const sig = await page.evaluate(async () => (await SB.from('signatures_devis').select('statut,signataire,ip,empreinte').eq('document_id', DVI).eq('statut', 'signe').single()).data);
+  expect(sig.signataire).toBe('Marie Cliente'); expect(sig.empreinte).toMatch(/^[0-9a-f]{64}$/);
+  await expect(page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-r]')).toHaveCount(0);
+  const sup = await page.evaluate(async () => (await SB.from('documents').delete().eq('id', DVI)).error?.message || '');
+  expect(sup).toContain('devis_signe');
+  // Devis modifié après l'envoi : le lien est annulé
+  await devis('Client Deux');
+  await voir('D-2026-002');
+  const lien2 = await creerLien();
+  await page.click('#dv_mod'); await page.fill('[data-p="0"]', '250'); await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓'); await page.click('#ed_x');
+  await cl.goto(lien2.replace(/^https?:\/\/[^/]+\/(batidoc\/)?/, '/'));
+  await expect(cl.locator('#sg_c')).toContainText('n’est plus valable');
+  // Nouveau lien, refusé par le client
+  await voir('D-2026-002');
+  const lien3 = await creerLien();
+  await cl.goto(lien3.replace(/^https?:\/\/[^/]+\/(batidoc\/)?/, '/'));
+  await cl.locator('.sg-r summary').click(); await cl.fill('#sg_mot', 'Trop cher'); await cl.click('#sg_ref');
+  await expect(cl.locator('#sg_c')).toContainText('a été refusé', { timeout: 15_000 });
+  await page.click('#dv_x'); await voir('D-2026-002');
+  await expect(page.locator('#dv_sig')).toContainText('Devis refusé');
+  await expect(page.locator('#dv_sig')).toContainText('Trop cher');
+  await ctx.close();
+});
+
 test('formule Équipe : invitation par lien, employé, droits, retrait, 5 places', async ({ page, browser }) => {
   await inscrire(page, 'ent', 'Patron Test Claude');
   await page.evaluate(() => { window.LIENS = []; window.ouvrirLien = (u) => window.LIENS.push(u); });

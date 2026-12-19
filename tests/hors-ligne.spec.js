@@ -33,7 +33,7 @@ test('la FAQ a sa propre page, ouverte par l’onglet du menu', async ({ page })
   await expect(page.locator('#v-faq')).toBeVisible();
   await expect(page.locator('#v-accueil')).toBeHidden();
   await expect(page.locator('#n_f')).toHaveClass(/on/);
-  await expect(page.locator('#v-faq .faq details')).toHaveCount(9);
+  await expect(page.locator('#v-faq .faq details')).toHaveCount(10);
   await page.locator('#v-faq summary').first().click();
   await expect(page.locator('#v-faq details').first()).toContainText('L’essai de 5 jours');
 });
@@ -246,6 +246,16 @@ test('facture électronique Factur-X : montants au centime, XML EN 16931, inform
   for (const x of ['<ram:TypeCode>381</ram:TypeCode>', '<ram:CategoryCode>O</ram:CategoryCode>', 'article 294 du CGI', '<ram:IssuerAssignedID>F-2026-001</ram:IssuerAssignedID>']) expect(r.av).toContain(x);
   expect(r.av).not.toContain('schemeID="VA"');
   expect(r.av).not.toContain('RateApplicablePercent');
+});
+
+test('lien de signature d’un devis : page du client seule, lien non valable sans réseau', async ({ page }) => {
+  await page.goto('/?signer=' + 'a'.repeat(36));
+  await expect(page.locator('#v-signer')).toBeVisible();
+  await expect(page.locator('#v-accueil')).toBeHidden();
+  await expect(page.locator('#sg_c')).toContainText('Lien non valable');
+  await page.goto('/?signer=pas-un-code');
+  await expect(page.locator('#v-signer')).toBeHidden();
+  await expect(page.locator('#v-accueil')).toBeVisible();
 });
 
 test.describe('application installable', () => {
