@@ -33,7 +33,7 @@ test('la FAQ a sa propre page, ouverte par l’onglet du menu', async ({ page })
   await expect(page.locator('#v-faq')).toBeVisible();
   await expect(page.locator('#v-accueil')).toBeHidden();
   await expect(page.locator('#n_f')).toHaveClass(/on/);
-  await expect(page.locator('#v-faq .faq details')).toHaveCount(7);
+  await expect(page.locator('#v-faq .faq details')).toHaveCount(8);
   await page.locator('#v-faq summary').first().click();
   await expect(page.locator('#v-faq details').first()).toContainText('L’essai de 5 jours');
 });
@@ -205,4 +205,32 @@ test('autoliquidation de la TVA (sous-traitance) : hors taxes, mention, seulemen
   expect(g.c).toBe(true);
   expect(g.s).not.toContain('Autoliquidation');
   expect(g.s).toContain('article 294');
+});
+
+test.describe('application installable', () => {
+  test.use({ serviceWorkers: 'allow' });
+  test('fiche de l’application, icônes, service worker et ouverture sans réseau', async ({ page, context, request }) => {
+    const m = await (await request.get('/manifest.webmanifest')).json();
+    expect(m.short_name).toBe('BatiDoc');
+    expect(m.display).toBe('standalone');
+    expect(m.icons.map(i => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));
+    expect(m.icons.some(i => i.purpose === 'maskable')).toBe(true);
+    for (const i of m.icons) expect((await request.get('/' + i.src)).headers()['content-type']).toBe('image/png');
+    expect((await request.get('/icons/apple-touch-icon.png')).ok()).toBe(true);
+    await page.goto('/');
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', 'manifest.webmanifest');
+    await expect(page.locator('#f_inst')).toBeVisible();
+    await expect.poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.ready).active), { timeout: 10_000 }).toBe(true);
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    // Sans réseau : l'écran s'ouvre quand même depuis la copie locale
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('#acc_pub h1')).toBeVisible();
+    await context.setOffline(false);
+    // Lien du pied de page : ouvre les explications dans la FAQ
+    await page.click('#f_inst');
+    await expect(page.locator('#faq_app')).toHaveAttribute('open', '');
+    await expect(page.locator('#inst_t')).toContainText('Partager');
+  });
 });

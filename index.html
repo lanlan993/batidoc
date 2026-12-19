@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>BatiDoc – Devis et factures BTP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b58">
+<link rel="icon" type="image/png" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BatiDoc">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
@@ -61,7 +69,7 @@
 </div>
 
 
-<footer>BatiDoc · prototype · <a href="#faq">Questions fréquentes</a> · <a href="legal.html#mentions">Mentions légales</a> · <a href="legal.html#confidentialite">Confidentialité</a> · <a href="legal.html#conditions">Conditions</a></footer>
+<footer>BatiDoc · prototype · <a href="#faq">Questions fréquentes</a> · <a href="#faq" id="f_inst">Installer l’application</a> · <a href="legal.html#mentions">Mentions légales</a> · <a href="legal.html#confidentialite">Confidentialité</a> · <a href="legal.html#conditions">Conditions</a></footer>
 </section>
 <section id="v-faq" hidden><main class="faq-page">
 <h1 class="pt">Questions fréquentes</h1>
@@ -69,6 +77,7 @@
 <details><summary>Faut-il une carte bancaire pour l’essai ?</summary><p>Non. L’essai de 5 jours donne accès à toutes les fonctions. Vous choisissez une formule seulement si vous souhaitez continuer.</p></details>
 <details><summary>Puis-je arrêter quand je veux ?</summary><p>Oui. L’abonnement est mensuel et sans engagement. Vous résiliez depuis « Mon espace », en un clic ; l’accès reste ouvert jusqu’à la fin du mois payé.</p></details>
 <details><summary>Ça marche sur téléphone ?</summary><p>Oui. BatiDoc est pensé d’abord pour le téléphone, et fonctionne aussi sur tablette et ordinateur, dans le navigateur.</p></details>
+<details id="faq_app"><summary>Comment installer BatiDoc comme une application ?</summary><p id="inst_t"></p><button class="btn sm" id="inst_go" type="button" hidden>Installer l’application</button><p class="note">Une fois installé, BatiDoc s’ouvre depuis son icône, en plein écran. La première fois, reconnectez-vous dans l’application.</p></details>
 <details><summary>Où sont mes données ?</summary><p>Elles sont hébergées en Europe (Paris). Chaque entreprise ne voit que ses propres documents, clients et dossiers.</p></details>
 <details><summary>D’où viennent les marchés publics ?</summary><p>Du BOAMP, le Bulletin officiel des annonces des marchés publics (données ouvertes de la DILA). Le classement par métier est automatique et peut se tromper : consultez toujours l’avis officiel avant de répondre.</p></details>
 <details><summary>Les taux de TVA sont-ils garantis ?</summary><p>Ce sont des taux par défaut selon le territoire, que vous pouvez modifier sur chaque document. En cas de doute sur votre situation, demandez à votre comptable.</p></details>
@@ -172,6 +181,7 @@
 <script src="js/partage.js?v=20261219e"></script>
 <script src="js/equipe.js?v=20261219i"></script>
 <script src="js/rgpd.js?v=20261219i"></script>
+<script src="js/appli.js?v=20261219l"></script>
 <script src="js/demarrage.js?v=20261218c"></script>
 </body>
 </html>

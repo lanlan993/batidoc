@@ -8,7 +8,7 @@ module.exports = defineConfig({
   timeout: 90_000,
   workers: 1,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:8765/', ...devices['iPhone 13'], browserName: 'chromium', trace: 'off' },
+  use: { baseURL: 'http://localhost:8765/', ...devices['iPhone 13'], browserName: 'chromium', trace: 'off', serviceWorkers: 'block' },
   webServer: { command: 'node tests/serveur.js', url: 'http://localhost:8765/', reuseExistingServer: true },
   projects: [
     { name: 'hors-ligne', testMatch: /hors-ligne\.spec\.js/ },
