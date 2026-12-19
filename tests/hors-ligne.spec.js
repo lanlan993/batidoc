@@ -59,7 +59,9 @@ test('calcul d’un devis : remise, TVA et acompte', async ({ page }) => {
 
 test('devis par parties : titres, sous-totaux, récapitulatif, déplacement, Factur-X', async ({ page }) => {
   await page.goto('/');
+  await page.waitForLoadState('networkidle'); // démarrage terminé (sinon l'affichage de l'accueil peut repasser par-dessus)
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
+  await expect(page.locator('#part')).toBeVisible();
   await page.click('#part'); await page.fill('[data-n="0"]', 'Maçonnerie');
   await page.click('#free'); await page.fill('[data-p="1"]', '1000');
   await page.click('#free'); await page.fill('[data-p="2"]', '200');
