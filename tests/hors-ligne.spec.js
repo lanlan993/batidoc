@@ -469,3 +469,20 @@ test('avenant : en-tête, travaux en moins (quantité négative), nouveau montan
   await expect(page.locator('#moins')).toBeHidden();
   await expect(sh.locator('h3')).toContainText('DEVIS');
 });
+
+test('temps par salarié : heures et coût par période, répartition par chantier, salarié retiré', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => {
+    const sals = [{ id: 's1', nom: 'Jean', actif: true }, { id: 's2', nom: 'Marc', actif: true }, { id: 's3', nom: 'Ancien', actif: false }, { id: 's4', nom: 'Parti', actif: false }];
+    const deps = [
+      { salarie_id: 's1', chantier_id: 'c1', date_depense: '2026-12-02', heures: 8, montant_ht: 240 },
+      { salarie_id: 's1', chantier_id: 'c2', date_depense: '2026-12-03', heures: 3.5, montant_ht: 105 },
+      { salarie_id: 's1', chantier_id: 'c1', date_depense: '2026-11-30', heures: 8, montant_ht: 240 },
+      { salarie_id: 's3', chantier_id: 'c1', date_depense: '2026-12-05', heures: 2, montant_ht: 50 },
+      { salarie_id: null, chantier_id: 'c1', date_depense: '2026-12-05', heures: 4, montant_ht: 100 }];
+    return tempsParSalarie(deps, sals, '2026-12-01', '2026-12-31');
+  });
+  expect(r.map(t => t.nom)).toEqual(['Jean', 'Ancien', 'Marc']);
+  expect(r[0]).toMatchObject({ h: 11.5, m: 345, parCh: { c1: 8, c2: 3.5 } });
+  expect(r[2]).toMatchObject({ h: 0, m: 0 });
+});

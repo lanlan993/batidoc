@@ -641,6 +641,32 @@ test('rentabilité d’un chantier : devis, facture, dépenses, marge', async ({
   await expect(rt.locator('[data-rt]')).toContainText(/Marge/);
   await page.reload();
   await expect(page.locator('#rt [data-rt]')).toContainText('Villa Rentable', { timeout: 20_000 });
+  // Temps par salarié : ajout d'un salarié, heures du jour, coût sur le chantier
+  const tp = page.locator('#rt_t');
+  await expect(tp).toContainText('Ajoutez vos salariés');
+  await page.fill('#sal_nom', 'Jean'); await page.fill('#sal_th', '30'); await page.click('[data-sal-add]');
+  await expect(page.locator('#ts_msg')).toHaveText('Salarié ajouté.');
+  await expect(tp.locator('.rt-d')).toContainText(/Jean\s*30,00\s€ de l’heure/);
+  await page.fill('#ts_h', '8'); await page.click('[data-ts-add]');
+  await expect(page.locator('#ts_msg')).toHaveText('8 h enregistrées.');
+  await expect(tp.locator('.rt-ts')).toContainText(/Jean\s*Villa Rentable : 8 h\s*8 h\s*240,00/);
+  await rt.locator('[data-rt]').click();
+  await expect(rt).toContainText('Heures sur ce chantier : Jean 8 h');
+  await expect(rt.locator('.rt-d')).toContainText(/Heures de Jean.*Main-d’œuvre · Jean · 8 h/s);
+  await expect(rt.locator('.rt-mg')).toContainText(/960,00/);
+  // Main-d'œuvre saisie depuis le chantier : le coût de l'heure vient du salarié
+  await page.selectOption('#rt_cat', 'main_oeuvre'); await page.selectOption('#rt_sal', { label: 'Jean' });
+  await expect(page.locator('#rt_th')).toHaveValue('30');
+  await page.fill('#rt_h', '2');
+  await expect(page.locator('#rt_m')).toHaveValue('60');
+  await page.click('[data-rt-add]');
+  await expect(rt).toContainText('Heures sur ce chantier : Jean 10 h');
+  // Salarié retiré : plus proposé, ses heures restent
+  await page.click('[data-rt-x]');
+  await page.click('[data-sal-off]');
+  await expect(tp.locator('[data-sal-off]')).toHaveCount(0);
+  await expect(page.locator('#ts_sal')).toHaveCount(0);
+  await expect(tp.locator('.rt-ts')).toContainText(/Jean.*10 h\s*300,00/s);
 });
 
 test('suivi des paiements : paiement partiel, relance, facture payée, carte « À encaisser »', async ({ page }) => {

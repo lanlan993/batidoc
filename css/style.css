@@ -196,3 +196,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 .rg-rec{align-items:center;justify-content:center}.rg-rec input{flex:1 1 160px;max-width:220px}
 .rgl-t{margin-top:12px}
 #rgl>label{display:block;text-align:center}#rgl>p.note{text-align:center}#rgl>.btn{display:table;margin:8px auto 0}
+/* Temps par salarié (onglet Chantiers) */
+.rt-t{margin-top:18px;padding-top:12px;border-top:1px solid var(--bd)}.rt-t>label{display:block;text-align:center}.rt-t>select{max-width:240px;display:block;margin:0 auto 8px}
+.rt-ts .item{width:100%;align-items:center}.rt-ts .item>span:first-child{min-width:0}.rt-ts .item>span:last-child{flex:none;text-align:right;white-space:nowrap}.rt-ts .item b{color:inherit}
+.rt-t>.btn{display:table;margin:8px auto 0}.rt-t>p.note{text-align:center}
