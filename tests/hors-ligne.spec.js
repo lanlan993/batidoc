@@ -688,7 +688,7 @@ test('rappels « À faire » : facture à émettre, facture en retard, devis san
 });
 
 test('Mon espace : onglets en icônes, carte Tâches réduite (« Plus de détails » gardé), bulle d’aperçu sur le côté', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await page.waitForLoadState('networkidle');
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = x.id != 'v-espace'); ongletEspace('doc'); L = [{ l: 'Dalle béton', u: 'm²', q: 10, p: 50 }]; lines(); });
   await expect(page.locator('#es_tabs .est')).toHaveText(['Nouveau', 'Documents', 'Synthèse', 'Entreprise', 'Abonnement']);
   await expect(page.locator('#es_tabs svg')).toHaveCount(5);
