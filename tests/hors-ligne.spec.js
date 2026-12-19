@@ -410,14 +410,22 @@ test.describe('application installable', () => {
   });
 });
 
-test('« Émettre la facture » caché sur un devis, affiché sur une facture', async ({ page }) => {
+test('facture seulement depuis un devis ; « Émettre la facture » caché sur un devis', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(s => s.hidden = s.id != 'v-espace'); ongletEspace('doc'); });
   await expect(page.locator('#em')).toBeHidden();
-  await page.selectOption('#type', 'Facture');
-  await page.evaluate(() => emR());
+  // Une facture se fait toujours depuis un devis : pas de choix « Facture » dans « Nouveau document »
+  await expect(page.locator('#type option[value="Facture"]')).toBeDisabled();
+  await expect(page.locator('#type_i')).toBeVisible();
+  await expect(page.locator('#type_i')).toContainText('Une facture se fait toujours depuis un devis');
+  await page.evaluate(() => { $('type').value = 'Facture'; emR(); });
   await expect(page.locator('#em')).not.toHaveAttribute('hidden', '');
+  await expect(page.locator('#type')).toBeDisabled();
+  await expect(page.locator('#type_i')).toBeHidden();
+  await page.click('#nw');
+  await expect(page.locator('#type')).toHaveValue('Devis');
+  await expect(page.locator('#type')).toBeEnabled();
 });
 
 test('retenue de garantie : un an après la réception, état, répartition du montant reçu', async ({ page }) => {

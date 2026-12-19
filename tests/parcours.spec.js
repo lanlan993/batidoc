@@ -19,6 +19,21 @@ async function inscrire(page, type, nom) {
   if (type === 'ent') await expect.poll(() => page.evaluate(() => !!E && AB), { timeout: 20_000 }).toBe(true);
   return email;
 }
+// Choix de l'utilisateur : une facture se fait toujours depuis un devis.
+// Enregistre un devis (prep remplit l'éditeur), puis « Facturer tout le devis » sur place dans « Mes documents ».
+async function facturerDevis(page, prep) {
+  await page.click('#es_tabs [data-es="doc"]'); await page.click('#nw');
+  await prep();
+  await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
+  const num = await page.inputValue('#num');
+  await page.click('#es_tabs [data-es="docs"]');
+  await page.locator('#dl .item', { hasText: num }).locator('[data-o]').click();
+  await expect(page.locator('[data-sv="finale"]')).toHaveText('Facturer tout le devis');
+  await page.click('[data-sv="finale"]');
+  await expect(page.locator('#ed')).toBeVisible();
+  await expect(page.locator('#type')).toHaveValue('Facture');
+  return num;
+}
 test.afterEach(async () => {
   for (const p of nouveaux.splice(0)) {
     const r = await p.evaluate(async () => (await SB.rpc('supprimer_compte_test')).error?.message || 'ok').catch(e => e.message);
@@ -225,12 +240,16 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
 test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   const emettre = async () => { await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em'); };
-  // Facture en brouillon : pas de numéro tant qu'elle n'est pas émise
-  await page.selectOption('#type', 'Facture');
-  await page.fill('#cli', 'Client Facture');
-  await page.check('#alq');
-  await page.fill('#csiren', '123 456 789 00012');
-  await page.locator('#cat .item').first().click();
+  // La base refuse une facture sans devis
+  const sd = await page.evaluate(async () => (await SB.from('documents').insert({ entreprise_id: E.id, type: 'facture', numero: 'BR-TESTSANSDEVIS', total_ht: 0, total_tva: 0, total_ttc: 0 })).error?.message || '');
+  expect(sd).toContain('devis_requis');
+  // Facture en brouillon (depuis un devis) : pas de numéro tant qu'elle n'est pas émise
+  await facturerDevis(page, async () => {
+    await page.fill('#cli', 'Client Facture');
+    await page.check('#alq');
+    await page.fill('#csiren', '123 456 789 00012');
+    await page.locator('#cat .item').first().click();
+  });
   await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
   await expect(page.locator('#num')).toHaveValue('');
@@ -239,19 +258,19 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   const err = await page.evaluate(async () => (await SB.from('documents').update({ statut: 'envoye' }).eq('id', CUR.id)).error?.message || '');
   expect(err).toContain('emission_requise');
   await emettre();
-  await expect(page.locator('#em')).toContainText('F-2026-001', { timeout: 15_000 });
-  await expect(page.locator('#num')).toHaveValue('F-2026-001');
+  await expect(page.locator('#ed')).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001');
   // Deuxième facture, émise directement : numéro suivant
-  await page.click('#nw');
-  await page.selectOption('#type', 'Facture');
-  await page.fill('#cli', 'Client Deux');
-  await page.locator('#cat .item').first().click();
+  await facturerDevis(page, async () => {
+    await page.fill('#cli', 'Client Deux');
+    await page.locator('#cat .item').first().click();
+  });
   await emettre();
-  await expect(page.locator('#em')).toContainText('F-2026-002', { timeout: 15_000 });
+  await expect(page.locator('#ed')).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-002');
   // Factures émises : verrouillées, impossibles à supprimer
-  await page.click('#es_tabs [data-es="docs"]');
-  await expect(page.locator('#dl .item')).toHaveCount(2);
-  await expect(page.locator('#dl [data-r]')).toHaveCount(0);
+  await expect(page.locator('#dl .item')).toHaveCount(4);
+  await expect(page.locator('#dl .item', { hasText: 'Facture F-' }).locator('[data-r]')).toHaveCount(0);
   await page.locator('#dl .item', { hasText: 'F-2026-001' }).locator('[data-o]').click();
   await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001');
   await expect(page.locator('#dv_s')).toContainText('Autoliquidation : TVA due par le preneur assujetti');
@@ -288,15 +307,15 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await expect(page.locator('#dv_s')).toContainText('AVOIR A-2026-001');
   await expect(page.locator('#dv_s')).toContainText('Avoir sur la facture n° F-2026-001');
   await expect(page.locator('#dv_s')).toContainText('-');
-  await expect(page.locator('#dl .item')).toHaveCount(3);
-  await expect(page.locator('#dl [data-r]')).toHaveCount(0);
+  await expect(page.locator('#dl .item')).toHaveCount(5);
+  await expect(page.locator('#dl .item', { hasText: /Facture F-|Avoir A-/ }).locator('[data-r]')).toHaveCount(0);
   // Mes données : copie complète téléchargeable
   await page.click('#es_tabs [data-es="ent"]');
   await expect(page.locator('#cpt_e')).toBeVisible();
   const [exp] = await Promise.all([page.waitForEvent('download'), page.click('#cpt_e [data-cp="export"]')]);
   const donnees = JSON.parse(require('fs').readFileSync(await exp.path(), 'utf8'));
   expect(donnees.compte.email).toMatch(/^test\.batidoc\./);
-  expect(donnees.documents.length).toBe(3);
+  expect(donnees.documents.length).toBe(5);
   // Suppression du compte par l'utilisateur, factures émises comprises
   const mail = await page.evaluate(() => S.user.email);
   await page.click('#cpt_e [data-cp="ouvrir"]');
@@ -496,15 +515,19 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
 
 test('rentabilité d’un chantier : devis, facture, dépenses, marge', async ({ page }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
-  // Devis 2 000 € HT puis facture 1 500 € HT sur le même chantier
+  // Devis 2 000 € HT puis situation de 1 500 € HT sur le même chantier
   await page.fill('#cli', 'Client Rentable'); await page.fill('#cha', 'Villa Rentable');
   await page.click('#free'); await page.fill('[data-p="0"]', '2000');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
-  await page.click('#nw'); await page.selectOption('#type', 'Facture');
-  await page.fill('#cli', 'Client Rentable'); await page.fill('#cha', 'Villa Rentable'); await page.fill('#aco', '0');
-  await page.click('#free'); await page.fill('[data-p="0"]', '1500');
+  // Facture : situation de travaux à 75 % du devis, soit 1 500 € HT
+  await page.click('#es_tabs [data-es="docs"]');
+  await page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-o]').click();
+  await page.click('[data-sv="situation"]');
+  await expect(page.locator('#ed')).toBeVisible();
+  await page.fill('[data-a="0"]', '75');
+  await expect(page.locator('#ht')).toHaveText(/1\s500,00/);
   await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em');
-  await expect(page.locator('#em')).toContainText('F-2026-001', { timeout: 15_000 });
+  await expect(page.locator('#dv_t')).toHaveText('Situation n° 1 F-2026-001', { timeout: 15_000 });
   // Onglet « Chantiers »
   await page.click('#es_tabs [data-es="cha"]');
   const rt = page.locator('#rt');
@@ -543,15 +566,16 @@ test('rentabilité d’un chantier : devis, facture, dépenses, marge', async ({
 
 test('suivi des paiements : paiement partiel, relance, facture payée, carte « À encaisser »', async ({ page }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
-  await page.selectOption('#type', 'Facture');
-  await page.fill('#cli', 'Client Paiement'); await page.fill('#aco', '0');
-  await page.click('#free'); await page.fill('[data-p="0"]', '1000');
+  await facturerDevis(page, async () => {
+    await page.fill('#cli', 'Client Paiement'); await page.fill('#aco', '0');
+    await page.click('#free'); await page.fill('[data-p="0"]', '1000');
+  });
   await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em');
-  await expect(page.locator('#em')).toContainText('F-2026-001', { timeout: 15_000 });
-  await page.click('#es_tabs [data-es="docs"]');
+  await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001', { timeout: 15_000 });
   await expect(page.locator('#paie')).toContainText('Reste à encaisser (1 facture)');
   await expect(page.locator('#paie')).toContainText(/1\s085,00/);
   await expect(page.locator('#dl .item', { hasText: 'F-2026-001' })).toContainText('à payer');
+  await page.click('#dv_x'); await expect(page.locator('#dv')).toBeHidden();
   await page.click('#paie [data-pv]');
   await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001');
   await expect(page.locator('#dv_pay')).toContainText('À payer avant le');
