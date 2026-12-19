@@ -206,7 +206,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 /* Relecture des nouveautés 19/12/2026 : titres du tableau de situation sur 2 lignes sur petit écran */
 @media(max-width:480px){#sheet th.n,#dv_s th.n{white-space:normal}#sheet table.tsit,#dv_s table.tsit{font-size:10.5px}#sheet .tsit th,#sheet .tsit td,#dv_s .tsit th,#dv_s .tsit td{padding:5px 1px}#sheet .tsit td:first-child,#dv_s .tsit td:first-child,#sheet .tsit th,#dv_s .tsit th{hyphens:auto;overflow-wrap:anywhere}}
 /* Dossiers « Devis » et « Factures » de « Mes documents » (19/12/2026) */
-.dos-r{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+.dos-r{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:4px 0 10px}
 .dos{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:14px;padding:12px 8px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .dos span{font-size:28px;line-height:1.1}.dos small{color:var(--mu);font-weight:400;font-size:12.5px}
 .dos.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac);color:var(--ac)}
@@ -244,3 +244,13 @@ body.rat-on #rat ~ *,body.rat-on #doc_c>.row:first-of-type>div:not(:first-child)
 #cli_vr{justify-content:center}#cli_vr .btn{flex:0 1 auto}
 .line.sit .row.sit3{flex-wrap:nowrap}.line.sit .row.sit3>*{flex:1 1 0;min-width:0}.line.sit .row.sit3 label{white-space:nowrap;font-size:12.5px}
 #sheet .tsit th.c,#dv_s .tsit th.c{text-align:center;border-bottom:0}
+/* Dossier Clients (19/12/2026) */
+.cl-h{justify-content:center}.cl-h .btn{flex:0 1 auto}
+.cl-f{border:1px solid var(--ac);border-radius:14px;padding:12px;margin:8px 0;background:var(--soft)}
+.cl-f .row{justify-content:center}
+#dl .item.cl{flex-wrap:wrap}
+.cl-b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip.dng{color:var(--tc);border-color:var(--tc)}
+#cli_sw select{width:100%;margin-bottom:6px}
+.cli-r{text-align:left!important;margin:2px 0 6px}
+.lnk{background:none;border:0;padding:0;color:var(--ac);font:inherit;text-decoration:underline;cursor:pointer}

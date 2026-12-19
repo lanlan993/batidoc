@@ -17,10 +17,11 @@ function devisSeul(d){return d.type=="devis"&&!d.avenant_numero&&!d.avenant_de}
 function dans(d,k){if(!devisSeul(d))return k=="factures";return k=="devis"||d.statut=="accepte"||!!d._fac}
 function dossierDe(d){return devisSeul(d)&&d.statut!="accepte"&&!d._fac?"devis":"factures"}
 function groupeDevis(d){return d.statut=="accepte"?"acc":d.statut=="refuse"?"ref":(d.statut=="envoye"||lienEnCours(d))?"env":"bro"}
-function ouvrirClasseur(k){DLF=k=="factures"?"factures":"devis";sessionStorage.setItem("bd_dlf",DLF);listeDocs()}
+function ouvrirClasseur(k){DLF=k=="factures"||k=="clients"?k:"devis";sessionStorage.setItem("bd_dlf",DLF);listeDocs()}
 function ligneDoc(d,i,sub){var em=(d.statut!="brouillon"&&d.type!="devis")||(d.type=="devis"&&d.statut=="accepte");return'<div class="item'+(sub?" sub":"")+(i==DVX?" sel":"")+'" data-i="'+i+'"><span>'+(sub?"↳ ":"")+(em?"🔒 ":"")+esc(nomDoc(d))+(d.type=="devis"&&d.statut=="accepte"?" ✅ accepté":d.type=="devis"&&d.statut=="refuse"?" · refusé":d.type=="devis"&&lienEnCours(d)?" · ⏳ en signature":"")+'<br><small>'+esc((d.clients&&d.clients.nom)||"Sans client")+' · '+eur((d.type=="avoir"?-1:1)*d.total_ttc)+'</small></span><span><button class="chip" data-o="'+i+'">Voir</button></span></div>'}
-function listeDocs(){var nb={devis:0,factures:0};DOCS.forEach(function(d){if(dans(d,"devis"))nb.devis++;if(dans(d,"factures"))nb.factures++});
- $("dl_f").innerHTML=[["devis","Devis"],["factures","Factures"]].map(function(x){return'<button type="button" class="dos'+(DLF==x[0]?" on":"")+'" data-dlf="'+x[0]+'" aria-pressed="'+(DLF==x[0])+'"><span aria-hidden="true">📁</span>'+x[1]+'<small>'+nb[x[0]]+' document'+(nb[x[0]]>1?'s':'')+'</small></button>'}).join("");
+function listeDocs(){var nb={devis:0,factures:0,clients:(typeof CLIENTS!="undefined"?CLIENTS.length:0)};DOCS.forEach(function(d){if(dans(d,"devis"))nb.devis++;if(dans(d,"factures"))nb.factures++});
+ $("dl_f").innerHTML=[["devis","Devis"],["factures","Factures"],["clients","Clients"]].map(function(x){var u=x[0]=="clients"?" client":" document";return'<button type="button" class="dos'+(DLF==x[0]?" on":"")+'" data-dlf="'+x[0]+'" aria-pressed="'+(DLF==x[0])+'"><span aria-hidden="true">📁</span>'+x[1]+'<small>'+nb[x[0]]+u+(nb[x[0]]>1?'s':'')+'</small></button>'}).join("");
+ $("dl_n").hidden=DLF=="clients";if(DLF=="clients"){$("dl").innerHTML=listeClients();return}
  var idx=[];DOCS.forEach(function(d,i){if(dans(d,DLF))idx.push(i)});var h="";
  if(DLF=="factures"){var tete={},pos={},sous={};DOCS.forEach(function(d,i){pos[d.id]=i});
   idx.forEach(function(i){var d=DOCS[i];if(d.type=="devis"&&!d.avenant_numero)tete[d.id]=1});

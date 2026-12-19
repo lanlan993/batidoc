@@ -212,6 +212,8 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#prev')).toBeVisible();
   await expect(page.locator('#nw')).toBeHidden();
   await expect(page.locator('#cli')).toHaveValue('Client Visionneuse');
+  await expect(page.locator('#cli')).toBeHidden(); // client choisi dans la liste
+  await page.selectOption('#cli_s', '');
   await page.fill('#cli', 'Client Modifié');
   await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
@@ -912,6 +914,76 @@ test('suivi des paiements : paiement partiel, relance, facture payée, carte « 
   // L'année dernière : rien
   await page.selectOption('#cx_p', 'an_p');
   await expect(page.locator('#cx_r')).toContainText(/Factures émises\s*0/);
+});
+
+test('dossier Clients : ajout, modification, choix dans un devis, suppression seulement sans document', async ({ page }) => {
+  await inscrire(page, 'ent', 'Entreprise Test Claude');
+  await page.click('#es_tabs [data-es="doc"]');
+  await expect(page.locator('#doc_c h2')).toHaveText('Tâches');
+  await expect(page.locator('#cli_sw')).toBeHidden();
+  await page.click('#es_tabs [data-es="docs"]');
+  await page.click('#dl_f [data-dlf="clients"]');
+  await expect(page.locator('#dl_f [data-dlf="clients"]')).toContainText('0 client');
+  await expect(page.locator('#dl')).toContainText('Aucun client pour l’instant');
+  await page.click('[data-cl="new"]');
+  await page.click('[data-cl="ok"]');
+  await expect(page.locator('#cl_e')).toHaveText('Indiquez le nom du client.');
+  await page.fill('#cl_n', 'Mme Joseph'); await page.fill('#cl_a', '5 rue des Flamboyants, 97200 Fort-de-France');
+  await page.fill('#cl_s', '123');
+  await page.click('[data-cl="ok"]');
+  await expect(page.locator('#cl_e')).toContainText('9 chiffres');
+  await page.fill('#cl_s', '123 456 789 00012'); await page.fill('#cl_t', '0696 00 00 00');
+  await page.click('[data-cl="ok"]');
+  await expect(page.locator('#dl .item.cl')).toHaveCount(1);
+  await expect(page.locator('#dl_f [data-dlf="clients"]')).toContainText('1 client');
+  await page.click('[data-cl="new"]'); await page.fill('#cl_n', 'mme joseph'); await page.click('[data-cl="ok"]');
+  await expect(page.locator('#cl_e')).toHaveText('Un client porte déjà ce nom.');
+  await page.fill('#cl_n', 'SARL Bâti Sud'); await page.click('[data-cl="ok"]');
+  await expect(page.locator('#dl .item.cl')).toHaveCount(2);
+  // modifier
+  await page.locator('#dl .item.cl', { hasText: 'SARL Bâti Sud' }).locator('[data-cl="mod"]').click();
+  await page.fill('#cl_a', 'ZI Les Mangles, 97232 Le Lamentin'); await page.click('[data-cl="ok"]');
+  await expect(page.locator('#dl .item.cl', { hasText: 'SARL Bâti Sud' })).toContainText('ZI Les Mangles');
+  // faire un devis pour ce client : choisi dans la liste, adresse et SIREN repris, champs cachés
+  await page.locator('#dl .item.cl', { hasText: 'Mme Joseph' }).locator('[data-cl="devis"]').click();
+  await expect(page.locator('#es_tabs [data-es="doc"]')).toHaveClass(/on/);
+  await expect(page.locator('#cli_s option:checked')).toHaveText('Mme Joseph');
+  await expect(page.locator('#cli')).toBeHidden();
+  await expect(page.locator('#cadr')).toBeHidden();
+  await expect(page.locator('#cli_r')).toContainText('5 rue des Flamboyants');
+  await expect(page.locator('#cli_r')).toContainText('SIREN 123456789');
+  await expect(page.locator('#sheet')).toContainText('Mme Joseph');
+  await expect(page.locator('#sheet')).toContainText('5 rue des Flamboyants');
+  // changer de client dans la liste, puis revenir à « nouveau client »
+  await page.selectOption('#cli_s', { label: 'SARL Bâti Sud' });
+  await expect(page.locator('#cli_r')).toContainText('ZI Les Mangles');
+  await page.selectOption('#cli_s', '');
+  await expect(page.locator('#cli')).toBeVisible();
+  await expect(page.locator('#cli')).toHaveValue('');
+  await page.selectOption('#cli_s', { label: 'Mme Joseph' });
+  await page.fill('#cha', 'Villa Joseph');
+  await page.locator('#cat .item').first().click();
+  await page.click('#sv');
+  await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
+  await page.click('#es_tabs [data-es="docs"]');
+  await page.click('#dl_f [data-dlf="clients"]');
+  const jo = page.locator('#dl .item.cl', { hasText: 'Mme Joseph' });
+  await expect(jo).toContainText('1 document');
+  await expect(jo.locator('[data-cl="del"]')).toHaveCount(0);
+  // un document ouvert : le client est retrouvé dans la liste
+  await page.click('#dl_f [data-dlf="devis"]');
+  await page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-o]').click();
+  await expect(page.locator('#dv_t')).toContainText('D-2026-001');
+  await page.click('#dv_mod');
+  await expect(page.locator('#cli_s option:checked')).toHaveText('Mme Joseph');
+  await page.click('#ed_x');
+  // supprimer un client sans document (avec confirmation)
+  await page.click('#dl_f [data-dlf="clients"]');
+  const bs = page.locator('#dl .item.cl', { hasText: 'SARL Bâti Sud' }).locator('[data-cl="del"]');
+  await bs.click();
+  await expect(bs).toHaveText('Confirmer la suppression');
+  await bs.click();
+  await expect(page.locator('#dl .item.cl')).toHaveCount(1);
 });
 
 test('logo de l’entreprise : enregistré en ligne, gardé après rechargement, sur le document affiché', async ({ page }) => {
