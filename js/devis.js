@@ -100,7 +100,12 @@ $("dch_add").onclick=function(){L.push({l:"Gestion, évacuation et traitement de
 $("free").onclick=function(){L.push({l:"Prestation",u:"u",p:0,q:1});lines()};
 // Avenant : travaux en moins = quantité négative
 if($("moins"))$("moins").onclick=function(){L.push({l:"En moins : ",u:"u",p:0,q:-1});lines();var n=document.querySelector('#lines [data-n="'+(L.length-1)+'"]');if(n)n.focus()};
-$("go").onclick=function(){$("prev").scrollIntoView({behavior:"smooth"})};
+// Bulle d'aperçu sur le côté (choix de l'utilisateur, 19/12/2026) : rendu du document en grand, sans descendre en bas
+$("go").onclick=function(){if(typeof agrandirA4=="function")agrandirA4($("sheet"),true);else $("prev").scrollIntoView({behavior:"smooth"})};
+// Bulles d'aide « i » : le texte d'aide (.ib-t, aria-controls) s'affiche seulement quand on touche la bulle
+document.addEventListener("click",function(e){var b=e.target.closest(".ib");if(!b)return;e.preventDefault();var t=document.getElementById(b.getAttribute("aria-controls"));if(!t)return;var on=!t.classList.contains("ib-on");t.classList.toggle("ib-on",on);b.setAttribute("aria-expanded",on?"true":"false")});
+// « Plus de détails » de la carte Tâches : ouvert ou fermé comme la dernière fois
+(function(){var d=$("plus");if(!d)return;try{d.open=localStorage.getItem("bd_plus")=="1"}catch(x){}d.addEventListener("toggle",function(){try{localStorage.setItem("bd_plus",d.open?"1":"0")}catch(x){}})})();
 $("nw").onclick=function(){L=[];SIGN=null;$("rg").value="0";$("acd").value="0";DATEDOC=null;$("csiren").value="";$("nat").value="services";$("alq").checked=false;["dch_q","dch_tri","dch_col","dch_cout"].forEach(function(i){$(i).value=""});$("dch_sans").checked=false;$("cadr").value="";$("trav").value="";$("cli").value="";$("cha").value="";$("num").value=nextNum();lines();scrollTo({top:0,behavior:"smooth"})};
 $("sv").onclick=function(){var a=getD(),n=$("num").value,d={type:$("type").value,num:n,cli:$("cli").value,cha:$("cha").value,terr:$("terr").selectedIndex,tva:$("tva").value,rem:$("rem").value,aco:$("aco").value,L:L,ttc:calc().ttc},j=a.findIndex(function(x){return x.num==n&&x.type==d.type});if(j>-1)a[j]=d;else a.push(d);putD(a);docs();$("sv").textContent="Enregistré ✓";setTimeout(function(){$("sv").textContent="Enregistrer ce document"},1500)};
 $("dl").onclick=function(e){var a=getD(),o=e.target.dataset.o,r=e.target.dataset.r;if(o!=null){var d=a[+o];$("type").value=d.type;$("num").value=d.num;$("cli").value=d.cli;$("cha").value=d.cha;$("terr").selectedIndex=d.terr;$("tva").value=d.tva;$("rem").value=d.rem;$("aco").value=d.aco;L=d.L;lines();scrollTo({top:0,behavior:"smooth"})}if(r!=null){a.splice(+r,1);putD(a);docs()}};

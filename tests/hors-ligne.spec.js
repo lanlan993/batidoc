@@ -7,6 +7,8 @@ const SUPABASE_JS = path.join(__dirname, '..', 'node_modules/@supabase/supabase-
 let erreurs;
 test.beforeEach(async ({ page }) => {
   erreurs = [];
+  // « Plus de détails » de la carte Tâches ouvert (les tests remplissent ces champs)
+  await page.addInitScript(() => { try { if (!sessionStorage.getItem('t_plus')) { localStorage.setItem('bd_plus', '1'); sessionStorage.setItem('t_plus', '1'); } } catch (e) {} });
   page.on('pageerror', e => erreurs.push(e.message));
   await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/, r => r.fulfill({ path: SUPABASE_JS, contentType: 'text/javascript' }));
   await page.route(/supabase\.co|recherche-entreprises|fonts\.(googleapis|gstatic)/, r => r.abort());
@@ -134,7 +136,8 @@ test('rentabilité : calcul de la marge d’un chantier (acomptes, avoirs, broui
   expect(b.parCat).toEqual({ materiaux: 1500, main_oeuvre: 500 });
   const p = await page.evaluate(() => bilanChantier([{ type: 'devis', statut: 'envoye', total_ht: 3000 }], [{ categorie: 'autre', montant_ht: 3500 }]));
   expect(p).toMatchObject({ prevu: 3000, fact: 0, marge: -500, reelle: false });
-  await expect(page.locator('#es_tabs [data-es="cha"]')).toHaveText('Synthèse des opérations');
+  await expect(page.locator('#es_tabs [data-es="cha"]')).toHaveText('Synthèse');
+  await expect(page.locator('#es_tabs [data-es="cha"]')).toHaveAttribute('aria-label', 'Synthèse des opérations');
 });
 
 test('export comptable : périodes, CSV pour Excel (point-virgule, virgule, formules neutralisées), totaux sans doublon', async ({ page }) => {
@@ -438,6 +441,9 @@ test('Nouveau document : facture, avoir ou avenant rattaché (devis accepté, fa
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(s => s.hidden = s.id != 'v-espace'); ongletEspace('doc'); });
   await expect(page.locator('#em')).toBeHidden();
   await expect(page.locator('#type option')).toHaveText(['Devis', 'Facture (sur un devis accepté)', 'Avoir (sur une facture émise)', 'Avenant (sur une facture émise)']);
+  // Aide dans une bulle « i » : cachée, affichée au toucher
+  await expect(page.locator('#type_i')).toBeHidden();
+  await page.click('[aria-controls="type_i"]');
   await expect(page.locator('#type_i')).toContainText('choisissez-le dans « Type »');
   // sans compte : invitation à se connecter, l'éditeur est masqué
   await page.selectOption('#type', 'Facture');
@@ -532,7 +538,7 @@ test('avenant : en-tête, travaux en moins (quantité négative), nouveau montan
   await page.click('#nw');
   await expect(page.locator('#moins')).toBeHidden();
   await expect(sh.locator('h3')).toContainText('DEVIS');
-  await expect(page.locator('#type_i')).toBeVisible();
+  await expect(page.locator('#type_i')).toBeAttached();
 });
 
 test('Mes documents : dossier Devis en groupes Brouillon / Envoyé / Accepté ; Factures par chantier, sans ligne « Devis »', async ({ page }) => {
@@ -679,4 +685,33 @@ test('rappels « À faire » : facture à émettre, facture en retard, devis san
   expect(r.t[2]).toContain('sans réponse depuis 20 jours');
   expect(r.txt).toContain('devis n° D-2026-001');
   expect(r.txt).toContain('Entreprise Test');
+});
+
+test('Mon espace : onglets en icônes, carte Tâches réduite (« Plus de détails » gardé), bulle d’aperçu sur le côté', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = x.id != 'v-espace'); ongletEspace('doc'); L = [{ l: 'Dalle béton', u: 'm²', q: 10, p: 50 }]; lines(); });
+  await expect(page.locator('#es_tabs .est')).toHaveText(['Nouveau', 'Documents', 'Synthèse', 'Entreprise', 'Abonnement']);
+  await expect(page.locator('#es_tabs svg')).toHaveCount(5);
+  // « Plus de détails » : fermé puis gardé fermé après rechargement
+  await expect(page.locator('#cadr')).toBeVisible();
+  await page.click('#plus > summary');
+  await expect(page.locator('#cadr')).toBeHidden();
+  await expect(page.locator('#cli')).toBeVisible();
+  await page.reload();
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = x.id != 'v-espace'); ongletEspace('doc'); L = [{ l: 'Dalle béton', u: 'm²', q: 10, p: 50 }]; lines(); });
+  await expect(page.locator('#cadr')).toBeHidden();
+  // Bulle : total TTC, le rendu du document s'ouvre en grand
+  const b = page.locator('#go');
+  await expect(b).toBeVisible();
+  await expect(b).toContainText('542,50');
+  const box = await b.boundingBox();
+  expect(box.x).toBeGreaterThan(300);
+  await b.click();
+  await expect(page.locator('#a4_plein')).toBeVisible();
+  await expect(page.locator('#a4_plein')).toContainText('Dalle béton');
+  await expect(b).toBeHidden();
+  await page.click('#a4_plein .a4-x');
+  await expect(page.locator('#a4_plein')).toBeHidden();
+  await page.evaluate(() => ongletEspace('docs'));
+  await expect(b).toBeHidden();
 });
