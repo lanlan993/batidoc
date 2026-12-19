@@ -92,7 +92,7 @@ $("dv_delok").onclick=async function(){if(!DVF)return;var b=this,id=DVF.id;b.dis
 // Le brouillon de « Nouveau document » est mis de côté puis remis à la fin.
 var ED_AVANT=null,ED_ID=null;
 function editerSurPlace(titre,prep){if(!DVF)return;ED_AVANT=etatEditeur();ED_ID=DVI;chargerDoc(DVF);if(prep)prep(DVF);emR();lines();$("ed_t").textContent=titre;fermerDoc();EDIT=true;ongletEspace("docs");scrollTo({top:0,behavior:"smooth"})}
-$("dv_mod").onclick=function(){editerSurPlace("Modifier : "+$("dv_t").textContent)};
+$("dv_mod").onclick=function(){editerSurPlace("Modifier : "+$("dv_t").textContent);if(CUR&&CUR.type=="facture"&&typeof titreFacture=="function")titreFacture()};
 // « Faire un avoir » : copie de la facture émise, à ajuster (avoir partiel possible), puis à émettre.
 $("dv_av").onclick=function(){editerSurPlace("Avoir sur la facture "+(DVF&&DVF.numero),function(f){$("type").value="Avoir";$("num").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;CUR={type:"avoir",orig:f.id,origNum:f.numero,origDate:f.date_emission};
  L=L.map(function(l){return l.a!=null?{l:l.l+" (avancement "+String(l.a).replace(".",",")+" %)",u:"forfait",q:1,p:mtl(l)}:l}).filter(function(l){return!(l.u=="forfait"&&l.q==1&&!l.p)})})};

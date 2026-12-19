@@ -67,8 +67,11 @@ $("dv_avn").onclick=function(ev){var k=ev.target.dataset.sa;if(!k||!SVA)return;v
 // Prépare la facture SUR PLACE, dans « Mes documents » (mode modification, comme « Modifier ») :
 // brouillon à vérifier, enregistrer puis émettre ; « ← Terminer » revient au document. Choix de l'utilisateur : pas « Nouveau document ».
 var TFT={acompte:"Facture d’acompte",situation:"Situation de travaux",solde:"Facture de solde",normale:"Facture"};
-function nouvelleFacture(tf,prep){var s=SV;editerSurPlace(TFT[tf]+" — devis "+s.f.numero,function(){var f=s.f;$("type").value="Facture";$("num").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;
- CUR={type:"facture",tf:tf,dev:f.id,devNum:f.numero,devDate:f.created_at,acRest:s.acRest};prep(s)})}
+// Titre du bandeau : la facture (numéro prévu, donné pour de bon à l'émission), pas le devis (choix de l'utilisateur, 19/12/2026)
+async function titreFacture(){if(!CUR||CUR.type!="facture"||(CUR.num&&!/^BR-/.test(CUR.num)))return;var t=TFT[CUR.tf||"normale"]+(CUR.tf=="situation"&&CUR.sit?" n° "+CUR.sit:"");$("ed_t").textContent=t;
+ try{var r=await SB.rpc("numero_prevu",{p_entreprise:E.id,p_type:"facture"});if(r.data&&EDIT&&CUR&&CUR.type=="facture")$("ed_t").textContent=t+" — facture "+r.data+" (numéro donné à l’émission)"}catch(x){}}
+function nouvelleFacture(tf,prep){var s=SV;editerSurPlace(TFT[tf]+" — devis "+s.f.numero,function(){if(tf=="situation"||tf=="solde")$("trav").value="Travaux exécutés jusqu’au "+new Date().toLocaleDateString("fr-FR");var f=s.f;$("type").value="Facture";$("num").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;
+ CUR={type:"facture",tf:tf,dev:f.id,devNum:f.numero,devDate:f.created_at,acRest:s.acRest};prep(s)});titreFacture()}
 $("dv_suivi").onclick=function(e){var k=e.target.dataset.sv;if(!k||!SV)return;
  if(k=="parent"){var ip=DOCS.findIndex(function(d){return d.id==SV.f.avenant_de});if(ip>-1)voirDoc(ip);return}
  if(k=="avenant"){var sa=SV;editerSurPlace("Avenant n° "+sa.avNext+" au devis "+sa.f.numero,function(){var f=sa.f;$("type").value="Devis";$("num").value="";$("notes").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;

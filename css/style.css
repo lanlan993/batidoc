@@ -240,6 +240,7 @@ body.rat-on #rat ~ *,body.rat-on #doc_c>.row:first-of-type>div:not(:first-child)
 .rat select{width:100%}
 .rat .row{justify-content:center;margin-top:10px}
 /* Situation de travaux : 3 avancements (mois passé, ce mois, cumulé), pas de catalogue (19/12/2026) */
-#cat_c.sit-off{display:none!important}
+#cat_c.sit-off,#doc_c.sit-off{display:none!important}
+#cli_vr{justify-content:center}#cli_vr .btn{flex:0 1 auto}
 .line.sit .row.sit3{flex-wrap:nowrap}.line.sit .row.sit3>*{flex:1 1 0;min-width:0}.line.sit .row.sit3 label{white-space:nowrap;font-size:12.5px}
 #sheet .tsit th.c,#dv_s .tsit th.c{text-align:center;border-bottom:0}

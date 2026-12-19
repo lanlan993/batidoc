@@ -394,7 +394,7 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await page.click('[data-sv="acompte"]'); await page.fill('#sv_pct', '30'); await page.check('[name="sv_mode"][value="tout"]'); await page.click('[data-sv="acompte_ok"]');
   await expect(page.locator('#ed')).toBeVisible();
   await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);
-  await expect(page.locator('#ed_t')).toContainText('Facture d’acompte — devis D-2026-001');
+  await expect(page.locator('#ed_t')).toHaveText('Facture d’acompte — facture F-2026-001 (numéro donné à l’émission)');
   await expect(page.locator('#sheet')).toContainText('Acompte 30 % : ');
   await expect(page.locator('#ht')).toHaveText(/450,00/);
   await page.click('#ed_x');
@@ -416,6 +416,9 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await expect(page.locator('#lines .line.sit')).toHaveCount(2);
   await expect(page.locator('#lines .line.part input')).toHaveValue('Gros œuvre');
   await expect(page.locator('#cat_c')).toBeHidden();
+  await expect(page.locator('#doc_c')).toBeHidden();
+  await expect(page.locator('#ed_t')).toHaveText('Situation de travaux n° 1 — facture F-2026-002 (numéro donné à l’émission)');
+  await expect(page.locator('#sheet')).toContainText(/Date d’exécution des travaux : Travaux exécutés jusqu’au \d\d\/\d\d\/2026/);
   await page.fill('[data-a="1"]', '50'); await page.fill('#rg', '5'); await page.fill('#acd', '100');
   await expect(page.locator('#lm1')).toHaveValue('50');
   await expect(page.locator('#sheet')).toContainText('Situation de travaux n° 1');
@@ -434,6 +437,7 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await expect(page.locator('#tf_i')).toContainText('Facture de solde');
   await expect(page.locator('#acd')).toHaveValue('388.25');
   await expect(page.locator('#cat_c')).toBeHidden();
+  await expect(page.locator('#ed_t')).toHaveText('Facture de solde — facture F-2026-003 (numéro donné à l’émission)');
   await expect(page.locator('#lines .line.sit').first()).toContainText('Mois passé');
   await expect(page.locator('#lines .line.sit').first().locator('input[readonly]').first()).toHaveValue('50 %');
   await expect(page.locator('#lm1')).toHaveValue('50');

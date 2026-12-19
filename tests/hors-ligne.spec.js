@@ -575,6 +575,12 @@ test('situation de travaux : avancement du mois passé, de ce mois et cumulé ; 
   await page.evaluate(() => { $('type').value = 'Facture'; CUR = { type: 'facture', dev: 'd1', tf: 'situation', sit: 2 };
     L = [{ t: true, l: 'Gros œuvre', u: '', q: 0, p: 0 }, { l: 'Dalle', u: 'm²', q: 10, p: 100, a: 30, df: 300 }, { l: 'Mur', u: 'm²', q: 4, p: 50, a: 0, df: 0 }]; lines(); tot(); });
   await expect(page.locator('#cat_c')).toBeHidden();
+  await expect(page.locator('#doc_c')).toBeHidden();
+  await page.click('#cli_v');
+  await expect(page.locator('#doc_c')).toBeVisible();
+  await expect(page.locator('#cli_v')).toHaveText('Masquer les renseignements du client');
+  await page.click('#cli_v');
+  await expect(page.locator('#doc_c')).toBeHidden();
   const l1 = page.locator('#lines .line.sit').first();
   await expect(l1.locator('input[readonly]').first()).toHaveValue('30 %');
   await page.fill('#lm1', '20');
@@ -593,6 +599,8 @@ test('situation de travaux : avancement du mois passé, de ce mois et cumulé ; 
   await expect(page.locator('#sheet tr.ptl td')).toHaveAttribute('colspan', '6');
   await page.click('#nw');
   await expect(page.locator('#cat_c')).toBeVisible();
+  await expect(page.locator('#doc_c')).toBeVisible();
+  await expect(page.locator('#cli_v')).toBeHidden();
 });
 
 test('temps par salarié : heures et coût par période, répartition par chantier, salarié retiré', async ({ page }) => {
