@@ -76,6 +76,7 @@ Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après cha
 - Particuliers : compte gratuit, contact par « Je suis intéressé » (le téléphone du particulier n'est jamais affiché), annonce visible tout de suite avec signalement, 30 jours.
 - TVA par défaut : 8,5 % Martinique et Guadeloupe, 0 % Guyane et Saint-Martin. À FAIRE VALIDER par un comptable.
 - Style : tons sable et vert, titres en Fraunces, thème clair et sombre automatique, pensé d'abord pour téléphone.
+- Choix de l'utilisateur (19/12/2026) : dans « Mon espace », TOUT CENTRÉ (titres des cartes et des cadres, rangées de boutons comme Modifier / Fermer et PDF / E-mail / WhatsApp, notes, bouton seul d'un cadre) ; dans les cadres du document affiché (`.suivi` : paiement, signature, facturation du devis), boutons en contour vert, jamais à fond vert plein. Les lignes « libellé … montant » restent alignées gauche / droite pour être lisibles. Règles à la fin de `css/style.css`.
 - Les prix du catalogue sont des estimations.
 - Aucun témoignage ni chiffre inventé sur le site.
 

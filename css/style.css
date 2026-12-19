@@ -174,3 +174,11 @@ table.rcp{max-width:360px;margin-left:auto!important}
 #dv_suivi .sv-b{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}#dv_suivi .sv-b .btn{width:100%;margin:0}#dv_suivi .sv-b [data-sv="finale"]{grid-column:1/-1}
 input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .mq{background:#35271b;color:#f1c59c;border-color:#5c3f27}}:root[data-theme="dark"] .mq{background:#35271b;color:#f1c59c;border-color:#5c3f27}
+/* Choix de l'utilisateur (19/12/2026) : tout centré dans « Mon espace » (titres et rangées de boutons), boutons des cadres en contour vert (pas de fond plein) */
+.dv-h{flex-direction:column;justify-content:center;text-align:center}.dv-h .row{justify-content:center}
+.dv-p{justify-content:center}
+#v-espace .card>h2,.suivi h3,#rt h3{text-align:center}
+#v-espace .row:has(>.btn){justify-content:center}
+.suivi .btn:not(.o),#dv_suivi .btn:not(.o){background:none;color:var(--ac)!important;border:1px solid var(--ac)}
+.suivi .cgu{justify-content:center}
+.suivi>.btn{display:table;margin:8px auto 0}.suivi>p.note,#v-espace .card>p.note,#cx_c>p.note{text-align:center}
