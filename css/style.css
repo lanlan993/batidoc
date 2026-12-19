@@ -341,3 +341,10 @@ details.plus[open]{padding-bottom:12px}
 #es_tabs{gap:2px;padding:5px}#es_tabs .est{font-size:10.5px;letter-spacing:-.1px;padding:8px 0 7px}
 @media (min-width:700px){#es_tabs .est{font-size:13px}}
 .ib{width:18px;height:18px;margin:-4px 0 -4px 6px;font-size:11px;vertical-align:middle}
+/* Choix de l'utilisateur (19/12/2026) : barre d'onglets de « Mon espace » figée sous l'en-tête ;
+   sur téléphone, plus de carte « Aperçu du document » en bas (la bulle suffit, l'impression la garde) */
+#es_tabs{position:sticky;top:calc(var(--hh,57px) + env(safe-area-inset-top,0px) - 1px);z-index:8}
+#es_tabs::before{content:"";position:absolute;left:-20px;right:-20px;top:-10px;height:10px;background:var(--bg)}
+@media screen and (max-width:899px){#prev{display:none!important}}
+@media (min-width:900px){.bulle{display:none!important}}
+@media screen and (max-width:899px){#v-espace main{padding-bottom:96px}}

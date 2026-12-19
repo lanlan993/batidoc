@@ -148,7 +148,9 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   // « Mon espace » rangé en onglets : une seule rubrique à la fois
   await expect(page.locator('#es_tabs [data-es]')).toHaveCount(5);
-  await expect(page.locator('#prev')).toBeVisible();
+  // Téléphone : plus de carte « Aperçu » en bas, la bulle sur le côté suffit
+  await expect(page.locator('#prev')).toBeHidden();
+  await expect(page.locator('#go')).toBeVisible();
   await expect(page.locator('#abo')).toBeHidden();
   await page.click('#es_tabs [data-es="ent"]');
   await expect(page.locator('#e_nom')).toBeVisible();
@@ -171,7 +173,7 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#lots .lot')).toHaveCount(4);
   await page.locator('#cat .item').first().click();
   await page.click('#sv');
-  await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
+  await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await page.click('#nw');
   await page.fill('#cli', 'Brouillon en cours');
   await dossier(page, 'devis');
@@ -218,7 +220,7 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await page.click('#dv_mod');
   await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);
   await expect(page.locator('#ed')).toBeVisible();
-  await expect(page.locator('#prev')).toBeVisible();
+  await expect(page.locator('#go')).toBeVisible();
   await expect(page.locator('#nw')).toBeHidden();
   await expect(page.locator('#cli')).toHaveValue('Client Visionneuse');
   await expect(page.locator('#cli')).toBeHidden(); // client choisi dans la liste

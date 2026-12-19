@@ -14,3 +14,6 @@ document.querySelectorAll("#es_tabs [data-es]").forEach(function(b){b.onclick=fu
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-es-go]");if(a)ongletEspace(a.dataset.esGo)});
 if(/paiement=/.test(location.search))ES="abo";
 ongletEspace(ES);
+
+// Onglets figés sous l'en-tête quand on fait défiler (choix de l'utilisateur, 19/12/2026) : hauteur de l'en-tête dans --hh
+(function(){var h=document.querySelector("header");if(!h)return;var maj=function(){document.documentElement.style.setProperty("--hh",h.offsetHeight+"px")};maj();addEventListener("resize",maj);if(window.ResizeObserver)new ResizeObserver(maj).observe(h)})();
