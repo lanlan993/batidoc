@@ -146,8 +146,23 @@ test('boutons PDF, e-mail et WhatsApp visibles sur ordinateur comme sur téléph
   for (const [w, libelle] of [[1280, 'Télécharger le PDF'], [390, 'PDF']]) {
     await page.setViewportSize({ width: w, height: 800 });
     await page.goto('/');
-    await page.evaluate(() => { $('v-accueil').hidden = true; $('v-espace').hidden = false; ongletEspace('docs'); $('dv').hidden = false; $('dv_p').hidden = false; });
-    for (const b of ['#dv_pdf', '#dv_mail', '#dv_wa']) await expect(page.locator(b), b + ' à ' + w + ' px').toBeVisible();
+    // Le démarrage de la page peut réafficher l'accueil : on recommence jusqu'à stabilité
+    await expect(async () => {
+      await page.evaluate(() => { $('v-accueil').hidden = true; $('v-espace').hidden = false; ongletEspace('docs'); $('dv').hidden = false; $('dv_p').hidden = false; });
+      for (const b of ['#dv_pdf', '#dv_mail', '#dv_wa']) await expect(page.locator(b), b + ' à ' + w + ' px').toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 10_000 });
     expect(await page.locator('#dv_pdf').innerText()).toBe(libelle);
   }
+});
+
+test('pages légales, liens du pied de page et case d’acceptation à l’inscription', async ({ page }) => {
+  await page.goto('/');
+  for (const h of ['mentions', 'confidentialite', 'conditions']) await expect(page.locator(`footer a[href="legal.html#${h}"]`)).toHaveCount(1);
+  await page.goto('/#connexion');
+  await page.fill('#c_nom', 'Entreprise Sans Case'); await page.fill('#c_mail', 'x@example.com'); await page.fill('#c_pw', 'abcdefgh');
+  await page.click('#c_up');
+  await expect(page.locator('#v-connexion')).toContainText('Cochez la case');
+  await page.goto('/legal.html');
+  for (const h of ['#mentions', '#confidentialite', '#conditions']) await expect(page.locator(h + ' h1')).toBeVisible();
+  await expect(page.locator('#confidentialite')).toContainText('Supprimer mon compte');
 });

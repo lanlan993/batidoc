@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261219d">
+<link rel="stylesheet" href="css/style.css?v=20261219f">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -61,7 +61,7 @@
 </div>
 
 
-<footer>BatiDoc · prototype · <a href="#faq">Questions fréquentes</a></footer>
+<footer>BatiDoc · prototype · <a href="#faq">Questions fréquentes</a> · <a href="legal.html#mentions">Mentions légales</a> · <a href="legal.html#confidentialite">Confidentialité</a> · <a href="legal.html#conditions">Conditions</a></footer>
 </section>
 <section id="v-faq" hidden><main class="faq-page">
 <h1 class="pt">Questions fréquentes</h1>
@@ -82,6 +82,7 @@
 <p class="note" style="text-align:center">ou avec votre e-mail</p>
 <p class="note" style="margin-bottom:4px">Pour créer un compte, vous êtes :</p><div class="tabs" id="c_who"><button type="button" class="chip on" data-w="e">Une entreprise</button><button type="button" class="chip" data-w="p">Un particulier</button></div><label id="c_nl" for="c_nom">Nom de l’entreprise (pour créer un compte)</label><input id="c_nom" autocomplete="organization" placeholder="Commencez à écrire le nom…"><div id="c_sug" class="sug"></div>
 <div class="row" style="margin-top:8px"><div><label>E-mail</label><input id="c_mail" type="email" autocomplete="email"></div><div><label>Mot de passe (6 caractères minimum)</label><input id="c_pw" type="password" autocomplete="current-password"></div></div>
+<label class="cgu"><input type="checkbox" id="c_cgu"> <span>Pour créer un compte : j’accepte les <a href="legal.html#conditions" target="_blank" rel="noopener">conditions d’utilisation</a> et la <a href="legal.html#confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
 <div class="row"><button class="btn" id="c_in" type="button">Se connecter</button><button class="btn o" id="c_up" type="button">Créer mon compte</button></div>
 <p class="note" id="cmsg"></p><p class="note" id="c_foot">5 jours d’essai gratuit, sans engagement.</p></div></main></section>
 <section id="v-marches" hidden><main>
@@ -111,6 +112,7 @@
 <p class="note">Ne mettez ni votre téléphone ni votre adresse exacte dans l’annonce : ce sont les entreprises intéressées qui vous laissent leurs coordonnées.</p>
 <button class="btn sm" id="an_ok" type="button">Publier l’annonce</button><p class="note" id="an_m" role="status"></p></div>
 <div class="card"><h2>Mes annonces</h2><div id="an_l"></div><p class="note">Les entreprises intéressées apparaissent ici. Une annonce reste en ligne 30 jours au maximum.</p></div>
+<div class="card cpt" id="cpt_p" hidden></div>
 </main></section>
 <section id="v-dossier" hidden><main><p><a href="#marches">← Retour aux marchés</a></p><div id="d_c"></div></main></section>
 <section id="v-espace" hidden><main><div class="tabs es-tabs noprint" id="es_tabs" role="tablist" aria-label="Rubriques de mon espace"><button type="button" class="chip on" data-es="doc" role="tab">Nouveau document</button><button type="button" class="chip" data-es="docs" role="tab">Mes documents</button><button type="button" class="chip" data-es="ent" role="tab">Mon entreprise</button><button type="button" class="chip" data-es="abo" role="tab">Abonnement</button></div><div class="card noprint" id="ed" data-es="edit"><div class="dv-h"><h2 id="ed_t">Modifier</h2><div class="row"><button class="btn o sm" id="ed_x" type="button">← Terminer</button></div></div><p class="note" style="margin:0">Faites vos changements ici, puis touchez « Enregistrer ce document » en bas.</p></div><div class="card noprint" id="abo" data-es="abo" hidden></div>
@@ -119,6 +121,7 @@
 <div class="row"><div><label>Adresse</label><input id="e_adr"></div><div><label>Téléphone</label><input id="e_tel" type="tel"></div><div><label>E-mail</label><input id="e_mail" type="email"></div></div>
 <div class="row"><div><label for="e_forme">Forme juridique et capital</label><input id="e_forme" placeholder="SARL au capital de 5 000 €"></div><div><label for="e_rcs">RCS ou Répertoire des métiers</label><input id="e_rcs" placeholder="RCS Fort-de-France 123 456 789"></div></div><label for="e_tvai">N° de TVA intracommunautaire (si vous en avez un)</label><input id="e_tvai" placeholder="FR12 123456789"><div class="row"><div><label for="e_ass">Assurance décennale : assureur, ses coordonnées et n° de contrat</label><input id="e_ass" placeholder="Assureur X, 97200 Fort-de-France, contrat n° 123"></div><div><label for="e_zone">Zone couverte par cette assurance</label><input id="e_zone" placeholder="Martinique"></div></div>
 <p class="note">Enregistré automatiquement. Ces informations apparaissent sur vos devis et factures.</p></div>
+<div class="card noprint cpt" id="cpt_e" data-es="ent"></div>
 
 <div class="card noprint" data-es="doc"><h2>Mon document</h2>
 <div class="row"><div><label>Type</label><select id="type"><option>Devis</option><option>Facture</option><option value="Avoir" disabled>Avoir (depuis une facture émise)</option></select></div>
@@ -150,15 +153,16 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/catalogue.js?v=20261218c"></script>
 <script src="js/devis.js?v=20261219e"></script>
-<script src="js/compte.js?v=20261219c"></script>
+<script src="js/compte.js?v=20261219f"></script>
 <script src="js/abonnement.js?v=20261218m"></script>
 <script src="js/accueil.js?v=20261218p"></script>
-<script src="js/documents.js?v=20261219e"></script>
+<script src="js/documents.js?v=20261219f"></script>
 <script src="js/marches.js?v=20261218c"></script>
 <script src="js/annonces.js?v=20261218c"></script>
 <script src="js/dossiers.js?v=20261218m"></script>
 <script src="js/espace.js?v=20261218t"></script>
 <script src="js/partage.js?v=20261219e"></script>
+<script src="js/rgpd.js?v=20261219f"></script>
 <script src="js/demarrage.js?v=20261218c"></script>
 </body>
 </html>

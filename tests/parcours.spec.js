@@ -12,6 +12,7 @@ async function inscrire(page, type, nom) {
   await page.route(/recherche-entreprises/, r => r.abort());
   await page.goto(type === 'part' ? '/#particulier' : '/#connexion');
   await page.fill('#c_nom', nom); await page.fill('#c_mail', email); await page.fill('#c_pw', MDP);
+  await page.check('#c_cgu');
   await page.click('#c_up');
   await expect(page).toHaveURL(type === 'part' ? /#annonces$/ : /#espace$/, { timeout: 20_000 });
   nouveaux.push(page);
@@ -268,4 +269,24 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await expect(page.locator('#dv_s')).toContainText('-');
   await expect(page.locator('#dl .item')).toHaveCount(3);
   await expect(page.locator('#dl [data-r]')).toHaveCount(0);
+  // Mes données : copie complète téléchargeable
+  await page.click('#es_tabs [data-es="ent"]');
+  await expect(page.locator('#cpt_e')).toBeVisible();
+  const [exp] = await Promise.all([page.waitForEvent('download'), page.click('#cpt_e [data-cp="export"]')]);
+  const donnees = JSON.parse(require('fs').readFileSync(await exp.path(), 'utf8'));
+  expect(donnees.compte.email).toMatch(/^test\.batidoc\./);
+  expect(donnees.documents.length).toBe(3);
+  // Suppression du compte par l'utilisateur, factures émises comprises
+  const mail = await page.evaluate(() => S.user.email);
+  await page.click('#cpt_e [data-cp="ouvrir"]');
+  await page.fill('#cpt_e .cp-pw', 'mauvais-mot-de-passe');
+  await page.fill('#cpt_e .cp-ok', 'supprimer');
+  await page.click('#cpt_e [data-cp="go"]');
+  await expect(page.locator('#cpt_e .cp-msg')).toHaveText('Mot de passe incorrect.');
+  await page.fill('#cpt_e .cp-pw', MDP);
+  await page.click('#cpt_e [data-cp="go"]');
+  await expect(page).toHaveURL(/#accueil$/, { timeout: 30_000 });
+  nouveaux.splice(nouveaux.indexOf(page), 1);
+  const r = await page.evaluate(async ([m, pw]) => (await SB.auth.signInWithPassword({ email: m, password: pw })).error?.message || 'connecté', [mail, MDP]);
+  expect(r).not.toBe('connecté');
 });

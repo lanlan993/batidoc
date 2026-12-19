@@ -127,3 +127,10 @@ footer a{color:var(--ac);text-decoration:none;font-weight:600}
 .dv-p span.sm{display:none}@media(max-width:600px){.dv-p span.lg{display:none}.dv-p span.sm{display:inline}}
 .mq{background:#fdf1e7;color:#8a4a1c;border:1px solid #f0cfb3;border-radius:10px;padding:8px 12px;margin:0 0 10px}
 .mentions p{font-size:11px;line-height:1.45;margin:4px 0;color:#444}
+/* Pages légales, case d'acceptation, carte « Mon compte et mes données » */
+.legal-page{max-width:820px}.legal-page h1{margin-top:28px}.legal-page h2{font-size:17px;margin:18px 0 6px}.legal-page p,.legal-page td{line-height:1.55}.legal-page a{color:var(--ac);font-weight:600;text-decoration:none}
+.legal-page section{scroll-margin-top:80px}.legal-page table{width:100%;border-collapse:collapse;font-size:14px}.legal-page td,.legal-page th{border-bottom:1px solid var(--bd);padding:6px;text-align:left;vertical-align:top}
+.a-completer{background:#fdf1e7;color:#8a4a1c;border-radius:4px;padding:0 4px}
+.cgu{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0 4px;font-weight:400}.cgu input{width:auto;margin-top:2px;flex:0 0 auto}.cgu a{color:var(--ac);font-weight:600}
+.cpt .cp-sup{margin-top:10px}.cpt .cp-rouge{background:#b3261e;border-color:#b3261e;color:#fff}.cpt a{color:var(--ac);font-weight:600;text-decoration:none}
+.cpt.cp-cache{display:none!important}

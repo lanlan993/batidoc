@@ -64,14 +64,14 @@ async function finirEdition(rouvrir){if(!EDIT)return;EDIT=false;if(ED_AVANT)reme
 $("ed_x").onclick=function(){finirEdition(true)};
 $("dv_x").onclick=fermerDoc;
 $("nw").addEventListener("click",function(){LK=false;CUR=null;$("notes").value="";if($("type").value=="Avoir")$("type").value="Devis";$("num").value="";emR();tot()});
-var emT;function emR(){var b=$("em"),av=$("type").value=="Avoir";b.dataset.c="";b.textContent=av?"Émettre l’avoir":"Émettre la facture";$("type").disabled=av;$("num").placeholder=$("type").value=="Devis"?"Attribué à l’enregistrement":"Attribué à l’émission"}
-$("em").onclick=async function(){var b=$("em"),t=$("type").value;
- if(t=="Devis"){b.textContent="Réservé aux factures et avoirs";setTimeout(emR,2000);return}
- if(LK){b.textContent="Déjà émis";setTimeout(emR,2000);return}
+var emT;function emR(){clearTimeout(emT);var b=$("em"),av=$("type").value=="Avoir";b.dataset.c="";b.textContent=av?"Émettre l’avoir":"Émettre la facture";$("type").disabled=av;$("num").placeholder=$("type").value=="Devis"?"Attribué à l’enregistrement":"Attribué à l’émission"}
+$("em").onclick=async function(){var b=$("em"),t=$("type").value;if(b.dataset.c!="1")clearTimeout(emT);
+ if(t=="Devis"){b.textContent="Réservé aux factures et avoirs";emT=setTimeout(emR,2000);return}
+ if(LK){b.textContent="Déjà émis";emT=setTimeout(emR,2000);return}
  if(b.dataset.c!="1"){b.dataset.c="1";b.textContent="Confirmer : numéro définitif, plus modifiable";emT=setTimeout(emR,4000);return}
  clearTimeout(emT);b.dataset.c="";b.textContent="Émission…";if(!(await $("sv").onclick())){emR();return}
  var r=await SB.rpc("emettre_document",{p_doc:CUR.id});
- if(r.error){var m=r.error.message;b.textContent=/document_vide/.test(m)?"Ajoutez au moins une ligne":/avoir_trop_eleve/.test(m)?"Montant supérieur au reste de la facture":/deja_emise/.test(m)?"Déjà émis":/abonnement_inactif/.test(m)?"Abonnement requis":"Erreur, réessayez";setTimeout(emR,3000);return}
+ if(r.error){var m=r.error.message;b.textContent=/document_vide/.test(m)?"Ajoutez au moins une ligne":/avoir_trop_eleve/.test(m)?"Montant supérieur au reste de la facture":/deja_emise/.test(m)?"Déjà émis":/abonnement_inactif/.test(m)?"Abonnement requis":"Erreur, réessayez";emT=setTimeout(emR,3000);return}
  CUR.num=r.data;$("num").value=r.data;LK=true;DATEDOC=new Date().toISOString();tot();await docs();
  if(EDIT){finirEdition(true);emR();return}
- b.textContent=(t=="Avoir"?"Avoir émis 🔒 ":"Facture émise 🔒 ")+r.data;setTimeout(emR,3000)};
+ b.textContent=(t=="Avoir"?"Avoir émis 🔒 ":"Facture émise 🔒 ")+r.data;emT=setTimeout(emR,3000)};

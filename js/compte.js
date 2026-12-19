@@ -38,8 +38,10 @@ async function boot(){
  await chargerAbo(id);
  await docs();$("num").value=nextNum();tot();fillM();accueilEtat();if(location.hash=="#marches"){marches();alertes();dossiers()}if(location.hash=="#dossier")ouvrirDossier()}
 $("c_in").onclick=async function(){var r=await SB.auth.signInWithPassword({email:$("c_mail").value.trim(),password:$("c_pw").value});if(r.error){msg("E-mail ou mot de passe incorrect.");return}msg("");location.hash="#espace"};
+var CGU_VERSION="2026-12-19";
 $("c_up").onclick=async function(){var nm=$("c_nom").value.trim();if(!nm){msg(WHO=="p"?"Indiquez votre nom.":"Indiquez le nom de votre entreprise.");return}
- var r=await SB.auth.signUp({email:$("c_mail").value.trim(),password:$("c_pw").value,options:{data:WHO=="p"?{type:"particulier",nom:nm}:{nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}});
+ if(!$("c_cgu").checked){msg("Cochez la case pour accepter les conditions d’utilisation et la politique de confidentialité.");return}
+ var r=await SB.auth.signUp({email:$("c_mail").value.trim(),password:$("c_pw").value,options:{data:WHO=="p"?{type:"particulier",nom:nm,cgu:CGU_VERSION}:{cgu:CGU_VERSION,nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}});
  if(r.error){msg(r.error.message);return}
  if(r.data.session){msg("");location.hash="#espace"}else msg("Un e-mail de confirmation vous a été envoyé. Cliquez sur le lien, puis connectez-vous.")};
 $("c_g").onclick=function(){SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+"#espace"}})};
