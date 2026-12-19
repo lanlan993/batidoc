@@ -1,7 +1,7 @@
-// BatiDoc — dossier 📁 Salariés de « Mes documents » (choix de l'utilisateur, 19/12/2026) : fiche de chaque salarié (poste,
+// BatiDoc — dossier 📁 Salariés de « Mes documents » (choix de l'utilisateur, 19/12/2026) : fiche de chaque salarié (poste,
 // taux horaire BRUT pour le relevé et la paie, coût horaire CHARGÉ pour la marge des chantiers), heures saisies À LA SEMAINE
 // (grille du lundi au dimanche, chantier + heures par jour) et relevé d'heures du mois (imprimable / PDF).
-// Une ligne d'heures = une dépense « main-d'œuvre » du chantier (salarie_id, heures, montant = heures × coût chargé).
+// Une ligne d'heures = une dépense « main-d'œuvre » du chantier (salarie_id, heures, montant = heures × coût chargé).
 // La table `depenses` n'a pas de modification : enregistrer une semaine ajoute les nouvelles lignes PUIS efface les anciennes.
 var SLX=null,SLM="liste",SLW=null,SLG=null,SLMOIS=null,JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 function isoD(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
@@ -17,7 +17,7 @@ function listeSalaries(){if(!OPS.ok)return'<div class="empty">Chargement…</div
  if(!niveauPro())return verrouPro("Notez les heures de vos salariés à la semaine et sortez leur relevé d’heures du mois.");
  var s=SLX&&salarie(SLX);if(SLM=="form")return formSalarie(s);if(s&&SLM=="sem")return grilleSemaine(s);if(SLM=="rel")return releves(s?[s]:null);
  var act=OPS.sal.filter(function(x){return x.actif}),m=isoD(new Date()).slice(0,7),h='<div class="row cl-h"><button class="btn sm" type="button" data-sl="new">+ Nouveau salarié</button>'+(act.length?'<button class="btn o sm" type="button" data-sl="tous">Relevés du mois de tous</button>':'')+'</div><p class="note" id="sl_msg" role="status">'+flash()+'</p>';
- if(!act.length)return h+'<div class="empty">Aucun salarié. Ajoutez-les avec « + Nouveau salarié » : nom, poste et taux horaires.</div>';
+ if(!act.length)return h+'<div class="empty">Aucun salarié. Ajoutez-les avec « + Nouveau salarié » : nom, poste et taux horaires.</div>';
  return h+act.map(function(x){var hm=heuresSal(x.id,m+"-01",finMois(m)).reduce(function(a,d){return rd(a+(+d.heures||0))},0);
   return'<div class="item cl-i"><span><b>'+esc(x.nom)+'</b>'+(x.poste?' · '+esc(x.poste):'')+'<br><small>Brut '+eur(+x.taux_brut)+' / h · coût chargé '+eur(+x.cout_horaire)+' / h · ce mois-ci : '+hFr(hm)+'</small></span><span class="cl-b"><button class="chip" type="button" data-sl="sem" data-id="'+x.id+'">Heures de la semaine</button><button class="chip" type="button" data-sl="rel" data-id="'+x.id+'">Relevé du mois</button><button class="chip" type="button" data-sl="mod" data-id="'+x.id+'">Modifier</button><button class="chip dng" type="button" data-sl="off" data-id="'+x.id+'">Retirer</button></span></div>'}).join("")
   +'<p class="note">Un salarié retiré garde ses heures passées dans les chantiers.</p>'}
@@ -29,7 +29,7 @@ function formSalarie(s){s=s||{};return'<div class="cl-f"><h3>'+(s.id?"Modifier l
 // Grille de la semaine : SLG[jour] = [{ch, h}]
 function chargerGrille(s){var ws=heuresSal(s.id,SLW,jPlus(SLW,6));SLG=JOURS.map(function(_,i){var dd=jPlus(SLW,i);return ws.filter(function(d){return d.date_depense==dd}).map(function(d){return{ch:d.chantier_id,h:+d.heures||""}})})}
 function lireGrille(){if(!SLG)return;SLG.forEach(function(r,i){r.forEach(function(x,j){var c=$("sg_"+i+"_"+j+"_c"),h=$("sg_"+i+"_"+j+"_h");if(c)x.ch=c.value;if(h)x.h=h.value})})}
-function grilleSemaine(s){if(!OPS.ch.length)return'<div class="row cl-h"><button class="btn o sm" type="button" data-sl="annul">← Salariés</button></div><div class="empty">Aucun chantier pour l’instant : les heures se notent sur un chantier. Un chantier est créé quand vous remplissez « Chantier » dans un devis.</div>';
+function grilleSemaine(s){if(!OPS.ch.length)return'<div class="row cl-h"><button class="btn o sm" type="button" data-sl="annul">← Salariés</button></div><div class="empty">Aucun chantier pour l’instant : les heures se notent sur un chantier. Un chantier est créé quand vous remplissez « Chantier » dans un devis.</div>';
  if(!SLW)SLW=lundiDe(isoD(new Date()));if(!SLG)chargerGrille(s);var tot=0;
  var h='<div class="cl-f sg"><div class="dv-h"><h3>Heures de '+esc(s.nom)+'</h3><button class="btn o sm" type="button" data-sl="annul">← Salariés</button></div>'
   +'<div class="sg-nav"><button class="chip" type="button" data-sl="wp" aria-label="Semaine précédente">←</button><b id="sg_t">Semaine du '+jmFr(SLW)+' au '+jmFr(jPlus(SLW,6))+'</b><button class="chip" type="button" data-sl="wn" aria-label="Semaine suivante">→</button></div>';

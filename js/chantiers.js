@@ -1,13 +1,13 @@
-// BatiDoc — onglet « Synthèse des opérations » de « Mon espace » (#rt, clé interne "cha"), formules Pro et Équipe.
+// BatiDoc — onglet « Synthèse des opérations » de « Mon espace » (#rt, clé interne "cha"), formules Pro et Équipe.
 // Choix de l'utilisateur (19/12/2026) : SEULEMENT DES CHIFFRES ici, rien à remplir. Les dépenses se saisissent dans
-// « Mes documents » › 📁 Dépenses (depenses.js), les salariés et leurs heures dans 📁 Salariés (salaries.js).
+// « Mes documents » › 📁 Dépenses (depenses.js), les salariés et leurs heures dans 📁 Salariés (salaries.js).
 // Recettes = factures ÉMISES HT du chantier (acomptes déduits retirés, au prorata HT/TTC) − avoirs émis HT.
 // Prévu = devis du chantier (les devis acceptés s'il y en a, sinon tous sauf les refusés).
-// Dépenses = table « depenses » (matériaux, main-d'œuvre, sous-traitance…), saisies HT.
+// Dépenses = table « depenses » (matériaux, main-d'œuvre, sous-traitance…), saisies HT.
 var CAT_DEP={materiaux:"Matériaux",main_oeuvre:"Main-d’œuvre",sous_traitance:"Sous-traitance",location:"Location de matériel",deplacement:"Déplacements",autre:"Autre"};
 var RT=null,RTC=null,RTP="mois",RTPER={mois:"Ce mois-ci",mois_p:"Le mois dernier",an:"Cette année",tout:"Depuis le début"};
 // Temps par salarié (19/12/2026) : table `salaries` (nom, coût d'une heure charges comprises, actif) ; une saisie d'heures est une
-// dépense « main-d'œuvre » du chantier avec `salarie_id`, heures et montant = heures × coût horaire.
+// dépense « main-d'œuvre » du chantier avec `salarie_id`, heures et montant = heures × coût horaire.
 function tempsParSalarie(deps,sals,du,au){var o={};sals.forEach(function(x){o[x.id]={id:x.id,nom:x.nom,actif:x.actif,h:0,m:0,parCh:{}}});
  deps.forEach(function(d){if(!d.salarie_id||!o[d.salarie_id]||d.date_depense<du||d.date_depense>au)return;var t=o[d.salarie_id],h=+d.heures||0;t.h=rd(t.h+h);t.m=rd(t.m+(+d.montant_ht||0));t.parCh[d.chantier_id]=rd((t.parCh[d.chantier_id]||0)+h)});
  return Object.keys(o).map(function(k){return o[k]}).filter(function(t){return t.actif||t.h}).sort(function(a,b){return b.h-a.h||a.nom.localeCompare(b.nom)})}
@@ -50,7 +50,7 @@ async function rentabilite(){var box=$("rt");if(!box)return;
  if(RTC)detailChantier();else listeChantiers()}
 function donneesChantier(id){return{ds:RT.docs.filter(function(d){return d.chantier_id==id}),deps:RT.deps.filter(function(x){return x.chantier_id==id})}}
 function tuile(lib,val,cls,sous){return'<div class="sy-t'+(cls?" "+cls:"")+'"><small>'+lib+'</small><b>'+val+'</b>'+(sous?'<small>'+sous+'</small>':'')+'</div>'}
-function ligneChantier(c){var b=etatChantier(c.id);return'<button class="item" type="button" data-rt="'+c.id+'"><span>'+esc(c.nom)+'<br><small>'+esc(c.clients&&c.clients.nom||"Sans client")+' · devis '+eur(b.prevu)+' · facturé '+eur(b.fact)+' · encaissé '+eur(b.enc)+' · dépenses '+eur(b.dep)+'</small></span><span class="rt-m"><small>'+(b.reelle?"Marge":"Marge prévue")+'</small><br>'+margeTxt(b)+'</span></button>'}
+function ligneChantier(c){var b=etatChantier(c.id);return'<button class="item" type="button" data-rt="'+c.id+'"><span>'+esc(c.nom)+'<br><small>'+esc(c.clients&&c.clients.nom||"Sans client")+'<br>Devis\u00a0'+eur(b.prevu)+'<br>Facturé\u00a0'+eur(b.fact)+' · encaissé\u00a0'+eur(b.enc)+'<br>Dépenses\u00a0'+eur(b.dep)+'</small></span><span class="rt-m"><small>'+(b.reelle?"Marge":"Marge prévue")+'</small><br>'+margeTxt(b)+'</span></button>'}
 function listeChantiers(){var box=$("rt"),p=periodeSynthese(RTP),o=syntheseChiffres(RT,p[0],p[1]);
  var h='<h2>Synthèse des opérations</h2><label for="rt_per">Période</label><select id="rt_per">'+Object.keys(RTPER).map(function(k){return'<option value="'+k+'"'+(k==RTP?" selected":"")+'>'+RTPER[k]+'</option>'}).join("")+'</select>'
   +'<div class="sy" id="sy">'+tuile("Chantiers en cours",String(o.cours),"",o.term?o.term+" terminé"+(o.term>1?"s":""):"")
@@ -59,11 +59,11 @@ function listeChantiers(){var box=$("rt"),p=periodeSynthese(RTP),o=syntheseChiff
   +tuile("Reste à encaisser",eur(o.reste),o.reste?"sy-av":"","à ce jour")
   +tuile("Dépenses HT",eur(o.dep),"","matériaux, heures…")
   +tuile("Résultat HT",eur(o.res),o.res<0?"sy-neg":"sy-ok","facturé − dépenses")+'</div>';
- if(!RT.ch.length){box.innerHTML=h+'<p class="note">Aucun chantier pour l’instant. Un chantier est créé quand vous remplissez « Chantier » dans un devis.</p>';return}
+ if(!RT.ch.length){box.innerHTML=h+'<p class="note">Aucun chantier pour l’instant. Un chantier est créé quand vous remplissez « Chantier » dans un devis.</p>';return}
  var enC=RT.ch.filter(function(c){return!etatChantier(c.id).fini}),fin=RT.ch.filter(function(c){return etatChantier(c.id).fini});
  h+='<h3>Chantiers en cours</h3>'+(enC.length?'<div class="rt-l">'+enC.map(ligneChantier).join("")+'</div>':'<p class="note">Aucun chantier en cours.</p>');
  if(fin.length)h+='<h3>Chantiers terminés (entièrement facturés)</h3><div class="rt-l">'+fin.map(ligneChantier).join("")+'</div>';
- h+='<p class="note">Chiffres des chantiers depuis le début. Pour ajouter une dépense ou des heures : « Mes documents », dossiers « Dépenses » et « Salariés ».</p>';
+ h+='<p class="note">Chiffres des chantiers depuis le début. Pour ajouter une dépense ou des heures : « Mes documents », dossiers « Dépenses » et « Salariés ».</p>';
  box.innerHTML=h}
 function detailChantier(){var c=RT.ch.find(function(x){return x.id==RTC}),x=donneesChantier(RTC),b=etatChantier(RTC),box=$("rt");
  var conso=b.prevu?Math.round(b.dep/b.prevu*100):0;

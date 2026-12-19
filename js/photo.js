@@ -1,11 +1,11 @@
-// BatiDoc — dépense depuis la photo d'une facture de fournisseur (dossier « Dépenses » de « Mes documents »).
+// BatiDoc — dépense depuis la photo d'une facture de fournisseur (dossier « Dépenses » de « Mes documents »).
 // La photo est réduite dans le navigateur (JPEG, 1600 px au plus), lue SUR LE TÉLÉPHONE par tesseract.js 5.1.1 (jsDelivr,
 // chargé au premier usage, langue française ; aucune image envoyée à un service de lecture), puis gardée dans le bucket privé
-// `justificatifs` (chemin « entreprise/uuid.jpg », colonne `depenses.justificatif`). Les montants proposés sont à vérifier.
+// `justificatifs` (chemin « entreprise/uuid.jpg », colonne `depenses.justificatif`). Les montants proposés sont à vérifier.
 var TESS="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",PHOTO=null;
 function chargerTesseract(){return new Promise(function(ok,ko){if(window.Tesseract)return ok();var s=document.createElement("script");s.src=TESS;s.onload=function(){ok()};s.onerror=function(){ko(new Error("chargement"))};document.head.appendChild(s)})}
 function reduirePhoto(f,max){return new Promise(function(ok,ko){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var k=Math.min(1,(max||1600)/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):ko(new Error("image"))},"image/jpeg",0.75)};im.onerror=function(){URL.revokeObjectURL(u);ko(new Error("image"))};im.src=u})}
-// « 1 234,56 », « 1.234,56 », « 1234.56 » → 1234.56
+// « 1 234,56 », « 1.234,56 », « 1234.56 » → 1234.56
 function nombreLu(t){t=String(t).replace(/[\s\u00a0\u202f']/g,"");var m=t.match(/^(.*)[.,](\d{2})$/);return m?+(m[1].replace(/[.,]/g,"")+"."+m[2]):+t.replace(/[.,]/g,"")}
 function montantsLigne(l){var r=[],re=/(\d{1,3}(?:[ .\u00a0\u202f']\d{3})+[.,]\d{2}|\d+[.,]\d{2})(?!\d)(\s*%)?/g,m;while((m=re.exec(l))){if(!m[2])r.push(nombreLu(m[1]))}return r}
 function lireFacture(txt){var ls=String(txt||"").split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean),o={ht:null,ttc:null,tva:null,date:null,numero:null,fournisseur:null,ttcSeul:false};

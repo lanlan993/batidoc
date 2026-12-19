@@ -1,8 +1,8 @@
 // BatiDoc — suivi des paiements et relances des factures émises.
 // Vue `suivi_factures` (base) : net à payer (acompte déjà versé, acomptes déduits, retenue de garantie et avoirs enlevés),
-// payé, reste, échéance, relances. Paiements partiels possibles (table `paiements`) ; facture « payée » quand le reste est à 0.
+// payé, reste, échéance, relances. Paiements partiels possibles (table `paiements`) ; facture « payée » quand le reste est à 0.
 // Relances en 3 niveaux (rappel, relance, mise en demeure) envoyées par l'entreprise elle-même (e-mail, WhatsApp, SMS),
-// enregistrées dans `relances`. Carte « À encaisser » (#paie) en tête de « Mes documents ».
+// enregistrées dans `relances`. Carte « À encaisser » (#paie) en tête de « Mes documents ».
 var MODES={virement:"Virement",cheque:"Chèque",especes:"Espèces",carte:"Carte bancaire",autre:"Autre"},PSV=null,SUIVI={};
 function aujourdhui(){return new Date().toLocaleDateString("en-CA")}
 function dFr(d){return d?new Date(String(d).slice(0,10)+"T12:00:00").toLocaleDateString("fr-FR"):""}
@@ -20,7 +20,7 @@ async function paiementFacture(f){var b=$("dv_pay");PSV=null;b.hidden=true;b.inn
  var q=await Promise.all([SB.from("suivi_factures").select("*").eq("id",f.id).single(),SB.from("paiements").select("id,montant,date_paiement,mode").eq("document_id",f.id).eq("objet","facture").order("date_paiement"),SB.from("relances").select("niveau,canal,created_at").eq("document_id",f.id).order("created_at")]);
  if(DVF!==f||!q[0].data)return;var s=nombres(q[0].data),ps=q[1].data||[],rs=q[2].data||[],et=etatPaiement(s),n=Math.min(3,s.nb_relances+1);PSV=s;
  var h='<h3>Paiement</h3><p class="pay-e '+et.c+'">'+et.t+'</p><div class="sv-l"><div><span>Net à payer</span><b>'+eur(s.net)+'</b></div><div><span>Déjà payé</span><b>'+eur(s.paye)+'</b></div><div><span>Reste à payer</span><b>'+eur(Math.max(0,s.reste))+'</b></div></div>';
- if(s.retenue)h+='<p class="note">Retenue de garantie de '+eur(s.retenue)+(s.retenue_reste>0.005?' : à réclamer '+(s.liberation?'à partir du '+dFr(s.liberation):'un an après la réception des travaux')+', depuis le devis (cadre « Retenue de garantie »).':' : reçue ✅')+'</p>';
+ if(s.retenue)h+='<p class="note">Retenue de garantie de '+eur(s.retenue)+(s.retenue_reste>0.005?' : à réclamer '+(s.liberation?'à partir du '+dFr(s.liberation):'un an après la réception des travaux')+', depuis le devis (cadre « Retenue de garantie »).':' : reçue ✅')+'</p>';
  if(ps.length)h+='<ul class="sv-f">'+ps.map(function(p){return'<li>'+dFr(p.date_paiement)+' · '+esc(MODES[p.mode]||p.mode)+' · <b>'+eur(+p.montant)+'</b> <button class="x" type="button" data-pd="'+p.id+'" aria-label="Supprimer ce paiement">×</button></li>'}).join("")+'</ul>';
  if(s.reste>0.005){h+='<div class="row pay-f"><div><label for="py_m">Montant reçu (€)</label><input id="py_m" type="number" min="0.01" step="0.01" value="'+s.reste.toFixed(2)+'"></div><div><label for="py_d">Date</label><input id="py_d" type="date" value="'+aujourdhui()+'"></div><div><label for="py_mo">Moyen</label><select id="py_mo">'+Object.keys(MODES).map(function(k){return'<option value="'+k+'">'+MODES[k]+'</option>'}).join("")+'</select></div></div><button class="btn sm" type="button" data-py="ok">Enregistrer le paiement</button>';
   h+='<h3 class="pay-r">Relancer le client</h3><p class="note">'+(rs.length?"Relances déjà faites : "+rs.length+" (dernière le "+dFr(rs[rs.length-1].created_at)+").":"Aucune relance pour l’instant.")+'</p>'
@@ -43,7 +43,7 @@ $("dv_pay").onclick=async function(e){var k=e.target.dataset.py,pd=e.target.data
  if(k=="copie"){try{await navigator.clipboard.writeText(t)}catch(x){prompt("Copiez ce texte :",t)}}
  await paiementFacture(f);$("py_msg").textContent=k=="copie"?"Texte copié. Relance enregistrée.":"Message prêt. Relance enregistrée."};
 async function apresPaiement(f){await paiementFacture(f);await docs();document.querySelectorAll("#dl .item").forEach(function(x){var d=DOCS[+x.dataset.i];x.classList.toggle("sel",!!d&&d.id==f.id)})}
-// Carte « À encaisser » et pastilles dans la liste des documents (rangée en dossiers : data-i = place dans DOCS)
+// Carte « À encaisser » et pastilles dans la liste des documents (rangée en dossiers : data-i = place dans DOCS)
 function pastillesPaiement(){document.querySelectorAll("#dl .item").forEach(function(x){var d=DOCS[+x.dataset.i],s=d&&SUIVI[d.id],sm=x.querySelector("small"),old=x.querySelector(".pay-t");if(old)old.remove();if(!s||!sm)return;var et=etatPaiement(s);sm.insertAdjacentHTML("beforeend",' <span class="pay-t '+et.c+'">'+(et.c=="ok"?"payée":et.c=="retard"?"en retard":"à payer")+'</span>')})}
 async function resumePaiements(){var c=$("paie");if(!E||!c)return;var r=await SB.from("suivi_factures").select("id,numero,reste,echeance,client_nom,type_facture,situation_numero,retenue_reste,liberation,devis_origine").eq("entreprise_id",E.id).order("echeance");
  var l=(r.data||[]).map(nombres);SUIVI={};l.forEach(function(s){SUIVI[s.id]=s});
@@ -55,6 +55,6 @@ async function resumePaiements(){var c=$("paie");if(!E||!c)return;var r=await SB
   +libs.map(function(g){var d=DOCS.find(function(x){return x.id==g.id});return'<div class="item"><span>🔔 Retenue libérable'+(d?' · devis '+esc(d.numero):'')+'<br><small>'+esc(g.cli||"Sans client")+' · '+eur(g.m)+' · depuis le '+dFr(g.lib)+'</small></span><button class="chip" type="button" data-pv="'+g.id+'">Voir</button></div>'}).join(""):'';
  var ap=l.filter(function(s){return s.reste>0.005}),tot=ap.reduce(function(a,s){return rd(a+s.reste)},0),ret=ap.filter(function(s){return joursRetard(s)}),totR=ret.reduce(function(a,s){return rd(a+s.reste)},0);
  c.innerHTML='<h2>À encaisser</h2>'+(ap.length?'<div class="sv-l"><div><span>Reste à encaisser ('+ap.length+' facture'+(ap.length>1?"s":"")+')</span><b>'+eur(tot)+'</b></div>'+(ret.length?'<div class="retard"><span>Dont en retard ('+ret.length+')</span><b>'+eur(totR)+'</b></div>':'')+'</div>'
-  +'<div id="paie_l">'+ap.map(function(s){var et=etatPaiement(s);return'<div class="item"><span>'+esc(nomDoc(Object.assign({type:"facture"},s)))+'<br><small>'+esc(s.client_nom||"Sans client")+' · '+eur(s.reste)+' · <span class="pay-t '+et.c+'">'+esc(et.t.replace(/^⏰ |^✅ /,""))+'</span></small></span><button class="chip" type="button" data-pv="'+s.id+'">Voir</button></div>'}).join("")+'</div>':'<p class="note">✅ Toutes vos factures émises sont payées.</p>')+hRT;
+  +'<div id="paie_l">'+ap.map(function(s){var et=etatPaiement(s);return'<div class="item"><span>'+esc(nomDoc(Object.assign({type:"facture"},s)))+'<br><small>'+esc(s.client_nom||"Sans client")+' · '+eur(s.reste)+'<br><span class="pay-t '+et.c+'">'+esc(et.t.replace(/^⏰ |^✅ /,""))+'</span></small></span><button class="chip" type="button" data-pv="'+s.id+'">Voir</button></div>'}).join("")+'</div>':'<p class="note">✅ Toutes vos factures émises sont payées.</p>')+hRT;
  c.hidden=false}
 $("paie").onclick=function(e){var id=e.target.dataset.pv;if(!id)return;var i=DOCS.findIndex(function(d){return d.id==id});if(i>-1)voirDoc(i)};

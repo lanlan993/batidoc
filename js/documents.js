@@ -6,16 +6,16 @@ nextNum=function(){return""};
 var TYPES={devis:"Devis",facture:"Facture",avoir:"Avoir"};
 function nomDoc(d){if(d.type=="devis"&&d.avenant_numero)return"Avenant "+d.numero;var b=d.type=="facture"&&d.type_facture=="acompte"?"Facture d’acompte":d.type=="facture"&&d.type_facture=="situation"?"Situation n° "+(d.situation_numero||1):d.type=="facture"&&d.type_facture=="solde"?"Facture de solde":TYPES[d.type];return b+(/^BR-/.test(d.numero)?(d.type=="facture"?" (à émettre)":" (brouillon)"):" "+d.numero)}
 function numBrouillon(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r="BR-";for(var i=0;i<12;i++)r+=c[Math.floor(Math.random()*c.length)];return r}
-// Dossiers de « Mes documents » (choix de l'utilisateur, 19/12/2026) :
-// « Devis » en 3 groupes : Brouillon, Envoyé (ou lien de signature en cours), Accepté (+ Refusé s'il y en a).
-// « Factures » : un devis ACCEPTÉ (signé en ligne ou accepté à la main), ou qui a déjà une facture, rangé PAR CHANTIER :
+// Dossiers de « Mes documents » (choix de l'utilisateur, 19/12/2026) :
+// « Devis » en 3 groupes : Brouillon, Envoyé (ou lien de signature en cours), Accepté (+ Refusé s'il y en a).
+// « Factures » : un devis ACCEPTÉ (signé en ligne ou accepté à la main), ou qui a déjà une facture, rangé PAR CHANTIER :
 // le devis, puis dessous (↳) ses factures, avenants et avoirs, du plus ancien au plus récent. Un devis accepté est aux deux endroits.
 // DLF = dossier ouvert, gardé pour la session. Chaque ligne porte data-i = place dans DOCS.
 var DLF=sessionStorage.getItem("bd_dlf")||"devis",DVX=-1;
 function lienEnCours(d){return(d.signatures_devis||[]).some(function(x){return x.statut=="en_attente"&&(!x.expire_le||new Date(x.expire_le)>new Date())})}
 function devisSeul(d){return d.type=="devis"&&!d.avenant_numero&&!d.avenant_de}
 // Choix de l'utilisateur (19/12/2026) : un devis accepté devient une facture (préparée par la base, `facture_auto`) ;
-// le dossier « Factures » ne montre plus de ligne « Devis » : factures, avoirs et avenants rangés sous le nom du chantier.
+// le dossier « Factures » ne montre plus de ligne « Devis » : factures, avoirs et avenants rangés sous le nom du chantier.
 function dans(d,k){return devisSeul(d)?k=="devis":k=="factures"}
 function dossierDe(d){return devisSeul(d)?"devis":"factures"}
 function groupeDevis(d){return d.statut=="accepte"?"acc":d.statut=="refuse"?"ref":(d.statut=="envoye"||lienEnCours(d))?"env":"bro"}
@@ -40,11 +40,11 @@ function listeDocs(){var nb={devis:0,factures:0};if(DLF!="devis"&&DLF!="factures
 $("dl_f").onclick=function(e){var b=e.target.closest("[data-dlf]");if(b)ouvrirClasseur(b.dataset.dlf)};
 docs=async function(){
  if(!E){$("dl").innerHTML="";$("dl_f").innerHTML="";return}
- var r=await SB.from("documents").select("id,type,numero,statut,total_ttc,type_facture,situation_numero,avenant_numero,avenant_de,avenant_depuis,devis_origine,facture_origine,facture_auto,created_at,clients(nom),chantiers(nom),signatures_devis(statut,expire_le)").eq("entreprise_id",E.id).order("created_at",{ascending:false}).limit(300);
+ var r=await SB.from("documents").select("id,type,numero,statut,total_ttc,type_facture,situation_numero,avenant_numero,avenant_de,avenant_depuis,devis_origine,facture_origine,facture_auto,created_at,envoye_le,clients(nom),chantiers(nom),signatures_devis(statut,expire_le)").eq("entreprise_id",E.id).order("created_at",{ascending:false}).limit(300);
  DOCS=r.data||[];var fac={};DOCS.forEach(function(d){if(d.type=="facture"&&d.devis_origine)fac[d.devis_origine]=1});DOCS.forEach(function(d){d._fac=!!fac[d.id]});
  if(typeof bienDemarrer=="function")bienDemarrer();
  DVX=DOCS.findIndex(function(d){return d.id==DVI});if(DVX>-1&&!CLASSEURS_EXT[DLF]&&!dans(DOCS[DVX],DLF)){DLF=dossierDe(DOCS[DVX]);sessionStorage.setItem("bd_dlf",DLF)}
- listeDocs();if(typeof resumePaiements=="function")await resumePaiements()};
+ listeDocs();if(typeof resumePaiements=="function")await resumePaiements();if(typeof rappels=="function")rappels()};
 async function ens(t,nom,x){var q=await SB.from(t).select("id").eq("entreprise_id",E.id).eq("nom",nom).limit(1);if(q.data&&q.data[0])return q.data[0].id;var n=await SB.from(t).insert(Object.assign({entreprise_id:E.id,nom:nom},x||{})).select("id").single();return n.data&&n.data.id}
 function svR(t){var b=$("sv");b.textContent=t;setTimeout(function(){b.textContent="Enregistrer ce document"},2500)}
 $("sv").onclick=async function(){
@@ -68,7 +68,7 @@ $("sv").onclick=async function(){
  await SB.from("lignes_document").delete().eq("document_id",r.data.id);
  if(L.length)await SB.from("lignes_document").insert(L.map(function(l,i){return{document_id:r.data.id,position:i,designation:l.l,unite:l.t?"":l.u,quantite:l.t?0:l.q,prix_unitaire:l.t?0:l.p,avancement:l.t||l.a==null?null:l.a,deja_facture:l.t||l.a==null?null:(l.df||0),titre:!!l.t,source_avenant:t=="facture"&&l.av||null}}));
  await docs();tot();b.textContent="Enregistré ✓";setTimeout(function(){b.textContent="Enregistrer ce document"},1500);return true};
-// Mes documents : « Voir » affiche le document ici même ; « Modifier » l'ouvre dans l'éditeur.
+// Mes documents : « Voir » affiche le document ici même ; « Modifier » l'ouvre dans l'éditeur.
 var DVF=null,DVI=null;
 function chargerDoc(f){$("type").value=TYPES[f.type];$("num").value=/^BR-/.test(f.numero)?"":f.numero;$("cli").value=f.clients?f.clients.nom:"";$("cha").value=f.chantiers?f.chantiers.nom:"";$("terr").selectedIndex=Math.max(0,TERR.indexOf(f.territoire));$("tva").value=String(+f.taux_tva);$("rem").value=+f.remise_pct;$("aco").value=+f.acompte_pct;$("notes").value=f.notes||"";$("cadr").value=(f.clients&&f.clients.adresse)||"";$("csiren").value=(f.clients&&f.clients.siren)||"";$("nat").value=f.nature_operation||"services";$("trav").value=f.periode_travaux||"";$("delai").value=String(f.delai_paiement==null?30:f.delai_paiement);$("val").value=String(f.validite_jours||30);$("dch_sans").checked=!!f.dechets_sans;$("alq").checked=!!f.autoliquidation;$("dch_q").value=f.dechets_quantite||"";$("dch_tri").value=f.dechets_tri||"";$("dch_col").value=f.dechets_collecte||"";$("dch_cout").value=f.dechets_cout==null?"":String(+f.dechets_cout);$("rg").value=String(+f.retenue_pct||0);$("acd").value=String(+f.acompte_deduit||0);DATEDOC=f.date_emission?f.date_emission+"T12:00:00":(f.created_at||null);LK=f.type!="devis"&&f.statut!="brouillon";SIGN=f.type=="devis"&&(f.signatures_devis||[]).filter(function(s){return s.statut=="signe"})[0]||null;
  CUR={id:f.id,type:f.type,num:$("num").value,orig:f.facture_origine||null,origNum:f.origine&&f.origine.numero,origDate:f.origine&&f.origine.date_emission,tf:f.type_facture||"normale",dev:f.devis_origine||null,devNum:f.devis&&f.devis.numero,devDate:f.devis&&f.devis.created_at,sit:f.situation_numero,avDe:f.avenant_de||null,avN:f.avenant_numero,avNum:f.parent&&f.parent.numero,avDate:f.parent&&f.parent.created_at,avBase:f.parent?+f.parent.total_ht:0,avPrev:f.avPrev||0,avF:f.avenant_depuis||null,avFNum:f.depuis&&f.depuis.numero};
@@ -78,40 +78,44 @@ function remettreEditeur(o){["type","num","cli","cha","tva","rem","aco","notes",
 function fermerDoc(){DVF=null;DVI=null;DVX=-1;$("dv").hidden=true;$("dv_delc").hidden=true;$("dv_msg").textContent="";document.querySelectorAll("#dl .item").forEach(function(x){x.classList.remove("sel")})}
 async function voirDoc(i){var f=(await SB.from("documents").select("*,clients(nom,email,telephone,adresse,siren),chantiers(nom),lignes_document(*),origine:facture_origine(numero,date_emission),devis:devis_origine(numero,created_at),parent:avenant_de(numero,created_at,total_ht),depuis:avenant_depuis(numero,date_emission),signatures_devis(statut,signe_le,signataire,signature_image,empreinte,expire_le)").eq("id",DOCS[i].id).single()).data;if(!f)return;
  if(f.avenant_de){var pv=await SB.from("documents").select("total_ht").eq("avenant_de",f.avenant_de).lt("avenant_numero",f.avenant_numero).neq("statut","refuse");f.avPrev=(pv.data||[]).reduce(function(a,x){return rd(a+(+x.total_ht))},0)}
- var avant=etatEditeur();chargerDoc(f);lines();var html=$("sheet").innerHTML,mq=MQ.slice();remettreEditeur(avant);$("dv_mq").hidden=!mq.length;var bl0=f.type!="devis"&&f.statut!="brouillon";$("dv_mq").textContent=mq.length?(bl0?"Manque sur ce document émis : "+mq.join(", ")+". Il ne peut plus être modifié : complétez « Mon entreprise » pour les prochains documents.":"À compléter pour un document conforme : "+mq.join(", ")+". Touchez « Modifier » (ou « Mon entreprise ») pour les ajouter."):"";
+ var avant=etatEditeur();chargerDoc(f);lines();var html=$("sheet").innerHTML,mq=MQ.slice();remettreEditeur(avant);$("dv_mq").hidden=!mq.length;var bl0=f.type!="devis"&&f.statut!="brouillon";$("dv_mq").textContent=mq.length?(bl0?"Manque sur ce document émis : "+mq.join(", ")+". Il ne peut plus être modifié : complétez « Mon entreprise » pour les prochains documents.":"À compléter pour un document conforme : "+mq.join(", ")+". Touchez « Modifier » (ou « Mon entreprise ») pour les ajouter."):"";
  var bloque=f.type!="devis"&&f.statut!="brouillon";
- DVF=f;DVI=DOCS[i].id;$("dv_t").textContent=nomDoc(f);$("dv_s").innerHTML=html;$("dv_mod").hidden=bloque||(f.type=="devis"&&f.statut=="accepte");$("dv_del").hidden=bloque||(f.type=="devis"&&f.statut=="accepte");$("dv_delc").hidden=true;$("dv_msg").textContent=f.type=="facture"&&f.statut=="brouillon"&&f.facture_auto?"Facture préparée automatiquement à l’acceptation du devis"+(f.devis?" "+f.devis.numero:"")+". Vérifiez-la (« Modifier »), puis émettez-la : elle recevra alors son numéro.":"";$("dv_lk").hidden=!bloque;$("dv_av").hidden=!(f.type=="facture"&&bloque);$("dv_em").hidden=!((f.type=="facture"||f.type=="avoir")&&f.statut=="brouillon");$("dv_em").dataset.c="";$("dv_em").textContent=f.type=="avoir"?"Émettre l’avoir":"Émettre la facture";$("dv").hidden=false;if(typeof preparerPartage=="function")preparerPartage();if(typeof suiviDevis=="function")suiviDevis(f);if(typeof signatureDevis=="function")signatureDevis(f);if(typeof paiementFacture=="function")paiementFacture(f);if(typeof cadreEtat=="function")cadreEtat(f);if(typeof avenantsFacture=="function")avenantsFacture(f);
+ DVF=f;DVI=DOCS[i].id;$("dv_t").textContent=nomDoc(f);$("dv_s").innerHTML=html;$("dv_mod").hidden=bloque||(f.type=="devis"&&f.statut=="accepte");$("dv_del").hidden=bloque||(f.type=="devis"&&f.statut=="accepte");$("dv_delc").hidden=true;$("dv_msg").textContent=f.type=="facture"&&f.statut=="brouillon"&&f.facture_auto?"Facture préparée automatiquement à l’acceptation du devis"+(f.devis?" "+f.devis.numero:"")+". Vérifiez-la (« Modifier »), puis émettez-la : elle recevra alors son numéro.":"";$("dv_lk").hidden=!bloque;$("dv_av").hidden=!(f.type=="facture"&&bloque);$("dv_dup").hidden=!(f.type=="devis"&&!f.avenant_de);$("dv_em").hidden=!((f.type=="facture"||f.type=="avoir")&&f.statut=="brouillon");$("dv_em").dataset.c="";$("dv_em").textContent=f.type=="avoir"?"Émettre l’avoir":"Émettre la facture";$("dv").hidden=false;if(typeof preparerPartage=="function")preparerPartage();if(typeof suiviDevis=="function")suiviDevis(f);if(typeof signatureDevis=="function")signatureDevis(f);if(typeof paiementFacture=="function")paiementFacture(f);if(typeof cadreEtat=="function")cadreEtat(f);if(typeof avenantsFacture=="function")avenantsFacture(f);
  DVX=i;if(!dans(DOCS[i],DLF))ouvrirClasseur(dossierDe(DOCS[i]));else document.querySelectorAll("#dl .item").forEach(function(x){x.classList.toggle("sel",x.dataset.i==i)});$("dv").scrollIntoView({behavior:"smooth",block:"start"})}
 $("dl").onclick=async function(e){
  var o=e.target.dataset.o,r=e.target.dataset.r;
  if(o!=null)voirDoc(+o);
  };
 // Suppression (choix de l'utilisateur, 19/12/2026) : plus de croix dans la liste, trop facile d'effacer par erreur.
-// Bouton « Supprimer » dans le document affiché, puis confirmation « Oui, supprimer » / « Annuler ».
-$("dv_del").onclick=function(){if(!DVF)return;$("dv_delt").textContent="Supprimer définitivement « "+nomDoc(DVF)+" » ? Il ne pourra pas être récupéré.";$("dv_delc").hidden=false;$("dv_delc").scrollIntoView({block:"center"})};
+// Bouton « Supprimer » dans le document affiché, puis confirmation « Oui, supprimer » / « Annuler ».
+$("dv_del").onclick=function(){if(!DVF)return;$("dv_delt").textContent="Supprimer définitivement « "+nomDoc(DVF)+" » ? Il ne pourra pas être récupéré.";$("dv_delc").hidden=false;$("dv_delc").scrollIntoView({block:"center"})};
 $("dv_deln").onclick=function(){$("dv_delc").hidden=true};
 $("dv_delok").onclick=async function(){if(!DVF)return;var b=this,id=DVF.id;b.disabled=true;var x=await SB.from("documents").delete().eq("id",id);b.disabled=false;
  if(x.error){var m=x.error.message;$("dv_delc").hidden=true;$("dv_msg").textContent=/devis_signe/.test(m)?"Ce devis est signé : il ne peut pas être supprimé.":/avenant_facture/.test(m)?"Cet avenant est déjà facturé : il ne peut pas être supprimé.":/foreign key|violates/i.test(m)?"Ce devis a déjà des factures ou des avenants : il ne peut pas être supprimé.":/émise/.test(m)?"Une facture émise ne peut pas être supprimée : faites un avoir.":"La suppression n’a pas marché, réessayez.";return}
  fermerDoc();await docs()};
-// « Modifier » : on reste dans « Mes documents » et on modifie sur place.
-// Le brouillon de « Nouveau document » est mis de côté puis remis à la fin.
+// « Modifier » : on reste dans « Mes documents » et on modifie sur place.
+// Le brouillon de « Nouveau document » est mis de côté puis remis à la fin.
 var ED_AVANT=null,ED_ID=null;
 function editerSurPlace(titre,prep){if(!DVF)return;ED_AVANT=etatEditeur();ED_ID=DVI;chargerDoc(DVF);if(prep)prep(DVF);emR();lines();$("ed_t").textContent=titre;fermerDoc();EDIT=true;ongletEspace("docs");scrollTo({top:0,behavior:"smooth"})}
 $("dv_mod").onclick=function(){editerSurPlace("Modifier : "+$("dv_t").textContent);if(CUR&&CUR.type=="facture"&&typeof titreFacture=="function")titreFacture()};
-// « Faire un avoir » : copie de la facture émise, à ajuster (avoir partiel possible), puis à émettre.
+// « Faire un avoir » : copie de la facture émise, à ajuster (avoir partiel possible), puis à émettre.
 $("dv_av").onclick=function(){editerSurPlace("Avoir sur la facture "+(DVF&&DVF.numero),function(f){$("type").value="Avoir";$("num").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;CUR={type:"avoir",orig:f.id,origNum:f.numero,origDate:f.date_emission};
  L=L.map(function(l){return l.a!=null?{l:l.l+" (avancement "+String(l.a).replace(".",",")+" %)",u:"forfait",q:1,p:mtl(l)}:l}).filter(function(l){return!(l.u=="forfait"&&l.q==1&&!l.p)})})};
-// « Facturer ce devis » : nouvelle facture en brouillon dans « Nouveau document », le devis reste tel quel.
+// « Facturer ce devis » : nouvelle facture en brouillon dans « Nouveau document », le devis reste tel quel.
 $("type").onchange=function(){var t=$("type").value.toLowerCase();if(CUR&&CUR.type!=t){CUR=null;LK=false;DATEDOC=null}$("num").value=(CUR&&CUR.num)||"";emR()};
 async function finirEdition(rouvrir){if(!EDIT)return;EDIT=false;if(ED_AVANT)remettreEditeur(ED_AVANT);ED_AVANT=null;var id=ED_ID;ED_ID=null;
  if(rouvrir){ongletEspace("docs");await docs();var i=DOCS.findIndex(function(d){return d.id==id});if(i>-1)voirDoc(i)}}
 $("ed_x").onclick=function(){finirEdition(true)};
+// Dupliquer un devis (19/12/2026) : copie à ajuster sur place (client, prestations), enregistrée comme un nouveau devis avec son propre numéro.
+// Rien n'est créé tant qu'on n'a pas touché « Enregistrer » ; « ← Terminer » sans enregistrer revient au devis d'origine.
+$("dv_dup").onclick=function(){if(!DVF||DVF.type!="devis")return;var n=DVF.numero;editerSurPlace("Copie du devis "+n+" : changez ce qu’il faut, puis « Enregistrer »",function(){$("num").value="";LK=false;DATEDOC=null;SIGN=null;CUR={type:"devis"};
+ L=L.map(function(l){var c=Object.assign({},l);delete c.a;delete c.df;delete c.av;return c})})};
 $("dv_x").onclick=fermerDoc;
-// « Émettre » directement depuis la facture affichée (brouillon) : 2 touches, numéro définitif donné par la base
+// « Émettre » directement depuis la facture affichée (brouillon) : 2 touches, numéro définitif donné par la base
 $("dv_em").onclick=async function(){var b=$("dv_em"),f=DVF;if(!f)return;
  if(b.dataset.c!="1"){b.dataset.c="1";b.textContent="Confirmer : numéro définitif, plus modifiable";return}
  b.dataset.c="";b.disabled=true;b.textContent="Émission…";var r=await SB.rpc("emettre_document",{p_doc:f.id});b.disabled=false;
- if(r.error){var m=r.error.message;b.textContent=f.type=="avoir"?"Émettre l’avoir":"Émettre la facture";$("dv_msg").textContent=/document_vide/.test(m)?"Ajoutez au moins une ligne (« Modifier »).":/avoir_trop_eleve/.test(m)?"Montant supérieur au reste de la facture.":/deja_emise/.test(m)?"Déjà émis.":/abonnement_inactif/.test(m)?"Abonnement requis.":"Erreur, réessayez.";return}
+ if(r.error){var m=r.error.message;b.textContent=f.type=="avoir"?"Émettre l’avoir":"Émettre la facture";$("dv_msg").textContent=/document_vide/.test(m)?"Ajoutez au moins une ligne (« Modifier »).":/avoir_trop_eleve/.test(m)?"Montant supérieur au reste de la facture.":/deja_emise/.test(m)?"Déjà émis.":/abonnement_inactif/.test(m)?"Abonnement requis.":"Erreur, réessayez.";return}
  await docs();var i=DOCS.findIndex(function(d){return d.id==f.id});if(i>-1)await voirDoc(i);$("dv_msg").textContent=(f.type=="avoir"?"Avoir émis 🔒 ":"Facture émise 🔒 ")+r.data};
 $("nw").addEventListener("click",function(){LK=false;CUR=null;$("rg").value="0";$("acd").value="0";$("notes").value="";if($("type").value!="Devis")$("type").value="Devis";$("num").value="";emR();tot()});
 var emT;function emR(){clearTimeout(emT);var b=$("em"),av=$("type").value=="Avoir";b.dataset.c="";b.textContent=av?"Émettre l’avoir":"Émettre la facture";b.hidden=$("type").value=="Devis";$("type").disabled=$("type").value!="Devis"&&!!CUR;$("type_i").hidden=$("type").value!="Devis"||!!(CUR&&CUR.avDe);$("num").placeholder=$("type").value=="Devis"?"Attribué à l’enregistrement":"Attribué à l’émission"}

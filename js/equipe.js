@@ -9,7 +9,7 @@ async function invitationVue(){var b=$("c_inv");if(!b)return;
  $("c_nl").textContent="Votre prénom et nom";$("c_nom").placeholder="Prénom et nom";$("c_nom").setAttribute("autocomplete","name");
  b.textContent="Invitation en cours de vérification…";
  var r=await SB.rpc("infos_invitation",{p_code:INV}),d=r.data;
- b.textContent=!d?"Ce lien d’invitation est inconnu. Demandez un nouveau lien à votre patron.":!d.valide?"Ce lien d’invitation a expiré ou a déjà servi. Demandez un nouveau lien à votre patron.":"Vous êtes invité à rejoindre l’équipe de « "+d.entreprise+" » sur BatiDoc. Créez votre compte ci-dessous (ou connectez-vous si vous en avez déjà un)."}
+ b.textContent=!d?"Ce lien d’invitation est inconnu. Demandez un nouveau lien à votre patron.":!d.valide?"Ce lien d’invitation a expiré ou a déjà servi. Demandez un nouveau lien à votre patron.":"Vous êtes invité à rejoindre l’équipe de « "+d.entreprise+" » sur BatiDoc. Créez votre compte ci-dessous (ou connectez-vous si vous en avez déjà un)."}
 function lienInvitation(c){return location.origin+location.pathname+"?invitation="+encodeURIComponent(c)}
 function texteInvitation(c){return"Bonjour, je vous invite à rejoindre l’équipe "+((E&&E.nom)||"")+" sur BatiDoc pour nos devis et factures. Créez votre compte avec ce lien (valable 7 jours) : "+lienInvitation(c)}
 function dateCourte(d){return new Date(d).toLocaleDateString("fr-FR")}

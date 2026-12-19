@@ -451,18 +451,22 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await voir('D-2026-001');
   await expect(page.locator('#dv_suivi')).toContainText(/situation n° 1\)\s*500,00/);
   // Facture de solde : tout à 100 %, reste des acomptes déduit, même retenue
+  // Choix de l'utilisateur : la facture de solde sort directement (enregistrée puis affichée)
   await page.click('[data-sv="finale"]');
-  await expect(page.locator('#tf_i')).toContainText('Facture de solde');
+  await expect(page.locator('#dv_t')).toHaveText('Facture de solde (à émettre)', { timeout: 15_000 });
+  await expect(page.locator('#ed')).toBeHidden();
+  await expect(page.locator('#dv_msg')).toContainText('Facture de solde prête');
+  await expect(page.locator('#dv_s')).toContainText('Mois passé');
+  await expect(page.locator('#dv_s')).toContainText(/Retenue de garantie 5 %/);
+  await expect(page.locator('#dv_s')).toContainText(/Net à payer\s*642,50/);
+  // Pour la corriger avant de l'émettre : « Modifier » (acompte déduit, avancements repris)
+  await page.click('#dv_mod');
   await expect(page.locator('#acd')).toHaveValue('388.25');
   await expect(page.locator('#cat_c')).toBeHidden();
-  await expect(page.locator('#ed_t')).toHaveText('Facture de solde — facture F-2026-003 (numéro donné à l’émission)');
-  await expect(page.locator('#lines .line.sit').first()).toContainText('Mois passé');
-  await expect(page.locator('#lines .line.sit').first().locator('input[readonly]').first()).toHaveValue('50 %');
   await expect(page.locator('#lm1')).toHaveValue('50');
   await expect(page.locator('#la1')).toHaveValue('100');
   await expect(page.locator('#rg')).toHaveValue('5');
   await expect(page.locator('#ht')).toHaveText(/1\s000,00/);
-  await expect(page.locator('#sheet')).toContainText(/Net à payer\s*642,50/);
   await emettre();
   await expect(page.locator('#ed')).toBeHidden({ timeout: 15_000 });
   await expect(page.locator('#dv_t')).toHaveText('Facture de solde F-2026-003');
@@ -598,8 +602,9 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   // Solde : le reste du devis (500 €), l'avenant est déjà facturé à 100 %
   await voir('Devis D-2026-001');
   await page.click('[data-sv="finale"]');
-  await expect(page.locator('#ht')).toHaveText(/500,00/);
-  await emettre();
+  await expect(page.locator('#dv_t')).toHaveText('Facture de solde (à émettre)', { timeout: 15_000 });
+  await expect(page.locator('#dv_s')).toContainText(/Total HT\s*500,00/);
+  await page.click('#dv_em'); await page.click('#dv_em');
   await expect(page.locator('#dv_t')).toHaveText('Facture de solde F-2026-003', { timeout: 15_000 });
   // Avenant n° 2 depuis la facture de solde, puis « Facturer l'avenant » dans la facture
   await avenant(2, 'F-2026-003');
@@ -611,9 +616,9 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   await expect(page.locator('#dv_t')).toHaveText('Facture de solde F-2026-003');
   await expect(page.locator('#dv_avn')).toContainText('Avenant n° 2 · à facturer');
   await page.click('[data-sa="facturer"]');
-  await expect(page.locator('#ed')).toBeVisible();
-  await expect(page.locator('#ht')).toHaveText(/80,00/);
-  await emettre();
+  await expect(page.locator('#dv_t')).toHaveText('Facture (à émettre)', { timeout: 15_000 });
+  await expect(page.locator('#dv_s')).toContainText(/Total HT\s*80,00/);
+  await page.click('#dv_em'); await page.click('#dv_em');
   await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-004', { timeout: 15_000 });
   await expect(page.locator('#dv_avn [data-sa="facturer"]')).toHaveCount(0);
   await voir('Devis D-2026-001');
@@ -786,7 +791,7 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   await expect(sy).toContainText('Reste à encaisser');
   await expect(sy).toContainText(/Dépenses HT\s*0,00/);
   await expect(rt.locator('input')).toHaveCount(0);
-  await expect(rt.locator('[data-rt]')).toContainText(/devis 2\s000,00.*facturé 1\s500,00.*encaissé 0,00/s);
+  await expect(rt.locator('[data-rt]')).toContainText(/Devis\s2\s000,00.*Facturé\s1\s500,00.*encaissé\s0,00/s);
   await rt.locator('[data-rt]').click();
   await expect(rt.locator('h2')).toHaveText('Villa Rentable');
   await expect(rt).toContainText(/Devis HT\s*2\s000,00/);
@@ -1127,4 +1132,53 @@ test('formule Équipe : invitation par lien, employé, droits, retrait, 5 places
   expect(await page.evaluate(async () => (await SB.rpc('creer_invitation', { p_entreprise: E.id })).error?.message || '')).toContain('equipe_complete');
   await page.locator('#eq [data-an]').first().click();
   await expect(page.locator('#eq [data-inv]')).toHaveCount(1);
+});
+
+test('dupliquer un devis ; rappels « À faire » : devis sans réponse, facture à émettre, pastille de l’onglet', async ({ page }) => {
+  test.setTimeout(120_000);
+  await inscrire(page, 'ent', 'Entreprise Test Claude');
+  await page.click('#es_tabs [data-es="doc"]'); await page.click('#nw');
+  await page.fill('#cli', 'Client Original'); await page.click('#free'); await page.fill('[data-p="0"]', '200');
+  await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
+  await dossier(page, 'devis');
+  await page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-o]').click();
+  // Dupliquer : copie ajustée sur place, enregistrée comme un nouveau devis ; l'original ne change pas
+  await page.click('#dv_dup');
+  await expect(page.locator('#ed')).toBeVisible();
+  await expect(page.locator('#ed_t')).toContainText('Copie du devis D-2026-001');
+  await expect(page.locator('#num')).toHaveValue('');
+  await expect(page.locator('#ht')).toHaveText(/200,00/);
+  // Le client d'origine est repris (liste « Client ») : on en choisit un autre
+  await expect(page.locator('#cli_s option:checked')).toHaveText('Client Original');
+  await page.selectOption('#cli_s', ''); await page.fill('#cli', 'Client Copie');
+  await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
+  await expect(page.locator('#num')).toHaveValue('D-2026-002');
+  await page.click('#ed_x');
+  await expect(page.locator('#dv_t')).toHaveText('Devis D-2026-002', { timeout: 15_000 });
+  await expect(page.locator('#dv_s')).toContainText('Client Copie');
+  await expect(page.locator('#dl')).toContainText('Client Original');
+  await expect(page.locator('#rap')).toBeHidden();
+  // Devis envoyé il y a 20 jours sans réponse : rappel, pastille, message de relance
+  await page.click('[data-et="env"]');
+  await expect(page.locator('#dv_etat')).toContainText('Envoyé au client');
+  const e = await page.evaluate(async () => { const d = new Date(); d.setDate(d.getDate() - 20);
+    const r = await SB.from('documents').update({ envoye_le: d.toISOString() }).eq('id', DVI); await docs(); return r.error?.message || ''; });
+  expect(e).toBe('');
+  await expect(page.locator('#rap')).toContainText('Devis D-2026-002 : sans réponse depuis 20 jours');
+  await expect(page.locator('#es_tabs [data-es="docs"] .bdg')).toHaveText('1');
+  await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); navigator.clipboard.writeText = async t => { window._copie = t; }; });
+  await page.click('#rap [data-rp="msg"]');
+  await expect(page.locator('#rap_m')).toContainText('Message de relance copié');
+  expect(await page.evaluate(() => window._copie)).toContain('devis n° D-2026-002');
+  // Devis accepté : le rappel du devis disparaît, la facture préparée est « à émettre »
+  await page.click('#rap [data-rp="voir"]');
+  await expect(page.locator('#dv_t')).toHaveText('Devis D-2026-002');
+  await accepter(page, true);
+  await expect(page.locator('#rap')).toContainText('Facture (à émettre) : à vérifier et émettre');
+  await expect(page.locator('#rap')).not.toContainText('sans réponse');
+  await page.click('#rap [data-rp="voir"]');
+  await page.click('#dv_em'); await page.click('#dv_em');
+  await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001', { timeout: 15_000 });
+  await expect(page.locator('#rap')).toBeHidden();
+  await expect(page.locator('#es_tabs [data-es="docs"] .bdg')).toBeHidden();
 });

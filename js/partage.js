@@ -1,4 +1,4 @@
-// BatiDoc — « Mes documents » : télécharger le document en PDF, l'envoyer par e-mail ou par WhatsApp.
+// BatiDoc — « Mes documents » : télécharger le document en PDF, l'envoyer par e-mail ou par WhatsApp.
 // Le PDF est fabriqué dans le navigateur (bibliothèque html2pdf chargée seulement au premier usage).
 // Sur téléphone, l'envoi ouvre le menu de partage avec le PDF joint ; sur ordinateur, le PDF est
 // téléchargé puis la messagerie ou WhatsApp s'ouvre avec un message prêt.
@@ -27,7 +27,7 @@ function telWa(t){var d=String(t||"").replace(/\D/g,"");if(d.slice(0,2)=="00")d=
  if(d.length==10&&d[0]=="0"){var m={"0590":"590","0690":"590","0691":"590","0596":"596","0696":"596","0697":"596","0594":"594","0694":"594","0262":"262","0692":"262","0693":"262","0269":"262","0639":"262"};d=(m[d.slice(0,4)]||"33")+d.slice(1)}
  return d.length>=9?d:""}
 function preparerPartage(){var ok=niveauPro(),a=ABO||{};ENV=null;PDFB=null;$("dv_env").hidden=true;pmsg("");var f=DVF||{},br=f.type!="devis"&&f.statut=="brouillon";$("dv_p").hidden=!ok||br;$("dv_pro").hidden=ok&&!br;
- if(ok&&br)$("dv_pro").textContent="Brouillon : touchez « Modifier » puis « Émettre » pour lui donner son numéro définitif avant de l’envoyer.";
+ if(ok&&br)$("dv_pro").textContent="Brouillon : touchez « Émettre » pour lui donner son numéro définitif avant de l’envoyer.";
  else if(!ok)$("dv_pro").innerHTML="Le PDF et l’envoi par e-mail ou WhatsApp sont inclus dans les formules Pro et Équipe. "+(a.stripe_subscription_id&&a.statut!="annule"?'<button class="btn o sm" type="button" data-portail="1">Changer de formule</button>':'<button class="btn o sm" type="button" data-payer="pro">Passer à Pro</button>')}
 function attente(b,t){var o=b.innerHTML;b.disabled=true;b.textContent=t;return function(){b.disabled=false;b.innerHTML=o}}
 $("dv_pdf").onclick=async function(){var fin=attente(this,"Préparation du PDF…");pmsg("");

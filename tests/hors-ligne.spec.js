@@ -658,3 +658,25 @@ test('synthèse des opérations : chiffres de la période, semaine du lundi au d
   expect(r.tout).toMatchObject({ fact: 900, dep: 250, res: 650 });
   expect([r.lundi, r.dim, r.suite, r.fin]).toEqual(['2026-12-14', '2026-12-14', '2027-01-03', '2026-02-28']);
 });
+
+test('rappels « À faire » : facture à émettre, facture en retard, devis sans réponse depuis 15 jours', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => {
+    const j = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString(); };
+    const docs = [
+      { id: 'd1', type: 'devis', statut: 'envoye', numero: 'D-2026-001', total_ttc: 1085, envoye_le: j(20), created_at: j(30), clients: { nom: 'Client A' } },
+      { id: 'd2', type: 'devis', statut: 'envoye', numero: 'D-2026-002', total_ttc: 500, envoye_le: j(3), created_at: j(30) },
+      { id: 'd3', type: 'devis', statut: 'accepte', numero: 'D-2026-003', total_ttc: 500, envoye_le: j(40), created_at: j(40) },
+      { id: 'f1', type: 'facture', statut: 'brouillon', numero: 'BR-1', type_facture: 'normale', total_ttc: 1085 }];
+    const suivi = { f2: { id: 'f2', numero: 'F-2026-001', type_facture: 'normale', reste: 300, echeance: j(5).slice(0, 10), client_nom: 'Client B' },
+      f3: { id: 'f3', numero: 'F-2026-002', type_facture: 'normale', reste: 0, echeance: j(50).slice(0, 10) } };
+    const l = listeRappels(docs, suivi);
+    E = { nom: 'Entreprise Test' };
+    return { k: l.map(x => x.k + ':' + x.id), t: l.map(x => x.t), txt: texteRelanceDevis(docs[0]) };
+  });
+  expect(r.k).toEqual(['retard:f2', 'emettre:f1', 'devis:d1']);
+  expect(r.t[0]).toContain('en retard de 5 jours');
+  expect(r.t[2]).toContain('sans réponse depuis 20 jours');
+  expect(r.txt).toContain('devis n° D-2026-001');
+  expect(r.txt).toContain('Entreprise Test');
+});

@@ -276,7 +276,8 @@ body.rat-on #rat ~ *,body.rat-on #doc_c>.row:first-of-type>div:not(:first-child)
 body.fd-on #ed,body.fd-on [data-es="edit"]{visibility:hidden}
 /* Situation de travaux saisie dans le devis (19/12/2026) */
 .sv-si h4{margin:4px 0 8px;text-align:center}
-.si-h,.si-l{display:grid;grid-template-columns:1fr 74px 74px;gap:6px;align-items:center}
+.si-h,.si-l{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;align-items:end}.si-l>span{grid-column:1/-1}
+.si-i{display:block;margin:0!important;text-align:center}.si-i small{display:block;font-size:12px;margin-bottom:2px}
 .si-h{font-size:12px;color:var(--mu);text-align:center}.si-h span:first-child{text-align:left}
 .si-l{border-top:1px solid var(--bd);padding:6px 0;text-align:left}.si-l small{color:var(--mu)}.si-l input{margin:0;text-align:center}
 .si-t{font-weight:700;margin:10px 0 2px;text-align:left}
@@ -301,3 +302,13 @@ input+label,select+label,textarea+label,.row+label,.row+.row,.cgu+label{margin-t
 .btn,.chip{transition:transform .08s ease,background-color .15s ease,opacity .15s ease}
 .btn:active,.chip:active{transform:scale(.97);opacity:.9}
 @media(prefers-reduced-motion:reduce){.btn,.chip{transition:none}.btn:active,.chip:active{transform:none}}
+/* Rappels (19/12/2026) : pastille du nombre de choses à faire sur l'onglet « Mes documents », carte « À faire » */
+#es_tabs .bdg{display:inline-block;min-width:18px;height:18px;line-height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:#c0392b;color:#fff;font-size:11px;font-weight:700;text-align:center;vertical-align:1px}
+#es_tabs .bdg[hidden]{display:none}
+#rap .item{gap:8px}#rap .rap-retard small{color:inherit}
+#rap .item .cl-b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+/* Relecture téléphone du 19/12/2026 (2) : désignation des lignes en entier (plus coupée par les flèches),
+   flèches et croix plus grandes au doigt ; guillemets jamais seuls en début de ligne (espaces insécables dans les textes) */
+@media (min-width:361px) and (max-width:520px){.line:not(.sit)>.row{display:grid;grid-template-columns:.8fr 1fr 1.3fr;gap:8px}.line:not(.sit)>.row>*{margin-bottom:0;min-width:0}.line:not(.sit)>.row input{padding-left:8px;padding-right:8px}.line:not(.sit)>.row label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:520px){.line .t{flex-wrap:wrap;gap:6px}.line .t>input{flex:1 1 100%}.line .t .mv,.line .t .x{height:34px;min-width:40px;margin-left:0}.line .t>button:first-of-type{margin-left:auto}}
+#rap_m:empty{display:none}

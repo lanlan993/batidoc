@@ -1,5 +1,5 @@
 // BatiDoc — facture électronique, format Factur-X (profil EN 16931).
-// Le PDF d'une facture ou d'un avoir ÉMIS contient un fichier « factur-x.xml » (norme CII) que les logiciels
+// Le PDF d'une facture ou d'un avoir ÉMIS contient un fichier « factur-x.xml » (norme CII) que les logiciels
 // comptables et les plateformes agréées lisent tout seuls. Le PDF devient un PDF/A-3 (archivage).
 // Bibliothèque pdf-lib 1.17.1 (jsDelivr), chargée seulement au premier usage.
 // Si une information obligatoire manque (SIRET, n° de TVA…), on garde un PDF simple et on dit quoi compléter.
@@ -11,7 +11,7 @@ function fxN(x){return(Math.round(x*100)/100).toFixed(2)}
 function fxP(x){return String(Math.round(x*10000)/10000)}
 function fxD(d){return String(d||"").slice(0,10).replace(/-/g,"")}
 function fxPlus(d,n){var x=new Date(String(d).slice(0,10)+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
-// Adresse « 12 rue X, 97200 Fort-de-France » -> rue, code postal, ville
+// Adresse « 12 rue X, 97200 Fort-de-France » -> rue, code postal, ville
 function fxAdr(a){a=String(a||"").replace(/\s+/g," ").trim();var m=a.match(/^(.*?)[,\s]*\b(\d{5})\s+(.+)$/);
  var o=m?{l:m[1].trim(),cp:m[2],v:m[3].trim()}:{l:a,cp:"",v:""};
  return"<ram:PostalTradeAddress>"+(o.cp?"<ram:PostcodeCode>"+o.cp+"</ram:PostcodeCode>":"")+(o.l?"<ram:LineOne>"+fxEsc(o.l)+"</ram:LineOne>":"")+(o.v?"<ram:CityName>"+fxEsc(o.v)+"</ram:CityName>":"")+"<ram:CountryID>FR</ram:CountryID></ram:PostalTradeAddress>"}

@@ -1,6 +1,6 @@
-// BatiDoc — « Mon compte et mes données » : copie de mes données et suppression du compte (RGPD).
-// Carte dans « Mon entreprise » (entreprises, #cpt_e) et dans « Mes annonces » (particuliers, #cpt_p).
-// La suppression passe par la fonction serveur « supprimer-compte » (abonnement Stripe arrêté, fichiers et données effacés).
+// BatiDoc — « Mon compte et mes données » : copie de mes données et suppression du compte (RGPD).
+// Carte dans « Mon entreprise » (entreprises, #cpt_e) et dans « Mes annonces » (particuliers, #cpt_p).
+// La suppression passe par la fonction serveur « supprimer-compte » (abonnement Stripe arrêté, fichiers et données effacés).
 function carteCompte(){return'<h2>Mon compte et mes données</h2><p class="note">Compte : <b class="cp-mail"></b></p>'
  +'<div class="row"><button class="btn o sm" data-cp="export" type="button">Télécharger mes données</button><button class="btn o sm" data-cp="ouvrir" type="button">Supprimer mon compte</button></div>'
  +'<div class="cp-sup" hidden><p class="mq cp-txt"></p><label>Votre mot de passe</label><input type="password" class="cp-pw" autocomplete="current-password"><label>Pour confirmer, écrivez SUPPRIMER</label><input class="cp-ok" autocomplete="off" autocapitalize="characters">'

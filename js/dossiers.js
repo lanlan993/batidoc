@@ -29,7 +29,7 @@ function rendu(){
   if(p.categorie!=cat){if(cat)h+='</div>';cat=p.categorie;h+='<div class="card"><h2>'+esc(cat)+'</h2>'}
   h+='<div class="line"><label style="display:flex;gap:10px;align-items:flex-start;color:var(--tx);font-size:15px"><input type="checkbox" style="width:auto;margin-top:4px" data-f="'+i+'"'+(p.fait?' checked':'')+'><span><b>'+esc(p.libelle)+'</b>'+(p.obligatoire?'':' <small class="note">(selon l’avis)</small>')+'<br><small class="note">'+esc(p.aide||"")+'</small></span></label>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 0 30px">'
-  +(p.fichier_path?'<button class="chip" data-o="'+i+'">Ouvrir « '+esc(p.fichier_nom||"fichier")+' »</button><button class="chip" data-x="'+i+'">Retirer</button>':'<label class="chip" style="display:inline-block;margin:0;color:var(--tx);font-size:13px;position:relative">Joindre un fichier<input type="file" class="vh" data-u="'+i+'"></label>')
+  +(p.fichier_path?'<button class="chip" data-o="'+i+'">Ouvrir « '+esc(p.fichier_nom||"fichier")+' »</button><button class="chip" data-x="'+i+'">Retirer</button>':'<label class="chip" style="display:inline-block;margin:0;color:var(--tx);font-size:13px;position:relative">Joindre un fichier<input type="file" class="vh" data-u="'+i+'"></label>')
   +(okurl(p.url_aide)?'<a href="'+esc(p.url_aide)+'" target="_blank" rel="noopener">Modèle officiel</a>':'')
   +(p.code=="prix"?'<button class="chip" data-q="1">Créer un devis BatiDoc</button>':'')+'</div></div>'});
  if(cat)h+='</div>';
@@ -42,7 +42,7 @@ $("d_c").onchange=async function(e){var t=e.target,d=t.dataset,p,r;
  else if(d.f!=null){p=PC[+d.f];r=await SB.from("dossier_pieces").update({fait:t.checked}).eq("id",p.id);if(r.error){t.checked=!t.checked;dmsg("Non enregistré. Réessayez.");return}p.fait=t.checked;rendu()}
  else if(d.u!=null){p=PC[+d.u];var f=t.files[0];if(!f)return;
   if(f.size>10485760){t.value="";dmsg("Fichier trop lourd (10 Mo maximum).");return}
-  dmsg("Envoi de « "+f.name+" »…",1);
+  dmsg("Envoi de « "+f.name+" »…",1);
   var path=E.id+"/"+DS.id+"/"+p.code+"-"+Date.now()+"-"+f.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w.\-]+/g,"_").slice(-80),u=await SB.storage.from("dossiers").upload(path,f,{contentType:f.type||"application/octet-stream"});
   if(u.error){t.value="";dmsg("Envoi impossible. Vérifiez votre connexion et réessayez.");return}
   r=await SB.from("dossier_pieces").update({fichier_path:path,fichier_nom:f.name,fait:true}).eq("id",p.id);
@@ -50,7 +50,7 @@ $("d_c").onchange=async function(e){var t=e.target,d=t.dataset,p,r;
   p.fichier_path=path;p.fichier_nom=f.name;p.fait=true;dmsg("Fichier joint ✓");rendu()}};
 $("d_c").onclick=async function(e){var d=e.target.dataset,p,r;
  if(d.o!=null){p=PC[+d.o];var w=window.open("","_blank"),s=await SB.storage.from("dossiers").createSignedUrl(p.fichier_path,300);if(s.data&&w)w.location=s.data.signedUrl;else{if(w)w.close();dmsg("Impossible d’ouvrir le fichier.")}}
- else if(d.x!=null){p=PC[+d.x];if(!confirm("Retirer « "+(p.fichier_nom||"ce fichier")+" » du dossier ?"))return;
+ else if(d.x!=null){p=PC[+d.x];if(!confirm("Retirer « "+(p.fichier_nom||"ce fichier")+" » du dossier ?"))return;
   r=await SB.from("dossier_pieces").update({fichier_path:null,fichier_nom:null}).eq("id",p.id);if(r.error){dmsg("Impossible de retirer le fichier. Réessayez.");return}
   await SB.storage.from("dossiers").remove([p.fichier_path]);p.fichier_path=null;p.fichier_nom=null;dmsg("Fichier retiré");rendu()}
  else if(d.del!=null){if(!confirm("Supprimer ce dossier et tous ses fichiers joints ? Cette action est définitive."))return;
@@ -58,9 +58,9 @@ $("d_c").onclick=async function(e){var d=e.target.dataset,p,r;
   r=await SB.from("dossiers").delete().eq("id",DS.id);if(r.error){dmsg("Suppression impossible. Réessayez.");return}
   if(fs.length)await SB.storage.from("dossiers").remove(fs);
   DID=null;DS=null;PC=[];try{localStorage.removeItem("bd_did")}catch(x){}location.hash="#marches"}
- else if(d.q!=null){if(L.length&&!confirm("Le document ouvert dans « Mon espace » va être remplacé par un nouveau devis. Pensez à l’enregistrer avant. Continuer ?"))return;
+ else if(d.q!=null){if(L.length&&!confirm("Le document ouvert dans « Mon espace » va être remplacé par un nouveau devis. Pensez à l’enregistrer avant. Continuer ?"))return;
   var m=DS.marches||{},i=TERR.indexOf(m.territoire);$("type").value="Devis";if(typeof ongletEspace=="function")ongletEspace("doc");$("nw").click();$("cli").value=m.acheteur||"";$("cha").value=(m.titre||"").slice(0,120);if(i>-1){$("terr").selectedIndex=i;$("terr").onchange()}tot();location.hash="#espace"}};
 async function dossiers(){if(!E)return;
  var r=await SB.from("dossiers").select("id,statut,marches(titre),dossier_pieces(obligatoire,fait)").eq("entreprise_id",E.id).order("created_at",{ascending:false});
- $("ds_l").innerHTML=(r.data||[]).map(function(d){var ps=(d.dossier_pieces||[]).filter(function(p){return p.obligatoire}),ok=ps.filter(function(p){return p.fait}).length;return'<div class="item"><span><b>'+esc(d.marches?d.marches.titre:"Marché")+'</b><br><small>'+ST[d.statut]+' · '+ok+'/'+ps.length+' pièces prêtes</small></span><button class="chip" data-g="'+d.id+'">Ouvrir</button></div>'}).join("")||'<div class="empty">Aucun dossier. Touchez « Répondre » sur un marché pour commencer.</div>'}
+ $("ds_l").innerHTML=(r.data||[]).map(function(d){var ps=(d.dossier_pieces||[]).filter(function(p){return p.obligatoire}),ok=ps.filter(function(p){return p.fait}).length;return'<div class="item"><span><b>'+esc(d.marches?d.marches.titre:"Marché")+'</b><br><small>'+ST[d.statut]+' · '+ok+'/'+ps.length+' pièces prêtes</small></span><button class="chip" data-g="'+d.id+'">Ouvrir</button></div>'}).join("")||'<div class="empty">Aucun dossier. Touchez « Répondre » sur un marché pour commencer.</div>'}
 $("ds_l").onclick=function(e){var g=e.target.dataset.g;if(g){DID=g;location.hash="#dossier"}};

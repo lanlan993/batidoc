@@ -1,4 +1,4 @@
-// BatiDoc — dossier 📁 Clients de « Mes documents » et choix du client dans un devis (choix de l'utilisateur, 19/12/2026).
+// BatiDoc — dossier 📁 Clients de « Mes documents » et choix du client dans un devis (choix de l'utilisateur, 19/12/2026).
 // Table clients (RLS : membres de l'entreprise). Un client qui a des documents ne peut pas être supprimé.
 var CLIENTS=[],CLX=null; // CLX : id du client en cours de modification ("new" pour un nouveau)
 async function chargerClients(){if(!S||!E){CLIENTS=[];majChoixClient();return}var r=await SB.from("clients").select("id,nom,adresse,siren,email,telephone").eq("entreprise_id",E.id).order("nom");CLIENTS=r.data||[];majChoixClient()}
@@ -20,7 +20,7 @@ async function enregistrerClient(){var nom=$("cl_n").value.trim(),e=$("cl_e"),sd
  if(r.error)return err("Enregistrement impossible : "+r.error.message);
  CLX=null;await docs()}
 function faireDevisClient(c){ongletEspace("doc");$("nw").click();$("type").value="Devis";choisirClient(c.id);$("cli_s").scrollIntoView({block:"center"})}
-// Choix du client dans « Nouveau document »
+// Choix du client dans « Nouveau document »
 function majChoixClient(){var s=$("cli_s");if(!s)return;var v=s.value;s.innerHTML='<option value="">— Nouveau client (à saisir ci-dessous) —</option>'+CLIENTS.map(function(c){return'<option value="'+c.id+'">'+esc(c.nom)+'</option>'}).join("");$("cli_sw").hidden=!CLIENTS.length;syncCli(v)}
 function syncCli(v){var s=$("cli_s");if(!s)return;var c=null;if(v)c=CLIENTS.find(function(x){return x.id==v})||null;var nom=$("cli").value.trim().toLowerCase();if(!c&&nom)c=CLIENTS.find(function(x){return x.nom.toLowerCase()==nom})||null;
  if(c&&$("cli").value.trim().toLowerCase()!=c.nom.toLowerCase())c=null;s.value=c?c.id:"";afficherCli(c)}

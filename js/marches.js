@@ -1,4 +1,4 @@
-// BatiDoc — marchés publics et privés, suivi, alertes, « Je suis intéressé », signalements
+// BatiDoc — marchés publics et privés, suivi, alertes, « Je suis intéressé », signalements
 function fillM(){var o='<option value="">Tous</option>'+cats.slice(1).map(function(c){return'<option>'+esc(c)+'</option>'}).join("");["m_c","a_c"].forEach(function(i){var v=$(i).value;$(i).innerHTML=o;$(i).value=v})}
 function okurl(u){return/^https?:\/\//.test(u||"")}
 async function marches(){

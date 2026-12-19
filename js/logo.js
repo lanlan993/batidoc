@@ -1,7 +1,7 @@
-// BatiDoc — logo de l'entreprise (« Mon entreprise »), affiché en haut des devis et factures, du PDF et de la page de signature.
+// BatiDoc — logo de l'entreprise (« Mon entreprise »), affiché en haut des devis et factures, du PDF et de la page de signature.
 // L'image est réduite dans le navigateur (600 × 240 au plus) et gardée en texte (data:image/png ou jpeg) dans
 // `entreprises.logo` (contrôlé par la base : PNG ou JPEG seulement, 200 000 caractères au plus). Pas de SVG (risque de script).
-// Seul le patron le change ; sans compte, il est gardé sur l'appareil (localStorage « bd_logo »).
+// Seul le patron le change ; sans compte, il est gardé sur l'appareil (localStorage « bd_logo »).
 function logoVue(){var ok=/^data:image\/(png|jpeg);base64,/.test(LOGO),m=typeof ROLE!="undefined"&&ROLE=="membre";
  $("e_logo_v").hidden=!ok;if(ok)$("e_logo_v").src=LOGO;else $("e_logo_v").removeAttribute("src");$("e_logo_n").hidden=ok;
  $("e_logo_b").hidden=m;$("e_logo_x").hidden=m||!ok;$("e_logo_b").textContent=ok?"Changer le logo":"Choisir un logo"}

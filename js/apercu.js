@@ -1,6 +1,6 @@
 // BatiDoc — aperçu des devis et factures sur téléphone (choix de l'utilisateur, 19/12/2026) : le document est mis en page
 // à la largeur d'une page (A4L px), puis réduit (CSS zoom) pour tenir dans l'écran : même rendu que le PDF, sans mots coupés.
-// « Agrandir » l'ouvre en plein écran à taille réelle (défilement et zoom avec les doigts).
+// « Agrandir » l'ouvre en plein écran à taille réelle (défilement et zoom avec les doigts).
 var A4L=760;
 function ajusterApercu(el){if(!el)return;var p=el.parentElement;if(!p||!p.clientWidth)return;var cs=getComputedStyle(p),dispo=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
  if(dispo>=A4L||!el.innerHTML.trim()){el.style.width="";el.style.zoom="";el.classList.remove("a4");majBoutonA4(el,false);return}

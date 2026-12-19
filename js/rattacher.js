@@ -1,10 +1,10 @@
-// BatiDoc — « Nouveau document » : facture, avoir ou avenant RATTACHÉ à un document existant (choix de l'utilisateur, 19/12/2026).
-// Facture : un devis ACCEPTÉ ; avoir et avenant : une facture ÉMISE. On ouvre ensuite le document dans « Mes documents »
+// BatiDoc — « Nouveau document » : facture, avoir ou avenant RATTACHÉ à un document existant (choix de l'utilisateur, 19/12/2026).
+// Facture : un devis ACCEPTÉ ; avoir et avenant : une facture ÉMISE. On ouvre ensuite le document dans « Mes documents »
 // et on reprend le parcours existant (Facturation du devis, Faire un avoir, Créer un avenant).
 var RAT=null;
-var RAT_T={Facture:{q:"À quel devis rattacher la facture ?",vide:"Aucun devis accepté pour l’instant. Le client doit d’abord accepter le devis : signature en ligne, ou « Le client a accepté » dans « Mes documents »."},
+var RAT_T={Facture:{q:"À quel devis rattacher la facture ?",vide:"Aucun devis accepté pour l’instant. Le client doit d’abord accepter le devis : signature en ligne, ou « Le client a accepté » dans « Mes documents »."},
  Avoir:{q:"À quelle facture émise rattacher l’avoir ?",vide:"Aucune facture émise pour l’instant. Un avoir corrige toujours une facture émise."},
- Avenant:{q:"À quelle facture émise rattacher l’avenant ?",vide:"Aucune facture émise pour l’instant. Un avenant se fait depuis une facture émise (ou, dans « Mes documents », depuis un devis accepté)."}};
+ Avenant:{q:"À quelle facture émise rattacher l’avenant ?",vide:"Aucune facture émise pour l’instant. Un avenant se fait depuis une facture émise (ou, dans « Mes documents », depuis un devis accepté)."}};
 function ratChoix(t){var ds=(typeof DOCS!="undefined"&&DOCS)||[],ok=[],att=[];
  if(t=="Facture")ds.forEach(function(d){if(d.type!="devis"||d.avenant_de)return;if(d.statut=="accepte")ok.push(d);else if(d.statut=="envoye"||lienEnCours(d))att.push(d)});
  else ds.forEach(function(d){if(d.type=="facture"&&!/^BR-/.test(d.numero||""))ok.push(d)});
@@ -22,7 +22,7 @@ function attendre(sel,ms){return new Promise(function(ok){var t0=Date.now();(fun
 async function ratContinuer(){var t=RAT,id=$("rat_s")&&$("rat_s").value;if(!id)return;ratFermer();$("type").value="Devis";emR();
  ongletEspace("docs");var i=DOCS.findIndex(function(d){return d.id==id});if(i<0){await docs();i=DOCS.findIndex(function(d){return d.id==id})}if(i<0)return;
  await voirDoc(i);var msg=function(x){$("dv_msg").textContent=x;$("dv_msg").hidden=false};
- if(t=="Facture"){var s=await attendre("#dv_suivi .btn",5000);if(s){$("dv_suivi").scrollIntoView({block:"start"});msg(SV&&SV.auto?"La facture de tout le devis est déjà prête : touchez « Voir la facture ». Ou choisissez un acompte ou une situation à la place.":"Choisissez la facture dans « Facturation du devis » : tout le devis, acompte, situation ou solde.")}return}
+ if(t=="Facture"){var s=await attendre("#dv_suivi .btn",5000);if(s){$("dv_suivi").scrollIntoView({block:"start"});msg(SV&&SV.auto?"La facture de tout le devis est déjà prête : touchez « Voir la facture ». Ou choisissez un acompte ou une situation à la place.":"Choisissez la facture dans « Facturation du devis » : tout le devis, acompte, situation ou solde.")}return}
  if(t=="Avoir"){var a=await attendre("#dv_av",3000);if(a)a.click();else msg("Cette facture ne peut plus recevoir d’avoir (déjà entièrement annulée).");return}
  if(t=="Avenant"){var c=await attendre('#dv_avn [data-sa="creer"]',5000);if(c)c.click();else msg("Pas d’avenant possible sur cette facture (devis refusé).")}}
 (function(){var av=$("type").onchange;

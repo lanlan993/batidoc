@@ -1,4 +1,4 @@
-// BatiDoc — abonnement : affichage dans « Mon espace », paiement Stripe, espace client
+// BatiDoc — abonnement : affichage dans « Mon espace », paiement Stripe, espace client
 var ABO=null,FO="",NOMF={essentiel:"Essentiel",pro:"Pro",equipe:"Équipe"},PRIXF={essentiel:"29,99 €",pro:"49,99 €",equipe:"79,99 €"};
 function niveauEquipe(){return AB&&FO=="equipe"}
 async function chargerAbo(id){

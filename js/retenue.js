@@ -1,9 +1,9 @@
 // BatiDoc — libération de la retenue de garantie (loi n° 71-584 du 16 juillet 1971).
-// La retenue (0 à 5 % du TTC des situations et du solde) n'est pas dans le « net à payer » des factures.
-// Dans le devis affiché, cadre « Retenue de garantie » (#rgl, dans « Facturation du devis ») : total retenu, reçu, reste,
+// La retenue (0 à 5 % du TTC des situations et du solde) n'est pas dans le « net à payer » des factures.
+// Dans le devis affiché, cadre « Retenue de garantie » (#rgl, dans « Facturation du devis ») : total retenu, reçu, reste,
 // date de réception des travaux (`documents.date_reception` du devis), libérable un an après ; demande de libération
-// (e-mail, WhatsApp, SMS, copier) ; « Retenue reçue » : paiements `objet = 'retenue'` répartis sur les factures concernées.
-// Vue `suivi_factures` : retenue, retenue_payee, retenue_reste, date_reception, liberation. Rappel dans « À encaisser ».
+// (e-mail, WhatsApp, SMS, copier) ; « Retenue reçue » : paiements `objet = 'retenue'` répartis sur les factures concernées.
+// Vue `suivi_factures` : retenue, retenue_payee, retenue_reste, date_reception, liberation. Rappel dans « À encaisser ».
 var RGL=null;
 function ajouterUnAn(d){if(!d)return null;var x=new Date(String(d).slice(0,10)+"T12:00:00");x.setFullYear(x.getFullYear()+1);return x.toLocaleDateString("en-CA")}
 function etatRetenue(reste,lib){if(!(reste>0.005))return{c:"ok",t:"✅ Retenue récupérée"};if(!lib)return{c:"att",t:"Indiquez la date de réception des travaux"};
