@@ -42,7 +42,7 @@ async function suiviDevis(f){var box=$("dv_suivi");SV=null;box.hidden=true;box.i
  else if(br.length&&!e.auto)h+='<p class="note">Une facture de ce devis est en brouillon : émettez-la ou supprimez-la avant d’en faire une autre.</p>';
  else if(f.statut!="accepte"&&!fs.length)h+='<p class="note">Pour facturer, le client doit d’abord accepter le devis : signature en ligne, ou « Le client a accepté » dans le cadre « Suivi du devis ».</p>';
  else h+='<div class="row sv-b"><button class="btn o sm" type="button" data-sv="acompte">Facture d’acompte</button><button class="btn o sm" type="button" data-sv="situation">Situation de travaux</button><button class="btn sm" type="button" data-sv="finale">'+(e.auto?"Voir la facture":em.length?"Facture de solde":"Facturer tout le devis")+'</button></div>'+(e.auto?'<p class="note">✅ La facture de tout le devis est prête dans le dossier « Factures » : vérifiez-la, puis émettez-la. Pour un acompte ou une situation à la place, touchez le bouton voulu : elle sera remplacée.</p>':'')
-  +'<div class="sv-p" id="sv_ac" hidden><label for="sv_pct">Acompte (% du '+(avs.length?"marché":"devis")+')</label><input id="sv_pct" type="number" min="1" max="100" value="30"><label class="cgu"><input type="radio" name="sv_mode" value="un" checked> <span>Une seule ligne : le montant de l’acompte</span></label><label class="cgu"><input type="radio" name="sv_mode" value="tout"> <span>Reprendre toutes les prestations du devis, chacune au pourcentage de l’acompte</span></label><button class="btn sm" type="button" data-sv="acompte_ok">Créer la facture d’acompte</button></div>';
+  +'<div class="sv-p" id="sv_ac" hidden><label for="sv_pct">Acompte (% du '+(avs.length?"marché":"devis")+')</label><input id="sv_pct" type="number" min="1" max="100" value="30"><label class="cgu"><input type="radio" name="sv_mode" value="un" checked> <span>Une seule ligne : le montant de l’acompte</span></label><label class="cgu"><input type="radio" name="sv_mode" value="tout"> <span>Reprendre toutes les prestations du devis, chacune au pourcentage de l’acompte</span></label><button class="btn sm" type="button" data-sv="acompte_ok">Créer la facture d’acompte</button></div>'+panneauSituation(e);
  if(f.statut=="accepte")h+='<h3 class="pay-r">Avenants</h3><p class="note">Devis signé : travaux en plus ou en moins, faites un avenant, à faire signer par le client.</p><button class="btn o sm" type="button" data-sv="avenant">Créer un avenant</button>';
  box.innerHTML=h+'<div id="rgl" class="rgl" hidden></div>';box.hidden=false;blocRetenue(f)}
 // Choix de l'utilisateur (19/12/2026) : un avenant se fait depuis une FACTURE émise (jamais depuis le devis).
@@ -72,14 +72,35 @@ async function titreFacture(){if(!CUR||CUR.type!="facture"||(CUR.num&&!/^BR-/.te
  try{var r=await SB.rpc("numero_prevu",{p_entreprise:E.id,p_type:"facture"});if(r.data&&EDIT&&CUR&&CUR.type=="facture")$("ed_t").textContent=t+" — facture "+r.data+" (numéro donné à l’émission)"}catch(x){}}
 function nouvelleFacture(tf,prep){var s=SV;editerSurPlace(TFT[tf]+" — devis "+s.f.numero,function(){if(tf=="situation"||tf=="solde")$("trav").value="Travaux exécutés jusqu’au "+new Date().toLocaleDateString("fr-FR");var f=s.f;$("type").value="Facture";$("num").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;
  CUR={type:"facture",tf:tf,dev:f.id,devNum:f.numero,devDate:f.created_at,acRest:s.acRest};prep(s)});titreFacture()}
+// Choix de l'utilisateur (19/12/2026) : la situation de travaux sort directement aussi. L'avancement se saisit dans un cadre
+// du devis (`#sv_si` : par ligne « Mois passé », « Ce mois-ci », « Cumulé » ; retenue de garantie ; acompte à déduire),
+// puis la facture est enregistrée et affichée (`factureDirecte`), sans passer par l'éditeur.
+function pctV(x){return String(rd(+x||0)).replace(".",",")}
+function panneauSituation(e){var h='<div class="sv-p sv-si" id="sv_si" hidden><h4>Situation de travaux n° '+(e.n+1)+'</h4><div class="si-h"><span>Prestation</span><span>Ce mois-ci (%)</span><span>Cumulé (%)</span></div>';
+ e.base.forEach(function(l,j){if(l.t){h+='<div class="si-t">'+esc(l.l)+'</div>';return}var pa=rd(+l.a||0);
+  h+='<div class="si-l"><span>'+esc(l.l)+'<br><small>'+eur(rd(l.q*l.p))+' HT · mois passé '+pctV(pa)+' %</small></span><input id="si_m'+j+'" type="number" min="0" max="'+rd(100-pa)+'" step="any" inputmode="decimal" data-pa="'+pa+'" value="0" aria-label="Ce mois-ci, '+esc(l.l)+'"><input id="si_c'+j+'" type="number" min="'+pa+'" max="100" step="any" inputmode="decimal" data-pa="'+pa+'" value="'+pa+'" aria-label="Cumulé, '+esc(l.l)+'"></div>'});
+ h+='<div class="rt-f"><div><label for="si_rg">Retenue de garantie (%)</label><input id="si_rg" type="number" min="0" max="5" step="any" value="'+e.rg+'"></div><div><label for="si_acd">Acompte à déduire (€ TTC)</label><input id="si_acd" type="number" min="0" step="any" value="0"></div></div>'
+  +(e.acRest>0?'<p class="note">Acomptes encore à déduire : '+eur(e.acRest)+' TTC.</p>':'')
+  +'<button class="btn sm" type="button" data-sv="situation_ok">Créer la situation n° '+(e.n+1)+'</button><p class="note" id="si_msg" role="status"></p></div>';return h}
+document.addEventListener("input",function(e){var m=/^si_([mc])(\d+)$/.exec(e.target.id);if(!m)return;var j=m[2],pa=+e.target.dataset.pa||0,v=+e.target.value||0;
+ if(m[1]=="m")$("si_c"+j).value=String(rd(Math.min(100,pa+v)));else $("si_m"+j).value=String(rd(Math.max(0,v-pa)))});
 async function factureDirecte(m){document.body.classList.add("fd-on");var ok=await $("sv").onclick();document.body.classList.remove("fd-on");
  if(!ok)return;var id=ED_ID;await finirEdition(false);ongletEspace("docs");var i=DOCS.findIndex(function(d){return d.id==id});if(i<0){await docs();i=DOCS.findIndex(function(d){return d.id==id})}if(i>-1)await voirDoc(i);var x=$("dv_msg");if(x)x.textContent=m}
 // Facture préparée automatiquement (devis accepté) : « Voir la facture », ou remplacée par un acompte / une situation
 async function retirerFactureAuto(){if(!SV||!SV.auto)return true;if(!confirm("La facture préparée (tout le devis) sera remplacée. Continuer ?"))return false;
  var r=await SB.from("documents").delete().in("id",SV.br.map(function(x){return x.id}));if(r.error){$("dv_msg").textContent="Erreur, réessayez.";return false}SV.br=[];SV.auto=false;return true}
 $("dv_suivi").onclick=async function(e){var k=e.target.dataset.sv;if(!k||!SV)return;
+ if(k=="situation"){$("sv_ac").hidden=true;var ps=$("sv_si");ps.hidden=false;ps.scrollIntoView({block:"start"});return}
+ if(k=="acompte")$("sv_si").hidden=true;
  if(k=="finale"&&SV.auto){var ia=DOCS.findIndex(function(d){return d.id==SV.br[0].id});if(ia<0){await docs();ia=DOCS.findIndex(function(d){return d.id==SV.br[0].id})}if(ia>-1)voirDoc(ia);return}
- if((k=="acompte_ok"||k=="situation")&&!(await retirerFactureAuto()))return;
+ if(k=="situation_ok"){var cum={},plus=false,ms=$("si_msg");SV.base.forEach(function(l,j){if(l.t)return;var pa=rd(+l.a||0),c=rd(Math.min(100,Math.max(pa,+$("si_c"+j).value||0)));cum[j]=c;if(c>pa)plus=true});
+  if(!plus){ms.textContent="Indiquez l’avancement de ce mois-ci sur au moins une ligne.";return}
+  var rg=Math.min(5,Math.max(0,+$("si_rg").value||0)),acd=Math.max(0,+$("si_acd").value||0);
+  if(!(await retirerFactureAuto()))return;
+  nouvelleFacture("situation",function(s){CUR.sit=s.n+1;$("rg").value=String(rg);$("acd").value=String(acd);
+   L=s.base.map(function(l,j){if(l.t)return{t:true,l:l.l,u:"",q:0,p:0,av:l.av};var b=rd(l.q*l.p);return{l:l.l,u:l.u,q:l.q,p:l.p,a:cum[j],df:rd(b*(l.a||0)/100),av:l.av}})});
+  await factureDirecte("Situation de travaux n° "+(SV.n+1)+" prête : vérifiez-la, puis touchez « Émettre la facture ».");return}
+ if(k=="acompte_ok"&&!(await retirerFactureAuto()))return;
  if(k=="parent"){var ip=DOCS.findIndex(function(d){return d.id==SV.f.avenant_de});if(ip>-1)voirDoc(ip);return}
  if(k=="avenant"){var sa=SV;editerSurPlace("Avenant n° "+sa.avNext+" au devis "+sa.f.numero,function(){var f=sa.f;$("type").value="Devis";$("num").value="";$("notes").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;
   CUR={type:"devis",avDe:f.id,avN:sa.avNext,avNum:f.numero,avDate:f.created_at,avBase:sa.avBase,avPrev:sa.avPrev};L=[]});return}
@@ -92,8 +113,7 @@ $("dv_suivi").onclick=async function(e){var k=e.target.dataset.sv;if(!k||!SV)ret
    $("rem").value=0;L=[{l:"Acompte de "+pt+" % sur le devis n° "+s.f.numero,u:"forfait",q:1,p:rd(s.dv.ht*pc/100)}]});
   // Choix de l'utilisateur (19/12/2026) : la facture d'acompte sort directement (enregistrée, puis affichée), sans repasser par les prestations
   await factureDirecte("Facture d’acompte de "+pt+" % prête : vérifiez-la, puis touchez « Émettre la facture ».");return}
- if(k=="situation")nouvelleFacture("situation",function(s){CUR.sit=s.n+1;$("rg").value=String(s.rg);
-  L=s.base.map(function(l){if(l.t)return{t:true,l:l.l,u:"",q:0,p:0,av:l.av};var b=rd(l.q*l.p);return{l:l.l,u:l.u,q:l.q,p:l.p,a:l.a||0,df:rd(b*(l.a||0)/100),av:l.av}})});
+
  if(k=="finale"){if(SV.rien){nouvelleFacture("normale",function(s){L=s.tout.map(function(l){return Object.assign({},l)})});return}
   nouvelleFacture("solde",function(s){$("rg").value=String(s.rg);$("acd").value=String(Math.max(0,s.acRest));
    L=s.base.map(function(l){if(l.t)return{t:true,l:l.l,u:"",q:0,p:0,av:l.av};var b=rd(l.q*l.p);return{l:l.l,u:l.u,q:l.q,p:l.p,a:100,df:rd(b*(l.a||0)/100),av:l.av}})})}};
