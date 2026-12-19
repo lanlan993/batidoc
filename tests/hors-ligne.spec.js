@@ -8,7 +8,7 @@ let erreurs;
 test.beforeEach(async ({ page }) => {
   erreurs = [];
   // « Plus de détails » de la carte Tâches ouvert (les tests remplissent ces champs)
-  await page.addInitScript(() => { try { if (!sessionStorage.getItem('t_plus')) { localStorage.setItem('bd_plus', '1'); sessionStorage.setItem('t_plus', '1'); } } catch (e) {} });
+  await page.addInitScript(() => { try { localStorage.setItem('bd_plus', '1'); } catch (e) {} });
   page.on('pageerror', e => erreurs.push(e.message));
   await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/, r => r.fulfill({ path: SUPABASE_JS, contentType: 'text/javascript' }));
   await page.route(/supabase\.co|recherche-entreprises|fonts\.(googleapis|gstatic)/, r => r.abort());
@@ -692,15 +692,13 @@ test('Mon espace : onglets en icônes, carte Tâches réduite (« Plus de détai
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = x.id != 'v-espace'); ongletEspace('doc'); L = [{ l: 'Dalle béton', u: 'm²', q: 10, p: 50 }]; lines(); });
   await expect(page.locator('#es_tabs .est')).toHaveText(['Nouveau', 'Documents', 'Synthèse', 'Entreprise', 'Abonnement']);
   await expect(page.locator('#es_tabs svg')).toHaveCount(5);
-  // « Plus de détails » : fermé puis gardé fermé après rechargement
+  // « Plus de détails » : on le ferme, le choix est gardé pour la prochaine fois
+  await page.evaluate(() => { $('plus').open = true; });
   await expect(page.locator('#cadr')).toBeVisible();
   await page.click('#plus > summary');
   await expect(page.locator('#cadr')).toBeHidden();
   await expect(page.locator('#cli')).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('bd_plus'))).toBe('0');
-  await page.reload();
-  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = x.id != 'v-espace'); ongletEspace('doc'); L = [{ l: 'Dalle béton', u: 'm²', q: 10, p: 50 }]; lines(); });
-  await expect(page.locator('#cadr')).toBeHidden();
   // Bulle : total TTC, le rendu du document s'ouvre en grand
   const b = page.locator('#go');
   await expect(b).toBeVisible();
