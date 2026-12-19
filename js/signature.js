@@ -29,13 +29,13 @@ async function signatureDevis(f){var b=$("dv_sig");SIGL=null;b.hidden=true;b.inn
 $("dv_sig").onclick=async function(e){var k=e.target.dataset.sg;if(!k||!DVF)return;var m=function(t){$("sg_msg").textContent=t};
  if(k=="creer"){e.target.disabled=true;var r=await SB.rpc("creer_signature",{p_doc:DVF.id,p_contenu:'<div class="pdf-s">'+$("dv_s").innerHTML+"</div>",p_particulier:$("sg_part").checked});
   if(r.error){e.target.disabled=false;m(/abonnement_inactif/.test(r.error.message)?"Abonnement requis.":/deja_signe/.test(r.error.message)?"Ce devis est déjà signé.":"Le lien n’a pas pu être créé, réessayez.");return}
-  await signatureDevis(DVF);$("sg_msg").textContent="Lien créé. Envoyez-le à votre client avec un des boutons.";return}
+  await signatureDevis(DVF);$("sg_msg").textContent="Lien créé. Envoyez-le à votre client avec un des boutons. Le devis est maintenant rangé dans le dossier « Factures ».";docs();return}
  if(!SIGL)return;var u=lienSignature(SIGL.code),c=DVF.clients||{};
  if(k=="copier"){try{await navigator.clipboard.writeText(u);m("Lien copié.")}catch(x){prompt("Copiez ce lien :",u)}}
  if(k=="wa")ouvrirLien("https://wa.me/"+telWa(c.telephone)+"?text="+encodeURIComponent(texteSignature()),true);
  if(k=="sms")ouvrirLien("sms:"+String(c.telephone||"").replace(/\s/g,"")+"?body="+encodeURIComponent(texteSignature()),false);
  if(k=="mail")ouvrirLien("mailto:"+encodeURIComponent(c.email||"")+"?subject="+encodeURIComponent("Devis "+DVF.numero+" à signer"+((E&&E.nom)?" — "+E.nom:""))+"&body="+encodeURIComponent(texteSignature()),false);
- if(k=="annuler"){await SB.rpc("annuler_signature",{p_id:SIGL.id});await signatureDevis(DVF);$("sg_msg").textContent="Lien annulé."}};
+ if(k=="annuler"){await SB.rpc("annuler_signature",{p_id:SIGL.id});await signatureDevis(DVF);$("sg_msg").textContent="Lien annulé.";docs()}};
 
 // ——— Page du client : ?signer=CODE ———
 if(SIGCODE){route=(function(r){return function(){["v-accueil","v-faq","v-connexion","v-marches","v-annonces","v-dossier","v-espace"].forEach(function(i){$(i).hidden=true});$("v-signer").hidden=false}})(route);pageSignature()}

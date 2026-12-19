@@ -42,6 +42,7 @@ async function suiviDevis(f){var box=$("dv_suivi");SV=null;box.hidden=true;box.i
  else if(br.length)h+='<p class="note">Une facture de ce devis est en brouillon : émettez-la ou supprimez-la avant d’en faire une autre.</p>';
  else h+='<div class="row sv-b"><button class="btn o sm" type="button" data-sv="acompte">Facture d’acompte</button><button class="btn o sm" type="button" data-sv="situation">Situation de travaux</button><button class="btn sm" type="button" data-sv="finale">'+(em.length?"Facture de solde":"Facturer tout le devis")+'</button></div>'
   +'<div class="sv-p" id="sv_ac" hidden><label for="sv_pct">Acompte (% du '+(avs.length?"marché":"devis")+')</label><input id="sv_pct" type="number" min="1" max="100" value="30"><label class="cgu"><input type="radio" name="sv_mode" value="un" checked> <span>Une seule ligne : le montant de l’acompte</span></label><label class="cgu"><input type="radio" name="sv_mode" value="tout"> <span>Reprendre toutes les prestations du devis, chacune au pourcentage de l’acompte</span></label><button class="btn sm" type="button" data-sv="acompte_ok">Créer la facture d’acompte</button></div>';
+ if(f.statut=="accepte")h+='<h3 class="pay-r">Avenants</h3><p class="note">Devis signé : travaux en plus ou en moins, faites un avenant, à faire signer par le client.</p><button class="btn o sm" type="button" data-sv="avenant">Créer un avenant</button>';
  box.innerHTML=h+'<div id="rgl" class="rgl" hidden></div>';box.hidden=false;blocRetenue(f)}
 // Choix de l'utilisateur (19/12/2026) : un avenant se fait depuis une FACTURE émise (jamais depuis le devis).
 // Cadre « Avenants » (#dv_avn) dans la facture affichée : avenants du chantier, « Créer un avenant », « Facturer l'avenant ».
@@ -69,6 +70,8 @@ function nouvelleFacture(tf,prep){var s=SV;editerSurPlace(TFT[tf]+" — devis "+
  CUR={type:"facture",tf:tf,dev:f.id,devNum:f.numero,devDate:f.created_at,acRest:s.acRest};prep(s)})}
 $("dv_suivi").onclick=function(e){var k=e.target.dataset.sv;if(!k||!SV)return;
  if(k=="parent"){var ip=DOCS.findIndex(function(d){return d.id==SV.f.avenant_de});if(ip>-1)voirDoc(ip);return}
+ if(k=="avenant"){var sa=SV;editerSurPlace("Avenant n° "+sa.avNext+" au devis "+sa.f.numero,function(){var f=sa.f;$("type").value="Devis";$("num").value="";$("notes").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;
+  CUR={type:"devis",avDe:f.id,avN:sa.avNext,avNum:f.numero,avDate:f.created_at,avBase:sa.avBase,avPrev:sa.avPrev};L=[]});return}
  if(k=="depuis"){var id=SV.f.avenant_depuis,ix=DOCS.findIndex(function(d){return d.id==id});if(ix>-1)voirDoc(ix);return}
  if(k=="avfin"){nouvelleFacture("normale",function(s){L=s.pend.map(function(l){return Object.assign({},l)})});return}
  if(k=="acompte"){$("sv_ac").hidden=false;$("sv_pct").focus();return}
