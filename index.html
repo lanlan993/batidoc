@@ -14,7 +14,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261219e2">
+<link rel="stylesheet" href="css/style.css?v=20261219L1">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -34,7 +34,7 @@
 
 <h2 class="pt">Ce que BatiDoc règle pour vous</h2>
 <div class="feat prob">
-<div><p class="pb">« Je fais mes devis le soir, après le chantier. »</p><h3>Un devis prêt en quelques minutes</h3><p>Choisissez dans un catalogue de 121 prestations, 18 corps de métier. Le prix de départ est proposé, vous l’ajustez. Remise, acompte et totaux se calculent seuls.</p></div>
+<div><p class="pb">« Je fais mes devis le soir, après le chantier. »</p><h3>Un devis prêt en quelques minutes</h3><p>Choisissez dans un catalogue de près de 400 prestations, rangées en 4 lots : gros œuvre, second œuvre, travaux publics et espaces verts. Le prix de départ est proposé, vous l’ajustez. Remise, acompte et totaux se calculent seuls.</p></div>
 <div><p class="pb">« La TVA chez nous, ce n’est pas celle de l’Hexagone. »</p><h3>La TVA de votre territoire</h3><p>Le taux se règle selon le territoire du chantier : 8,5 % en Martinique et en Guadeloupe, 0 % en Guyane et à Saint-Martin. Vous pouvez toujours le modifier.</p></div>
 <div><p class="pb">« Le client dit oui, puis il faut attendre de le revoir pour signer. »</p><h3>Le devis signé en ligne</h3><p>Envoyez un lien par WhatsApp, SMS ou e-mail : votre client lit le devis et le signe du doigt sur son téléphone, sans créer de compte. Vous voyez tout de suite qu’il est accepté.</p></div>
 <div><p class="pb">« Sur un gros chantier, je facture en plusieurs fois. »</p><h3>Acomptes, situations et solde</h3><p>Depuis le devis : facture d’acompte, situations de travaux à l’avancement (en %), retenue de garantie, puis facture de solde avec les acomptes déduits. Le devis peut être découpé en parties, avec un sous-total pour chacune.</p></div>
@@ -163,8 +163,8 @@
 <label for="notes">Autres conditions et notes</label><input id="notes" placeholder="Ex. : fourniture des matériaux comprise"></div>
 
 <div class="card noprint" data-es="doc"><h2>Catalogue de prestations</h2>
-<input id="q" type="search" placeholder="Rechercher : enduit, carrelage, tranchée…">
-<div class="chips" id="chips"></div><div id="cat"></div>
+<input id="q" type="search" placeholder="Rechercher : enduit, clim, tranchée…">
+<div class="lots" id="lots"></div><div class="chips" id="chips"></div><p class="note" id="cat_r" hidden></p><div id="cat"></div>
 <p class="note">Prix HT indicatifs, fourniture et pose, à ajuster selon votre chantier.</p><div class="row"><button class="btn o sm" id="free" type="button">+ Ajouter une ligne libre</button><button class="btn o sm" id="part" type="button">+ Ajouter une partie</button><button class="btn o sm" id="moins" type="button" hidden>− Travaux en moins</button></div><p class="note">Une partie (ex. « Maçonnerie ») regroupe les lignes placées en dessous, avec son sous-total. Flèches ↑ ↓ pour déplacer.</p></div>
 
 <div class="card noprint" data-es="doc"><h2>Lignes du document</h2><p class="note" id="tf_i" hidden></p><div id="lines"></div></div>
@@ -186,9 +186,9 @@
 <div class="bar noprint" data-es="doc"><div><small class="note">Total TTC</small><br><b id="bt"></b></div><button class="btn sm" id="go" type="button">Voir l’aperçu</button></div></main></section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/catalogue.js?v=20261218c"></script>
-<script src="js/devis.js?v=20261219f1"></script>
-<script src="js/compte.js?v=20261219r1"></script>
+<script src="js/catalogue.js?v=20261219L1"></script>
+<script src="js/devis.js?v=20261219L1"></script>
+<script src="js/compte.js?v=20261219L1"></script>
 <script src="js/abonnement.js?v=20261219g"></script>
 <script src="js/accueil.js?v=20261219i"></script>
 <script src="js/documents.js?v=20261219e2"></script>

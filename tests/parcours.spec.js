@@ -156,6 +156,10 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await page.selectOption('#delai', '15');
   await page.fill('#dch_q', '1 m³'); await page.fill('#dch_tri', 'gravats séparés');
   await page.fill('#dch_col', 'Déchetterie Test, Le Lamentin'); await page.fill('#dch_cout', '80');
+  // catalogue en ligne (catalogue_base) : rangé en 4 lots, aucun corps de métier hors lot
+  await expect.poll(() => page.evaluate(() => C.length)).toBeGreaterThan(350);
+  expect(await page.evaluate(() => C.filter(c => lotDe(c[0]) == 'Autres').length)).toBe(0);
+  await expect(page.locator('#lots .lot')).toHaveCount(4);
   await page.locator('#cat .item').first().click();
   await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓');

@@ -41,7 +41,7 @@ async function boot(){
  var md=S.user.user_metadata||{};if(md.siret&&!E.siret){var o={siret:md.siret,adresse:md.adresse||null,forme_juridique:md.forme_juridique||null};await SB.from("entreprises").update(o).eq("id",id);Object.assign(E,o)}
  LOGO=E.logo||"";if(typeof logoVue=="function")logoVue();P.forEach(function(p){$("e_"+p).value=E[COL[p]]||"";$("e_"+p).disabled=ROLE=="membre"});$("e_tvad").checked=!!E.tva_debits;$("e_tvad").disabled=ROLE=="membre";if(!$("e_forme").value&&E.forme_juridique)$("e_forme").value=E.forme_juridique;
  var c=await SB.from("catalogue_base").select("corps_metier,designation,unite,prix_indicatif").order("corps_metier");
- if(c.data&&c.data.length){C=c.data.map(function(x){return[x.corps_metier,x.designation,x.unite,+x.prix_indicatif]});cats=["Tous"].concat(C.map(function(x){return x[0]}).filter(function(v,i,a){return a.indexOf(v)==i}));cur="Tous";chips();cat()}
+ if(c.data&&c.data.length){C=c.data.map(function(x){return[x.corps_metier,x.designation,x.unite,+x.prix_indicatif]});rangerCatalogue();chips();cat()}
  await chargerAbo(id);
  await docs();$("num").value=nextNum();tot();fillM();accueilEtat();if(typeof equipeRendu=="function")equipeRendu();if(ES=="cha"&&typeof rentabilite=="function")rentabilite();if(location.hash=="#marches"){marches();alertes();dossiers()}if(location.hash=="#dossier")ouvrirDossier()}
 $("c_in").onclick=async function(){var r=await SB.auth.signInWithPassword({email:$("c_mail").value.trim(),password:$("c_pw").value});if(r.error){msg("E-mail ou mot de passe incorrect.");return}msg("");location.hash="#espace"};

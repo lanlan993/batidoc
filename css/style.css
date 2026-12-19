@@ -221,3 +221,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 .et-p span.ok{color:var(--ac);border-color:var(--ac)}.et-p span.on{background:var(--ac);border-color:var(--ac);color:var(--act);font-weight:600}.et-p i{font-style:normal;color:var(--mu)}
 #dv_etat>label{display:block;text-align:center}#dv_etat>input{display:block;margin:0 auto 8px;max-width:220px}#dv_etat>.btn{display:block;margin:6px auto}
 .dl-g{margin:16px 0 0;font-size:15px;text-align:left;padding-bottom:2px}.dl-g small{color:var(--mu);font-weight:400}.dl-v{color:var(--mu);font-size:13px;margin:6px 0 4px}
+/* Catalogue rangé par lots (19/12/2026) */
+.lots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.lot{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:14px;padding:8px 10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left;line-height:1.2}
+.lot span{grid-row:span 2;font-size:22px;line-height:1}
+.lot small{grid-column:2;font-weight:400;font-size:11.5px;color:var(--mu)}
+.lot.on{border-color:var(--ac);background:var(--ac);color:var(--act)}
+.lot.on small{color:var(--act);opacity:.85}
+.lots[hidden],.chips[hidden]{display:none}
+#cat{max-height:420px}
+.cat-g{position:sticky;top:0;background:var(--card);font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ac);padding:10px 4px 4px;border-bottom:1px solid var(--bd)}
+#cat_r{margin:8px 0 0}

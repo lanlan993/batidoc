@@ -41,10 +41,32 @@ test('la FAQ a sa propre page, ouverte par l’onglet du menu', async ({ page })
   await expect(page.locator('#v-faq details').first()).toContainText('L’essai de 5 jours');
 });
 
-test('le catalogue contient 121 prestations dans 18 corps de métier', async ({ page }) => {
+test('catalogue rangé en 4 lots, corps de métier par lot, recherche dans tous les lots', async ({ page }) => {
   await page.goto('/');
-  const r = await page.evaluate(() => ({ n: C.length, cats: cats.length - 1 }));
-  expect(r).toEqual({ n: 121, cats: 18 });
+  const r = await page.evaluate(() => ({ n: C.length, lots: LOTS.map(l => l[0]), autres: C.filter(c => lotDe(c[0]) == 'Autres').length, metiersMarches: cats.length - 1 }));
+  expect(r.n).toBeGreaterThan(350);
+  expect(r.lots).toEqual(['Gros œuvre', 'Second œuvre', 'Travaux publics', 'Espaces verts']);
+  expect(r.autres).toBe(0);
+  expect(r.metiersMarches).toBe(18);
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
+  const lots = page.locator('#lots .lot');
+  await expect(lots).toHaveCount(4);
+  await lots.filter({ hasText: 'Espaces verts' }).click();
+  await expect(page.locator('#lots .lot.on')).toContainText('Espaces verts');
+  await expect(page.locator('#chips .chip').first()).toHaveText('Tout le lot');
+  await expect(page.locator('#chips')).toContainText('Plantations');
+  await expect(page.locator('#chips')).not.toContainText('Plomberie');
+  await expect(page.locator('#cat .cat-g').first()).toBeVisible();
+  await page.locator('#chips .chip', { hasText: 'Plantations' }).click();
+  await expect(page.locator('#cat .cat-g')).toHaveCount(0);
+  await expect(page.locator('#cat .item').first()).toContainText('Plantations');
+  await page.fill('#q', 'split');
+  await expect(page.locator('#lots')).toBeHidden();
+  await expect(page.locator('#cat_r')).toContainText('dans tous les lots');
+  await expect(page.locator('#cat .cat-g').first()).toContainText('Second œuvre · Climatisation');
+  await page.fill('#q', '');
+  await expect(page.locator('#lots .lot.on')).toContainText('Espaces verts');
+  expect(await page.evaluate(() => localStorage.getItem('bd_lot'))).toBe('Espaces verts');
 });
 
 test('calcul d’un devis : remise, TVA et acompte', async ({ page }) => {

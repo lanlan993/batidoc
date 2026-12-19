@@ -1,10 +1,19 @@
 // BatiDoc — outils communs et éditeur de devis et factures (fonctionne aussi sans connexion)
-var cur="Tous",L=[],CUR=null,P=["nom","siret","adr","tel","mail","ass","forme","rcs","tvai","zone","dech"],DATEDOC=null,MQ=[],SIGN=null,LOGO="";
+var LOT=(function(){try{return localStorage.getItem("bd_lot")||"Gros œuvre"}catch(x){return"Gros œuvre"}})(),cur="Tous",L=[],CUR=null,P=["nom","siret","adr","tel","mail","ass","forme","rcs","tvai","zone","dech"],DATEDOC=null,MQ=[],SIGN=null,LOGO="";
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function eur(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}
-function chips(){$("chips").innerHTML=cats.map(function(c){return'<button class="chip'+(c==cur?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'}).join("")}
-function cat(){var q=$("q").value.toLowerCase(),h="";C.forEach(function(c,i){if((cur=="Tous"||c[0]==cur)&&(c[1]+c[0]).toLowerCase().indexOf(q)>-1)h+='<button class="item" data-i="'+i+'"><span>'+esc(c[1])+'<br><small>'+esc(c[0])+' · par '+c[2]+'</small></span><b>'+eur(c[3])+' +</b></button>'});$("cat").innerHTML=h||'<div class="empty">Aucune prestation trouvée</div>'}
+function lotsDispo(){var l=LOTS.map(function(x){return[x[0],x[1]]});if(C.some(function(c){return lotDe(c[0])=="Autres"}))l.push(["Autres","📋"]);return l}
+function chips(){var ls=lotsDispo();if(!ls.some(function(l){return l[0]==LOT}))LOT=ls[0][0];
+ $("lots").innerHTML=ls.map(function(l){var n=C.filter(function(c){return lotDe(c[0])==l[0]}).length;return'<button type="button" class="lot'+(l[0]==LOT?' on':'')+'" data-l="'+esc(l[0])+'"><span>'+l[1]+'</span>'+esc(l[0])+'<small>'+n+' prestations</small></button>'}).join("");
+ var ms=C.filter(function(c){return lotDe(c[0])==LOT}).map(function(c){return c[0]}).filter(function(v,i,a){return a.indexOf(v)==i});if(cur!="Tous"&&ms.indexOf(cur)<0)cur="Tous";
+ $("chips").innerHTML=['<button class="chip'+(cur=="Tous"?' on':'')+'" data-c="Tous">Tout le lot</button>'].concat(ms.map(function(c){return'<button class="chip'+(c==cur?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'})).join("")}
+function cat(){var q=$("q").value.toLowerCase().trim(),h="",g="",n=0;$("lots").hidden=$("chips").hidden=!!q;$("cat_r").hidden=!q;
+ C.forEach(function(c,i){var ok=q?(c[1]+" "+c[0]+" "+lotDe(c[0])).toLowerCase().indexOf(q)>-1:(lotDe(c[0])==LOT&&(cur=="Tous"||c[0]==cur));if(!ok)return;n++;
+  if(c[0]!=g&&(q||cur=="Tous")){g=c[0];h+='<div class="cat-g">'+esc(q?lotDe(c[0])+" · "+c[0]:c[0])+'</div>'}
+  h+='<button class="item" data-i="'+i+'"><span>'+esc(c[1])+'<br><small>'+(q||cur=="Tous"?'':esc(c[0])+' · ')+'par '+c[2]+'</small></span><b>'+eur(c[3])+' +</b></button>'});
+ $("cat_r").textContent=q?(n?n+" résultat"+(n>1?"s":"")+" dans tous les lots":""):"";
+ $("cat").innerHTML=h||'<div class="empty">Aucune prestation trouvée. Essayez un autre mot, ou ajoutez une ligne libre.</div>'}
 function ligneSit(l,i){var b=rd(l.q*l.p),pa=b?Math.round((l.df||0)/b*1000)/10:0;return'<div class="line sit"><div class="t"><input value="'+esc(l.l)+'" data-n="'+i+'" aria-label="Désignation"></div><div class="row"><div><label>Marché HT</label><input readonly value="'+eur(b)+'"></div><div><label>Avancement cumulé (%)</label><input type="number" min="0" max="100" step="any" value="'+l.a+'" data-a="'+i+'"></div><div><label>À facturer HT</label><input readonly value="'+eur(mtl(l))+'" id="lt'+i+'"></div></div><small class="note">Déjà facturé : '+eur(l.df||0)+' ('+String(pa).replace(".",",")+' %)</small></div>'}
 // Parties du devis (ex. « Maçonnerie ») : ligne titre l.t, sans montant ; sous-total = lignes suivantes jusqu'au titre suivant
 function ligneDe(l){if(l.titre)return l.source_avenant?{t:true,l:l.designation,u:"",q:0,p:0,av:l.source_avenant}:{t:true,l:l.designation,u:"",q:0,p:0};var o={l:l.designation,u:l.unite,q:+l.quantite,p:+l.prix_unitaire};if(l.source_avenant)o.av=l.source_avenant;if(l.avancement!=null){o.a=+l.avancement;o.df=+l.deja_facture||0}return o}
@@ -69,7 +78,8 @@ $("sheet").innerHTML='<div class="sh"><div>'+(/^data:image\/(png|jpeg);base64,/.
 +((f||av)?'':SIGN?blocSigne(SIGN):'<div style="border:1px solid #bbb;border-radius:6px;min-height:70px;padding:6px;margin-top:10px">Bon pour accord, date et signature du client</div>')}
 function save(){try{var o={};P.forEach(function(p){o[p]=$("e_"+p).value});localStorage.setItem("bd_p",JSON.stringify(o))}catch(x){}}
 function load(){try{LOGO=localStorage.getItem("bd_logo")||"";var o=JSON.parse(localStorage.getItem("bd_p")||"{}");P.forEach(function(p){if(o[p])$("e_"+p).value=o[p]})}catch(x){}}
-$("chips").onclick=function(e){var c=e.target.dataset.c;if(c){cur=c;chips();cat()}};
+$("chips").onclick=function(e){var b=e.target.closest("[data-c]");if(b){cur=b.dataset.c;chips();cat();$("cat").scrollTop=0}};
+$("lots").onclick=function(e){var b=e.target.closest("[data-l]");if(!b)return;LOT=b.dataset.l;cur="Tous";try{localStorage.setItem("bd_lot",LOT)}catch(x){}chips();cat();$("cat").scrollTop=0};
 $("q").oninput=cat;
 $("cat").onclick=function(e){var b=e.target.closest(".item");if(!b)return;var c=C[+b.dataset.i];L.push({l:c[1],u:c[2],p:c[3],q:1});lines()};
 $("lines").oninput=function(e){var d=e.target.dataset;if(d.n!=null){L[+d.n].l=e.target.value;return}if(d.a!=null){var ls=L[+d.a];ls.a=Math.min(100,Math.max(0,+e.target.value||0));$("lt"+d.a).value=eur(mtl(ls));majST();return}var i=d.q!=null?d.q:d.p;if(i==null)return;var l=L[+i];if(d.q!=null)l.q=+e.target.value||0;else l.p=+e.target.value||0;$("lt"+i).value=eur(rd(l.q*l.p));majST()};
