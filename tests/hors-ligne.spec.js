@@ -232,5 +232,14 @@ test.describe('application installable', () => {
     await page.click('#f_inst');
     await expect(page.locator('#faq_app')).toHaveAttribute('open', '');
     await expect(page.locator('#inst_t')).toContainText('Partager');
+    // Accueil, tout en bas : boutons iPhone et Android avec les étapes
+    await page.goto('/#accueil');
+    await expect(page.locator('#acc_app .app-b')).toHaveCount(2);
+    await page.click('#acc_app [data-os="ios"]');
+    await expect(page.locator('#app_aide')).toContainText('Sur l’écran d’accueil');
+    await expect(page.locator('#app_aide')).toContainText('Safari');
+    await page.click('#acc_app [data-os="android"]');
+    await expect(page.locator('#app_aide')).toContainText('Chrome');
+    await expect(page.locator('#acc_app [data-os="android"]')).toHaveClass(/on/);
   });
 });
