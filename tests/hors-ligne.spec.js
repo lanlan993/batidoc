@@ -445,3 +445,27 @@ test('retenue de garantie : un an après la réception, état, répartition du m
   expect(r.rep).toEqual({ l: [{ id: 'a', m: 27.13 }, { id: 'c', m: 22.87 }], surplus: 0 });
   expect(r.trop).toBe(2);
 });
+
+test('avenant : en-tête, travaux en moins (quantité négative), nouveau montant des travaux', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
+  await expect(page.locator('#moins')).toBeHidden();
+  await page.evaluate(() => { CUR = { type: 'devis', avDe: 'x', avN: 2, avNum: 'D-2026-001', avDate: '2026-12-01T12:00:00', avBase: 1000, avPrev: 200 }; $('aco').value = 0; L = [{ l: 'Prise en plus', u: 'u', q: 2, p: 100 }]; lines(); });
+  await expect(page.locator('#moins')).toBeVisible();
+  await page.click('#moins');
+  await expect(page.locator('[data-q="1"]')).toHaveValue('-1');
+  await page.fill('[data-n="1"]', 'En moins : faïence'); await page.fill('[data-p="1"]', '50');
+  await expect(page.locator('#lt1')).toHaveValue(/-50,00/);
+  const sh = page.locator('#sheet');
+  await expect(sh.locator('h3')).toContainText('AVENANT');
+  await expect(sh).toContainText('Avenant n° 2 au devis n° D-2026-001 du 01/12/2026');
+  await expect(sh).toContainText(/Montant initial du devis : 1\s000,00\s€ HT · avenants précédents : 200,00\s€ HT · cet avenant : 150,00\s€ HT/);
+  await expect(sh).toContainText(/Nouveau montant des travaux : 1\s350,00\s€ HT/);
+  await expect(sh).toContainText('Avenant valable 30 jours. Les autres conditions du devis n° D-2026-001 restent inchangées.');
+  await expect(sh).not.toContainText('Acompte à la commande');
+  // Nouveau document : plus d'avenant
+  await page.click('#nw');
+  await expect(page.locator('#moins')).toBeHidden();
+  await expect(sh.locator('h3')).toContainText('DEVIS');
+});
