@@ -190,7 +190,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 #eq,#eq *{overflow-wrap:anywhere}.cpt b{overflow-wrap:anywhere}
 #an_back a,.back a{color:var(--ac)}
 #abo{text-align:center}#abo .row,#abo .tabs{justify-content:center}
-@media(max-width:480px){.sh .r{text-align:left}#sheet table,#dv_s table{font-size:12px}#sheet th,#sheet td,#dv_s th,#dv_s td{padding:5px 2px}}
+/* (19/12/2026) règles « petit écran » de l’aperçu retirées : l’aperçu est une page A4 réduite (apercu.js) */
 /* Retenue de garantie (cadre dans « Facturation du devis ») */
 .rgl{margin-top:16px;padding-top:12px;border-top:1px solid var(--bd,rgba(127,127,127,.25))}
 .rg-rec{align-items:center;justify-content:center}.rg-rec input{flex:1 1 160px;max-width:220px}
@@ -204,7 +204,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 .rt-ph{text-align:center;margin-bottom:8px}.rt-ph>.btn{display:table;margin:0 auto}
 #rt_phv{position:relative;display:inline-block;margin-top:8px}#rt_phv img{max-width:100%;max-height:240px;border-radius:8px;border:1px solid var(--bd);display:block}#rt_phv .x{position:absolute;top:4px;right:4px;background:var(--card)}
 /* Relecture des nouveautés 19/12/2026 : titres du tableau de situation sur 2 lignes sur petit écran */
-@media(max-width:480px){#sheet th.n,#dv_s th.n{white-space:normal}#sheet table.tsit,#dv_s table.tsit{font-size:10.5px}#sheet .tsit th,#sheet .tsit td,#dv_s .tsit th,#dv_s .tsit td{padding:5px 1px}#sheet .tsit td:first-child,#dv_s .tsit td:first-child,#sheet .tsit th,#dv_s .tsit th{hyphens:auto;overflow-wrap:anywhere}}
+
 /* Dossiers « Devis » et « Factures » de « Mes documents » (19/12/2026) */
 .dos-r{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:4px 0 10px}
 .dos{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:14px;padding:12px 8px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -280,3 +280,24 @@ body.fd-on #ed,body.fd-on [data-es="edit"]{visibility:hidden}
 .si-h{font-size:12px;color:var(--mu);text-align:center}.si-h span:first-child{text-align:left}
 .si-l{border-top:1px solid var(--bd);padding:6px 0;text-align:left}.si-l small{color:var(--mu)}.si-l input{margin:0;text-align:center}
 .si-t{font-weight:700;margin:10px 0 2px;text-align:left}
+/* Aperçu = page A4 réduite à la largeur de l'écran, comme le PDF (choix de l'utilisateur, 19/12/2026, js/apercu.js) */
+#sheet,#dv_s{box-sizing:border-box;max-width:none}
+#sheet.a4,#dv_s.a4{border-radius:3px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.a4-z{display:flex;justify-content:center;gap:8px;margin:6px 0 2px}
+#a4_plein{position:fixed;inset:0;z-index:60;background:rgba(20,18,15,.96);overflow:auto;-webkit-overflow-scrolling:touch;padding:56px 10px 24px}
+#a4_plein .a4-in.pdf-s{background:#fff;color:#222;width:816px;box-sizing:border-box;max-width:none;margin:0 auto;padding:28px!important;font-size:13px;line-height:1.45;border-radius:3px}
+#a4_plein .a4-x{position:fixed;top:10px;right:10px;z-index:61}
+body.a4-on{overflow:hidden}
+@media print{#sheet,#dv_s{zoom:1!important;width:auto!important;box-shadow:none}#a4_plein{display:none}}
+/* Finition mobile (19/12/2026, demande de l'utilisateur : « nickel, fluide » sur téléphone) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+button,.btn,.chip,a,select,label,[data-o]{touch-action:manipulation}
+/* 16 px minimum : sinon l'iPhone zoome tout seul quand on touche un champ */
+input,select,textarea{font-size:16px}
+select{text-overflow:ellipsis}
+input+label,select+label,textarea+label,.row+label,.row+.row,.cgu+label{margin-top:12px}
+.row>*{margin-bottom:8px}
+.btn,.chip{transition:transform .08s ease,background-color .15s ease,opacity .15s ease}
+.btn:active,.chip:active{transform:scale(.97);opacity:.9}
+@media(prefers-reduced-motion:reduce){.btn,.chip{transition:none}.btn:active,.chip:active{transform:none}}
