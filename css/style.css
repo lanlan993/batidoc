@@ -232,3 +232,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 #cat{max-height:420px}
 .cat-g{position:sticky;top:0;background:var(--card);font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ac);padding:10px 4px 4px;border-bottom:1px solid var(--bd)}
 #cat_r{margin:8px 0 0}
+/* Nouveau document : rattacher une facture, un avoir ou un avenant (19/12/2026) */
+body.rat-on [data-es="doc"]:not(#doc_c){display:none!important}
+body.rat-on #rat ~ *,body.rat-on #doc_c>.row:first-of-type>div:not(:first-child){display:none!important}
+.rat{margin:12px 0 4px;padding:14px;border:1px solid var(--ac);border-radius:14px;background:var(--soft);text-align:center}
+.rat .rat-q{font-weight:700;margin:0 0 10px}
+.rat select{width:100%}
+.rat .row{justify-content:center;margin-top:10px}

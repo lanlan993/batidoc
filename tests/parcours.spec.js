@@ -312,9 +312,28 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   expect(pdf).toContain('factur-x.xml');
   expect(pdf).toContain('<pdfaid:part>3</pdfaid:part>');
   expect(pdf).toContain('<fx:ConformanceLevel>EN 16931</fx:ConformanceLevel>');
-  // Avoir depuis la facture émise
-  await page.click('#dv_av');
-  await expect(page.locator('#ed')).toBeVisible();
+  // Depuis « Nouveau document » : facture rattachée à un devis accepté, avenant et avoir rattachés à une facture émise
+  const rattacher = async (type, num) => {
+    await page.click('#es_tabs [data-es="doc"]');
+    await page.selectOption('#type', type);
+    await expect(page.locator('#rat')).toBeVisible();
+    await expect(page.locator('#lots')).toBeHidden();
+    if (num) await page.selectOption('#rat_s', await page.locator('#rat_s option', { hasText: num }).getAttribute('value'));
+    await page.click('#rat_go');
+  };
+  await rattacher('Facture');
+  await expect(page.locator('#rat_s')).toHaveCount(0);
+  await expect(page.locator('#dv_t')).toContainText('Devis D-2026-00');
+  await expect(page.locator('#dv_msg')).toContainText('Facturation du devis');
+  await expect(page.locator('#dv_suivi')).toBeVisible();
+  await rattacher('Avenant', 'F-2026-001');
+  await expect(page.locator('#ed')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('#ed_t')).toContainText('Avenant n° 1 — facture F-2026-001');
+  await expect(page.locator('#type')).toHaveValue('Devis');
+  await page.click('#ed_x');
+  await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001');
+  await rattacher('Avoir', 'F-2026-001');
+  await expect(page.locator('#ed')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('#type')).toHaveValue('Avoir');
   await expect(page.locator('#sheet')).toContainText('Avoir sur la facture n° F-2026-001');
   // Plus que la facture : refusé

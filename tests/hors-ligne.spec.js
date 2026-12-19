@@ -432,16 +432,56 @@ test.describe('application installable', () => {
   });
 });
 
-test('facture seulement depuis un devis ; « Émettre la facture » caché sur un devis', async ({ page }) => {
+test('Nouveau document : facture, avoir ou avenant rattaché (devis accepté, facture émise) ; « Émettre la facture » caché sur un devis', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(s => s.hidden = s.id != 'v-espace'); ongletEspace('doc'); });
   await expect(page.locator('#em')).toBeHidden();
-  // Une facture se fait toujours depuis un devis : pas de choix « Facture » dans « Nouveau document »
-  await expect(page.locator('#type option[value="Facture"]')).toBeDisabled();
-  await expect(page.locator('#type_i')).toBeVisible();
-  await expect(page.locator('#type_i')).toContainText('Une facture se fait toujours depuis un devis');
-  await page.evaluate(() => { $('type').value = 'Facture'; emR(); });
+  await expect(page.locator('#type option')).toHaveText(['Devis', 'Facture (sur un devis accepté)', 'Avoir (sur une facture émise)', 'Avenant (sur une facture émise)']);
+  await expect(page.locator('#type_i')).toContainText('choisissez-le dans « Type »');
+  // sans compte : invitation à se connecter, l'éditeur est masqué
+  await page.selectOption('#type', 'Facture');
+  await expect(page.locator('#rat')).toContainText('Connectez-vous');
+  await expect(page.locator('#lots')).toBeHidden();
+  await expect(page.locator('#cli')).toBeHidden();
+  await expect(page.locator('#em')).toBeHidden();
+  await expect(page.locator('#terr')).toBeHidden();
+  expect(await page.evaluate(() => document.body.classList.contains('rat'))).toBe(false);
+  await page.click('#rat_x');
+  await expect(page.locator('#terr')).toBeVisible();
+  await expect(page.locator('#type')).toHaveValue('Devis');
+  await expect(page.locator('#rat')).toBeHidden();
+  await expect(page.locator('#cli')).toBeVisible();
+  // avec des documents
+  await page.evaluate(() => {
+    S = { user: { id: 'x' } };
+    DOCS = [
+      { id: 'd1', type: 'devis', numero: 'D-2026-001', statut: 'accepte', total_ttc: 1000, clients: { nom: 'Martin' }, signatures_devis: [] },
+      { id: 'd2', type: 'devis', numero: 'D-2026-002', statut: 'envoye', total_ttc: 500, clients: { nom: 'Durand' }, signatures_devis: [] },
+      { id: 'd3', type: 'devis', numero: 'D-2026-003', statut: 'brouillon', total_ttc: 300, signatures_devis: [] },
+      { id: 'a1', type: 'devis', numero: 'D-2026-001-A1', statut: 'accepte', avenant_de: 'd1', total_ttc: 200, signatures_devis: [] },
+      { id: 'f1', type: 'facture', numero: 'F-2026-001', statut: 'envoye', devis_origine: 'd1', total_ttc: 300 },
+      { id: 'f2', type: 'facture', numero: 'BR-x', statut: 'brouillon', devis_origine: 'd1', total_ttc: 100 }];
+  });
+  await page.selectOption('#type', 'Facture');
+  await expect(page.locator('#rat_s option:not([disabled])')).toHaveText(['D-2026-001 · Martin · 1 000,00 €']);
+  await expect(page.locator('#rat_s option[disabled]')).toHaveText(['D-2026-002 · Durand · 500,00 €']);
+  await expect(page.locator('#rat_go')).toBeVisible();
+  await page.selectOption('#type', 'Avoir');
+  await expect(page.locator('#rat .rat-q')).toContainText('facture émise rattacher l’avoir');
+  await expect(page.locator('#rat_s option')).toHaveText(['F-2026-001 · 300,00 €']);
+  await page.selectOption('#type', 'Avenant');
+  await expect(page.locator('#rat .rat-q')).toContainText('l’avenant');
+  await page.evaluate(() => { DOCS = DOCS.filter(d => d.type == 'devis' && d.statut != 'accepte'); });
+  await page.selectOption('#type', 'Facture');
+  await expect(page.locator('#rat')).toContainText('Aucun devis accepté');
+  await expect(page.locator('#rat')).toContainText('en attente : D-2026-002');
+  await expect(page.locator('#rat_go')).toHaveCount(0);
+  await page.click('#rat_x');
+  await expect(page.locator('#rat')).toBeHidden();
+  await expect(page.locator('#type')).toHaveValue('Devis');
+  // une facture ouverte dans l'éditeur : type verrouillé, bouton « Émettre »
+  await page.evaluate(() => { CUR = { type: 'facture', dev: 'd1' }; $('type').value = 'Facture'; emR(); });
   await expect(page.locator('#em')).not.toHaveAttribute('hidden', '');
   await expect(page.locator('#type')).toBeDisabled();
   await expect(page.locator('#type_i')).toBeHidden();
