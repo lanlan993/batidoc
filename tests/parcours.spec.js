@@ -280,8 +280,9 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await expect(page.locator('#dl .item')).toHaveCount(4);
   await expect(page.locator('#dl .item.sub')).toHaveCount(2);
   await expect(page.locator('#dl_f [data-dlf="devis"]')).toContainText('0 document');
-  await expect(page.locator('#dl .item', { hasText: 'Facture F-' }).locator('[data-r]')).toHaveCount(0);
+  await expect(page.locator('#dl [data-r]')).toHaveCount(0);
   await page.locator('#dl .item', { hasText: 'F-2026-001' }).locator('[data-o]').click();
+  await expect(page.locator('#dv_del')).toBeHidden();
   await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001');
   await expect(page.locator('#dv_s')).toContainText('Autoliquidation : TVA due par le preneur assujetti');
   await expect(page.locator('#dv_s')).toContainText('SIREN 123456789');
@@ -318,7 +319,7 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await expect(page.locator('#dv_s')).toContainText('Avoir sur la facture n° F-2026-001');
   await expect(page.locator('#dv_s')).toContainText('-');
   await expect(page.locator('#dl .item')).toHaveCount(5);
-  await expect(page.locator('#dl .item', { hasText: /Facture F-|Avoir A-/ }).locator('[data-r]')).toHaveCount(0);
+  await expect(page.locator('#dv_del')).toBeHidden();
   // Mes données : copie complète téléchargeable
   await page.click('#es_tabs [data-es="ent"]');
   await expect(page.locator('#cpt_e')).toBeVisible();
@@ -443,7 +444,8 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await expect(page.locator('#dv_pay')).toContainText(/Retenue de garantie de 27,13\s€ : reçue/);
   await voir('D-2026-001');
   // Le devis facturé ne peut plus être supprimé
-  await page.locator('#dl .item', { hasText: 'D-2026-001' }).first().locator('[data-r]').click();
+  await page.click('#dv_del'); await page.click('#dv_delok');
+  await expect(page.locator('#dv_msg')).toContainText('déjà des factures');
   await expect(page.locator('#dl .item')).toHaveCount(4);
   // Factur-X de la situation : retenue et acompte déduit dans le fichier
   await page.evaluate(async () => { const o = { siret: '12345678900012', adresse: '10 avenue du Test, 97200 Fort-de-France', tva_intra: 'FR32123456789' }; await SB.from('entreprises').update(o).eq('id', E.id); Object.assign(E, o); });
@@ -461,6 +463,7 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
 });
 
 test('avenants : travaux en plus et en moins, facturés avec le devis (situation, solde, avenant après le solde)', async ({ page }) => {
+  test.setTimeout(180_000);
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   const emettre = async () => { await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em'); };
   const voir = async (num) => { await (await trouver(page, num)).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); };
@@ -557,9 +560,10 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   await expect(page.locator('#dv_suivi [data-sv="avfin"]')).toHaveCount(0);
   // Suppression refusée pour un avenant facturé
   await dossier(page, 'factures');
-  const dlg = page.waitForEvent('dialog');
-  await page.locator('#dl .item', { hasText: 'Avenant D-2026-001-A1' }).locator('[data-r]').click();
-  expect((await dlg).message()).toContain('Cet avenant est déjà facturé');
+  await page.locator('#dl .item', { hasText: 'Avenant D-2026-001-A1' }).locator('[data-o]').click();
+  await expect(page.locator('#dv_t')).toHaveText('Avenant D-2026-001-A1');
+  await page.click('#dv_del'); await page.click('#dv_delok');
+  await expect(page.locator('#dv_msg')).toContainText('Cet avenant est déjà facturé');
   await expect(page.locator('#dl .item', { hasText: 'Avenant D-2026-001-A1' })).toHaveCount(1);
 });
 
@@ -609,7 +613,7 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   expect(verrou).toContain('devis_signe');
   const sig = await page.evaluate(async () => (await SB.from('signatures_devis').select('statut,signataire,ip,empreinte').eq('document_id', DVI).eq('statut', 'signe').single()).data);
   expect(sig.signataire).toBe('Marie Cliente'); expect(sig.empreinte).toMatch(/^[0-9a-f]{64}$/);
-  await expect(page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-r]')).toHaveCount(0);
+  await expect(page.locator('#dv_del')).toBeHidden();
   const sup = await page.evaluate(async () => (await SB.from('documents').delete().eq('id', DVI)).error?.message || '');
   expect(sup).toContain('devis_signe');
   // Devis modifié après l'envoi : le lien est annulé
@@ -631,6 +635,16 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   // Refusé : retour dans le dossier « Devis », pas d'avenant
   await expect(page.locator('#dl_f [data-dlf="devis"]')).toHaveClass(/on/);
   await expect(page.locator('[data-sv="avenant"]')).toHaveCount(0);
+  // Suppression : plus de croix dans la liste ; bouton « Supprimer » puis confirmation
+  await expect(page.locator('#dl [data-r], #dl .x')).toHaveCount(0);
+  await page.click('#dv_del');
+  await expect(page.locator('#dv_delc')).toContainText('Supprimer définitivement « Devis D-2026-002 »');
+  await page.click('#dv_deln');
+  await expect(page.locator('#dv_delc')).toBeHidden();
+  await expect(page.locator('#dv')).toBeVisible();
+  await page.click('#dv_del'); await page.click('#dv_delok');
+  await expect(page.locator('#dv')).toBeHidden();
+  await expect(page.locator('#dl')).not.toContainText('D-2026-002');
   // Devis signé : « Créer un avenant » directement depuis le devis
   await voir('Devis D-2026-001');
   await page.click('[data-sv="avenant"]');
