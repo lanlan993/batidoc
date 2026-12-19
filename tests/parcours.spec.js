@@ -229,6 +229,7 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await page.selectOption('#type', 'Facture');
   await page.fill('#cli', 'Client Facture');
   await page.check('#alq');
+  await page.fill('#csiren', '123 456 789 00012');
   await page.locator('#cat .item').first().click();
   await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
@@ -254,6 +255,8 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await page.locator('#dl .item', { hasText: 'F-2026-001' }).locator('[data-o]').click();
   await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001');
   await expect(page.locator('#dv_s')).toContainText('Autoliquidation : TVA due par le preneur assujetti');
+  await expect(page.locator('#dv_s')).toContainText('SIREN 123456789');
+  await expect(page.locator('#dv_s')).toContainText('Nature de l’opération : prestation de services.');
   await expect(page.locator('#dv_mod')).toBeHidden();
   // Avoir depuis la facture émise
   await page.click('#dv_av');

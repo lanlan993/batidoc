@@ -33,7 +33,7 @@ test('la FAQ a sa propre page, ouverte par l’onglet du menu', async ({ page })
   await expect(page.locator('#v-faq')).toBeVisible();
   await expect(page.locator('#v-accueil')).toBeHidden();
   await expect(page.locator('#n_f')).toHaveClass(/on/);
-  await expect(page.locator('#v-faq .faq details')).toHaveCount(8);
+  await expect(page.locator('#v-faq .faq details')).toHaveCount(9);
   await page.locator('#v-faq summary').first().click();
   await expect(page.locator('#v-faq details').first()).toContainText('L’essai de 5 jours');
 });
@@ -156,6 +156,21 @@ test('mentions obligatoires : devis et facture, mentions manquantes signalées',
   expect(fac.val).toBe(true);
   expect(fac.lab).toBe('Date d’exécution des travaux');
   expect(fac.s).not.toContain('Déchets de chantier');
+  // Facture électronique : nouvelles mentions (nature de l'opération, SIREN du client, TVA sur les débits)
+  expect(fac.s).toContain('Nature de l’opération : prestation de services.');
+  expect(fac.s).toContain('Lieu des travaux');
+  const fe = await page.evaluate(() => {
+    $('terr').selectedIndex = 0; $('tva').value = '8.5'; $('alq').checked = false;
+    $('csiren').value = '123 456 789 00012'; $('nat').value = 'mixte'; $('e_tvad').checked = true; tot();
+    const a = { s: $('sheet').innerText, mq: $('mq').innerText };
+    $('csiren').value = '12345'; tot();
+    return { ...a, mq2: $('mq').innerText };
+  });
+  expect(fe.s).toContain('SIREN 123456789');
+  expect(fe.s).toContain('Nature de l’opération : livraison de biens et prestation de services.');
+  expect(fe.s).toContain('Option pour le paiement de la taxe d’après les débits.');
+  expect(fe.mq).not.toContain('SIREN du client');
+  expect(fe.mq2).toContain('SIREN du client (9 chiffres)');
   expect(await page.evaluate(() => $('dech_c').hidden)).toBe(true);
 });
 
