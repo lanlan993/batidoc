@@ -5,16 +5,19 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function eur(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}
 function chips(){$("chips").innerHTML=cats.map(function(c){return'<button class="chip'+(c==cur?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'}).join("")}
 function cat(){var q=$("q").value.toLowerCase(),h="";C.forEach(function(c,i){if((cur=="Tous"||c[0]==cur)&&(c[1]+c[0]).toLowerCase().indexOf(q)>-1)h+='<button class="item" data-i="'+i+'"><span>'+esc(c[1])+'<br><small>'+esc(c[0])+' · par '+c[2]+'</small></span><b>'+eur(c[3])+' +</b></button>'});$("cat").innerHTML=h||'<div class="empty">Aucune prestation trouvée</div>'}
-function lines(){$("lines").innerHTML=L.length?L.map(function(l,i){return'<div class="line"><div class="t"><input value="'+esc(l.l)+'" data-n="'+i+'" aria-label="Désignation"><button class="x" data-d="'+i+'" aria-label="Supprimer">×</button></div><div class="row"><div><label>Quantité ('+esc(l.u)+')</label><input type="number" min="0" step="any" value="'+l.q+'" data-q="'+i+'"></div><div><label>Prix unitaire HT</label><input type="number" min="0" step="any" value="'+l.p+'" data-p="'+i+'"></div><div><label>Total HT</label><input readonly value="'+eur(l.q*l.p)+'" id="lt'+i+'"></div></div></div>'}).join(""):'<div class="empty">Touchez une prestation du catalogue pour l’ajouter</div>';tot()}
+function lines(){$("lines").innerHTML=L.length?L.map(function(l,i){return'<div class="line"><div class="t"><input value="'+esc(l.l)+'" data-n="'+i+'" aria-label="Désignation"><button class="x" data-d="'+i+'" aria-label="Supprimer">×</button></div><div class="row"><div><label>Quantité ('+esc(l.u)+')</label><input type="number" min="0" step="any" value="'+l.q+'" data-q="'+i+'"></div><div><label>Prix unitaire HT</label><input type="number" min="0" step="any" value="'+l.p+'" data-p="'+i+'"></div><div><label>Total HT</label><input readonly value="'+eur(rd(l.q*l.p))+'" id="lt'+i+'"></div></div></div>'}).join(""):'<div class="empty">Touchez une prestation du catalogue pour l’ajouter</div>';tot()}
 // Autoliquidation (sous-traitance BTP, art. 283-2 nonies du CGI) : seulement là où la TVA s'applique (Martinique, Guadeloupe)
 function autoliq(){return $("alq").checked&&$("terr").selectedIndex<2}
-function calc(){var s=L.reduce(function(a,l){return a+l.q*l.p},0),r=+$("rem").value||0,t=autoliq()?0:+$("tva").value,ht=s*(1-r/100),tv=ht*t/100;return{r:r,t:t,ht:ht,tv:tv,ttc:ht+tv,a:(ht+tv)*(+$("aco").value||0)/100}}
+// Montants arrondis au centime ligne par ligne (règle de la facture électronique : le PDF et le fichier Factur-X donnent les mêmes totaux)
+function rd(x){return Math.round((x+(x<0?-1:1)*1e-9)*100)/100}
+function montants(LL,r,t,ap){var s=LL.reduce(function(a,l){return rd(a+rd(l.q*l.p))},0),rem=rd(s*r/100),ht=rd(s-rem),tv=rd(ht*t/100),ttc=rd(ht+tv);return{s:s,rem:rem,r:r,t:t,ht:ht,tv:tv,ttc:ttc,a:rd(ttc*(ap||0)/100)}}
+function calc(){return montants(L,+$("rem").value||0,autoliq()?0:+$("tva").value,+$("aco").value||0)}
 function tot(){var k=calc();$("ht").textContent=eur(k.ht);$("tl").textContent=autoliq()?"TVA autoliquidée":"TVA "+String(k.t).replace(".",",")+" %";$("tv").textContent=eur(k.tv);$("ttc").textContent=eur(k.ttc);$("bt").textContent=eur(k.ttc);sheet(k)}
 // Aperçu du devis ou de la facture, avec les mentions obligatoires.
 // Sources : service-public (mentions des factures), loi Pinel 2014 (assurance décennale), art. 294 du CGI (Guyane).
 function plusJours(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
 function sheet(k){var f=$("type").value=="Facture",av=$("type").value=="Avoir",o=(av&&CUR)||{},neg=function(x){return eur(av?-x:x)},v=function(i){return esc($(i).value.trim())},e=function(i){return v("e_"+i)};
-var rows=L.map(function(l){return'<tr><td>'+esc(l.l)+'</td><td class="n">'+l.q+'</td><td>'+esc(l.u)+'</td><td class="n">'+eur(l.p)+'</td><td class="n">'+eur(l.q*l.p)+'</td></tr>'}).join("")||'<tr><td colspan="5">Aucune ligne</td></tr>';
+var rows=L.map(function(l){return'<tr><td>'+esc(l.l)+'</td><td class="n">'+l.q+'</td><td>'+esc(l.u)+'</td><td class="n">'+eur(l.p)+'</td><td class="n">'+eur(rd(l.q*l.p))+'</td></tr>'}).join("")||'<tr><td colspan="5">Aucune ligne</td></tr>';
 var d0=DATEDOC?new Date(DATEDOC):new Date(),dl=+$("delai").value||0,terr=["martinique","guadeloupe","guyane","saint_martin"][$("terr").selectedIndex],ligne=function(x){return x?x+"<br>":""};
 var pay=dl?"à "+dl+" jours, soit au plus tard le "+plusJours(d0,dl).toLocaleDateString("fr-FR"):"à réception de la facture";
 var tva0=terr=="guyane"?"TVA non applicable, article 294 du Code général des impôts.":terr=="saint_martin"?"TVA non applicable à Saint-Martin.":"TVA non applicable.";
@@ -44,7 +47,7 @@ function load(){try{var o=JSON.parse(localStorage.getItem("bd_p")||"{}");P.forEa
 $("chips").onclick=function(e){var c=e.target.dataset.c;if(c){cur=c;chips();cat()}};
 $("q").oninput=cat;
 $("cat").onclick=function(e){var b=e.target.closest(".item");if(!b)return;var c=C[+b.dataset.i];L.push({l:c[1],u:c[2],p:c[3],q:1});lines()};
-$("lines").oninput=function(e){var d=e.target.dataset;if(d.n!=null){L[+d.n].l=e.target.value;return}var i=d.q!=null?d.q:d.p;if(i==null)return;var l=L[+i];if(d.q!=null)l.q=+e.target.value||0;else l.p=+e.target.value||0;$("lt"+i).value=eur(l.q*l.p)};
+$("lines").oninput=function(e){var d=e.target.dataset;if(d.n!=null){L[+d.n].l=e.target.value;return}var i=d.q!=null?d.q:d.p;if(i==null)return;var l=L[+i];if(d.q!=null)l.q=+e.target.value||0;else l.p=+e.target.value||0;$("lt"+i).value=eur(rd(l.q*l.p))};
 $("lines").onclick=function(e){var d=e.target.dataset.d;if(d!=null){L.splice(+d,1);lines()}};
 $("terr").onchange=function(){$("tva").value=$("terr").value};
 $("type").onchange=function(){$("num").value=nextNum()};

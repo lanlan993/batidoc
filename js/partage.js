@@ -3,7 +3,8 @@
 // Sur téléphone, l'envoi ouvre le menu de partage avec le PDF joint ; sur ordinateur, le PDF est
 // téléchargé puis la messagerie ou WhatsApp s'ouvre avec un message prêt.
 // Formules Pro et Équipe (et l'essai gratuit) ; Essentiel : proposition de passer à Pro.
-var PDFLIB="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js",ENV=null,PDFB=null;
+// Facture ou avoir émis : le PDF devient un Factur-X (fichier factur-x.xml intégré, voir js/facturx.js).
+var PDFLIB="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js",ENV=null,PDFB=null,FXM="";
 function niveauPro(){return!!AB&&(FO=="pro"||FO=="equipe")}
 function pmsg(t){$("dv_msg").textContent=t||""}
 function ouvrirLien(u,nouvel){if(nouvel)window.open(u,"_blank","noopener");else location.href=u}
@@ -12,7 +13,11 @@ function chargerPdfLib(){if(window.html2pdf)return Promise.resolve();return new 
 async function fabriquerPdf(){if(PDFB&&PDFB.id==DVI)return PDFB.blob;
  await chargerPdfLib();var w=document.createElement("div");w.style.cssText="position:fixed;left:0;top:0;z-index:-1000;width:740px;background:#fff;pointer-events:none";
  w.innerHTML='<div class="pdf-s">'+$("dv_s").innerHTML+"</div>";document.body.appendChild(w);
- try{var b=await html2pdf().set({margin:12,filename:nomPdf(),image:{type:"jpeg",quality:.95},html2canvas:{scale:2,backgroundColor:"#ffffff",scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(w.firstChild).outputPdf("blob");PDFB={id:DVI,blob:b};return b}
+ try{var b=await html2pdf().set({margin:12,filename:nomPdf(),image:{type:"jpeg",quality:.95},html2canvas:{scale:2,backgroundColor:"#ffffff",scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(w.firstChild).outputPdf("blob");FXM="";
+  var f=DVF||{};if(f.type!="devis"&&f.statut!="brouillon"&&typeof fxDonnees=="function"){var d=fxDonnees(f);
+   if(d.xml){try{b=await fxPdf(b,d.xml,f);FXM=" (facture électronique Factur-X incluse)"}catch(e){FXM=" (PDF simple : le format Factur-X n’a pas pu être ajouté, réessayez plus tard)"}}
+   else FXM=" (PDF simple. Pour la facture électronique Factur-X, complétez : "+d.manque.join(", ")+")"}
+  PDFB={id:DVI,blob:b,fx:FXM};return b}
  finally{w.remove()}}
 function telecharger(b){var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=nomPdf();document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},30000)}
 function texteEnvoi(){var f=DVF||{},c=f.clients||{};return"Bonjour"+(c.nom?" "+c.nom:"")+",\n\nVeuillez trouver ci-joint "+({facture:"notre facture",avoir:"notre avoir"}[f.type]||"notre devis")+" n° "+f.numero+" d’un montant de "+eur(+f.total_ttc||0)+" TTC.\n\nCordialement,\n"+((E&&E.nom)||"")}
@@ -26,7 +31,7 @@ function preparerPartage(){var ok=niveauPro(),a=ABO||{};ENV=null;PDFB=null;$("dv
  else if(!ok)$("dv_pro").innerHTML="Le PDF et l’envoi par e-mail ou WhatsApp sont inclus dans les formules Pro et Équipe. "+(a.stripe_subscription_id&&a.statut!="annule"?'<button class="btn o sm" type="button" data-portail="1">Changer de formule</button>':'<button class="btn o sm" type="button" data-payer="pro">Passer à Pro</button>')}
 function attente(b,t){var o=b.innerHTML;b.disabled=true;b.textContent=t;return function(){b.disabled=false;b.innerHTML=o}}
 $("dv_pdf").onclick=async function(){var fin=attente(this,"Préparation du PDF…");pmsg("");
- try{telecharger(await fabriquerPdf());pmsg("PDF téléchargé : "+nomPdf())}catch(e){pmsg("Le PDF n’a pas pu être créé. Vérifiez votre connexion et réessayez.")}finally{fin()}};
+ try{telecharger(await fabriquerPdf());pmsg("PDF téléchargé : "+nomPdf()+((PDFB&&PDFB.fx)||""))}catch(e){pmsg("Le PDF n’a pas pu être créé. Vérifiez votre connexion et réessayez.")}finally{fin()}};
 async function envoyer(mode,b){var fin=attente(b,"Préparation du PDF…");pmsg("");
  try{var blob=await fabriquerPdf(),file=new File([blob],nomPdf(),{type:"application/pdf"});
   // Téléphone : menu de partage avec le PDF joint (choisir Mail, Gmail ou WhatsApp)

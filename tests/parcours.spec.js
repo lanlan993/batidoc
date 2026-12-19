@@ -258,6 +258,19 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await expect(page.locator('#dv_s')).toContainText('SIREN 123456789');
   await expect(page.locator('#dv_s')).toContainText('Nature de l’opération : prestation de services.');
   await expect(page.locator('#dv_mod')).toBeHidden();
+  // PDF de la facture émise : Factur-X seulement si l'entreprise a son SIRET, son adresse et son n° de TVA
+  await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.click('#dv_pdf')]);
+  await expect(page.locator('#dv_msg')).toContainText('PDF simple');
+  await expect(page.locator('#dv_msg')).toContainText('TVA intracommunautaire');
+  await page.evaluate(async () => { const o = { siret: '12345678900012', adresse: '10 avenue du Test, 97200 Fort-de-France', tva_intra: 'FR32123456789' }; await SB.from('entreprises').update(o).eq('id', E.id); Object.assign(E, o); });
+  await page.click('#dv_x');
+  await page.locator('#dl .item', { hasText: 'F-2026-001' }).locator('[data-o]').click();
+  const [fx] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.click('#dv_pdf')]);
+  await expect(page.locator('#dv_msg')).toContainText('Factur-X incluse');
+  const pdf = require('fs').readFileSync(await fx.path()).toString('latin1');
+  expect(pdf).toContain('factur-x.xml');
+  expect(pdf).toContain('<pdfaid:part>3</pdfaid:part>');
+  expect(pdf).toContain('<fx:ConformanceLevel>EN 16931</fx:ConformanceLevel>');
   // Avoir depuis la facture émise
   await page.click('#dv_av');
   await expect(page.locator('#ed')).toBeVisible();

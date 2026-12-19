@@ -222,6 +222,32 @@ test('autoliquidation de la TVA (sous-traitance) : hors taxes, mention, seulemen
   expect(g.s).toContain('article 294');
 });
 
+test('facture électronique Factur-X : montants au centime, XML EN 16931, informations manquantes', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => {
+    const k = montants([{ q: 12.5, p: 45.333 }, { q: 3, p: 0.335 }], 5, 8.5, 30);
+    E = { nom: 'BTP Test', siret: '12345678900012', adresse: '10 avenue A, 97200 Fort-de-France', email: 'a@exemple.fr', tva_intra: '', tva_debits: false };
+    const fac = { type: 'facture', numero: 'F-2026-001', statut: 'envoye', date_emission: '2026-12-19', territoire: 'martinique', taux_tva: 0, remise_pct: 0, acompte_pct: 0, autoliquidation: true, nature_operation: 'services', delai_paiement: 30,
+      clients: { nom: 'Client <SA>', adresse: '1 rue B 97122 Baie-Mahault', siren: '' }, chantiers: { nom: 'Villa' }, lignes_document: [{ position: 0, designation: 'Carrelage', unite: 'm²', quantite: 10, prix_unitaire: 40 }] };
+    const sansTva = fxDonnees(fac);
+    E.tva_intra = 'FR32 123456789'; fac.clients.siren = '987654321';
+    const ae = fxDonnees(fac).xml;
+    const av = fxDonnees(Object.assign({}, fac, { type: 'avoir', numero: 'A-2026-001', territoire: 'guyane', autoliquidation: false, chantiers: null, origine: { numero: 'F-2026-001', date_emission: '2026-12-10' } })).xml;
+    const br = fxDonnees(Object.assign({}, fac, { numero: 'BR-abc', date_emission: null }));
+    return { k, sansTva, ae, av, br };
+  });
+  expect(r.k).toMatchObject({ s: 567.67, rem: 28.38, ht: 539.29, tv: 45.84, ttc: 585.13, a: 175.54 });
+  expect(r.sansTva.manque.join(' ')).toContain('TVA intracommunautaire');
+  expect(r.sansTva.manque.join(' ')).toContain('SIREN du client');
+  expect(r.br.manque).toContain('émission de la facture');
+  for (const x of ['<ram:ID>urn:cen.eu:en16931:2017</ram:ID>', '<ram:TypeCode>380</ram:TypeCode>', '<ram:CategoryCode>AE</ram:CategoryCode>', '<ram:ID schemeID="VA">FR32123456789</ram:ID>',
+    '<ram:ID schemeID="0002">123456789</ram:ID>', '<ram:ID schemeID="0002">987654321</ram:ID>', 'unitCode="MTK"', 'Client &lt;SA&gt;', '<ram:PostcodeCode>97122</ram:PostcodeCode>',
+    '<ram:GrandTotalAmount>400.00</ram:GrandTotalAmount>', '<udt:DateTimeString format="102">20270118</udt:DateTimeString>']) expect(r.ae).toContain(x);
+  for (const x of ['<ram:TypeCode>381</ram:TypeCode>', '<ram:CategoryCode>O</ram:CategoryCode>', 'article 294 du CGI', '<ram:IssuerAssignedID>F-2026-001</ram:IssuerAssignedID>']) expect(r.av).toContain(x);
+  expect(r.av).not.toContain('schemeID="VA"');
+  expect(r.av).not.toContain('RateApplicablePercent');
+});
+
 test.describe('application installable', () => {
   test.use({ serviceWorkers: 'allow' });
   test('fiche de l’application, icônes, service worker et ouverture sans réseau', async ({ page, context, request }) => {
