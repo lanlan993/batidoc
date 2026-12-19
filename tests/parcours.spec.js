@@ -443,6 +443,52 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   await ctx.close();
 });
 
+test('suivi des paiements : paiement partiel, relance, facture payée, carte « À encaisser »', async ({ page }) => {
+  await inscrire(page, 'ent', 'Entreprise Test Claude');
+  await page.selectOption('#type', 'Facture');
+  await page.fill('#cli', 'Client Paiement'); await page.fill('#aco', '0');
+  await page.click('#free'); await page.fill('[data-p="0"]', '1000');
+  await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em');
+  await expect(page.locator('#em')).toContainText('F-2026-001', { timeout: 15_000 });
+  await page.click('#es_tabs [data-es="docs"]');
+  await expect(page.locator('#paie')).toContainText('Reste à encaisser (1 facture)');
+  await expect(page.locator('#paie')).toContainText(/1\s085,00/);
+  await expect(page.locator('#dl .item', { hasText: 'F-2026-001' })).toContainText('à payer');
+  await page.click('#paie [data-pv]');
+  await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001');
+  await expect(page.locator('#dv_pay')).toContainText('À payer avant le');
+  await expect(page.locator('#py_m')).toHaveValue('1085.00');
+  // Montant trop élevé : refusé par la base
+  await page.fill('#py_m', '2000'); await page.click('[data-py="ok"]');
+  await expect(page.locator('#py_msg')).toContainText('dépasse le reste à payer');
+  // Paiement partiel par chèque
+  await page.fill('#py_m', '500'); await page.selectOption('#py_mo', 'cheque'); await page.click('[data-py="ok"]');
+  await expect(page.locator('#py_msg')).toHaveText('Paiement enregistré.');
+  await expect(page.locator('#dv_pay')).toContainText(/Déjà payé\s*500,00/);
+  await expect(page.locator('#dv_pay')).toContainText(/Reste à payer\s*585,00/);
+  await expect(page.locator('#dv_pay')).toContainText('Chèque');
+  // Relance par e-mail : message prêt, relance enregistrée, niveau suivant proposé
+  await page.evaluate(() => { window.LIENS = []; window.ouvrirLien = (u) => window.LIENS.push(u); });
+  await expect(page.locator('#py_n')).toHaveValue('1');
+  await page.click('[data-py="mail"]');
+  await expect(page.locator('#py_msg')).toContainText('Relance enregistrée');
+  const lien = decodeURIComponent((await page.evaluate(() => window.LIENS[0])).replace(/\+/g, ' '));
+  expect(lien).toMatch(/^mailto:/); expect(lien).toContain('Rappel — facture F-2026-001'); expect(lien).toMatch(/reste à régler : 585,00/);
+  await expect(page.locator('#dv_pay')).toContainText('Relances déjà faites : 1');
+  await expect(page.locator('#py_n')).toHaveValue('2');
+  // Le reste : facture payée
+  await page.click('[data-py="ok"]');
+  await expect(page.locator('#dv_pay')).toContainText('✅ Payée');
+  await expect(page.locator('#py_m')).toHaveCount(0);
+  await expect(page.locator('#paie')).toContainText('Toutes vos factures émises sont payées');
+  await expect(page.locator('#dl .item', { hasText: 'F-2026-001' })).toContainText('payée');
+  expect(await page.evaluate(async () => (await SB.from('documents').select('statut').eq('id', DVI).single()).data.statut)).toBe('paye');
+  // Supprimer un paiement : la facture redevient à payer
+  await page.locator('#dv_pay [data-pd]').last().click();
+  await expect(page.locator('#dv_pay')).toContainText(/Reste à payer\s*585,00/);
+  expect(await page.evaluate(async () => (await SB.from('documents').select('statut').eq('id', DVI).single()).data.statut)).toBe('envoye');
+});
+
 test('formule Équipe : invitation par lien, employé, droits, retrait, 5 places', async ({ page, browser }) => {
   await inscrire(page, 'ent', 'Patron Test Claude');
   await page.evaluate(() => { window.LIENS = []; window.ouvrirLien = (u) => window.LIENS.push(u); });

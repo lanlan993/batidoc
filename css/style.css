@@ -154,3 +154,6 @@ footer a{color:var(--ac);text-decoration:none;font-weight:600}
 .sg-doc{width:100%;height:65vh;border:1px solid var(--bd);border-radius:8px;background:#fff}
 .sg-f{display:grid;gap:8px;margin-top:12px}.sg-cv{width:100%;height:170px;border:2px dashed var(--bd);border-radius:8px;background:#fff;touch-action:none}
 .sg-etat{font-weight:600}.sg-b{flex-wrap:wrap;gap:8px}.sg-r{margin-top:8px}
+/* Suivi des paiements et relances */
+.pay-e{font-weight:700;margin:4px 0 8px}.pay-e.ok,.pay-t.ok{color:#1f6b58}.pay-e.retard,.pay-t.retard,.sv-l .retard{color:#b3261e}.pay-e.att,.pay-t.att{color:#9a6a00}
+.pay-t{font-weight:600}.pay-f{margin:8px 0;flex-wrap:wrap;gap:8px}.pay-r{margin-top:14px!important}

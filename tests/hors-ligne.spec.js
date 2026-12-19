@@ -258,6 +258,22 @@ test('lien de signature d’un devis : page du client seule, lien non valable sa
   await expect(page.locator('#v-accueil')).toBeVisible();
 });
 
+test('paiements : retard calculé, textes de relance (rappel, relance, mise en demeure)', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => {
+    E = { nom: 'BTP Test' };
+    const s = { reste: 585, echeance: '2026-01-05', numero: 'F-2026-001', date_emission: '2025-12-06', client_nom: 'SARL Client', client_siren: '123456789' };
+    const futur = Object.assign({}, s, { echeance: '2099-01-01' }), paye = Object.assign({}, s, { reste: 0 }), part = Object.assign({}, s, { client_siren: null });
+    return { e: etatPaiement(s), f: etatPaiement(futur), p: etatPaiement(paye), t1: texteRelance(s, 1), t2: texteRelance(s, 2), t3: texteRelance(s, 3), t3p: texteRelance(part, 3) };
+  });
+  expect(r.e.c).toBe('retard'); expect(r.e.t).toMatch(/En retard de \d+ jours/);
+  expect(r.f.t).toBe('À payer avant le 01/01/2099'); expect(r.p.t).toBe('✅ Payée');
+  expect(r.t1).toContain('Bonjour SARL Client'); expect(r.t1).toContain('la facture n° F-2026-001 du 06/12/2025 reste à régler'); expect(r.t1).toContain('BTP Test');
+  expect(r.t2).toContain('sous 8 jours'); expect(r.t2).toContain('L441-10');
+  expect(r.t3).toContain('mise en demeure'); expect(r.t3).toContain('procédure de recouvrement');
+  expect(r.t3p).not.toContain('L441-10');
+});
+
 test.describe('application installable', () => {
   test.use({ serviceWorkers: 'allow' });
   test('fiche de l’application, icônes, service worker et ouverture sans réseau', async ({ page, context, request }) => {
