@@ -400,25 +400,27 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await expect(page.locator('#dv_suivi')).toContainText('Facturation du devis');
   await expect(page.locator('#dv_suivi')).toContainText(/1\s627,50/);
   await accepter(page);
-  // Facture d'acompte, choix « toutes les prestations » : on reste dans « Mes documents », puis « ← Terminer » revient au devis
+  // Facture d'acompte, choix « toutes les prestations » : la facture sort directement (enregistrée et affichée), sans l'éditeur
   await page.click('[data-sv="acompte"]'); await page.fill('#sv_pct', '30'); await page.check('[name="sv_mode"][value="tout"]'); await page.click('[data-sv="acompte_ok"]');
-  await expect(page.locator('#ed')).toBeVisible();
-  await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);
-  await expect(page.locator('#ed_t')).toHaveText('Facture d’acompte — facture F-2026-001 (numéro donné à l’émission)');
-  await expect(page.locator('#sheet')).toContainText('Acompte 30 % : ');
-  await expect(page.locator('#ht')).toHaveText(/450,00/);
-  await page.click('#ed_x');
+  await expect(page.locator('#dv_t')).toHaveText('Facture d’acompte (à émettre)', { timeout: 15_000 });
   await expect(page.locator('#ed')).toBeHidden();
-  await expect(page.locator('#dv_t')).toHaveText('Devis D-2026-001');
-  // Facture d'acompte de 30 % sur une seule ligne
+  await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);
+  await expect(page.locator('#dv_msg')).toContainText('Facture d’acompte de 30 % prête');
+  await expect(page.locator('#dv_s')).toContainText('Acompte 30 % : ');
+  await expect(page.locator('#dv_s')).toContainText(/450,00/);
+  await expect(page.locator('#dv_em')).toBeVisible();
+  // On la supprime (brouillon) pour en faire une sur une seule ligne
+  await page.click('#dv_del'); await page.click('#dv_delok');
+  await expect(page.locator('#dv')).toBeHidden({ timeout: 15_000 });
+  await voir('D-2026-001');
+  // Facture d'acompte de 30 % sur une seule ligne, émise depuis la facture affichée
   await page.click('[data-sv="acompte"]'); await page.fill('#sv_pct', '30'); await page.click('[data-sv="acompte_ok"]');
-  await expect(page.locator('#ed')).toBeVisible();
-  await expect(page.locator('#tf_i')).toContainText('Facture d’acompte selon le devis D-2026-001');
-  await expect(page.locator('#sheet')).toContainText('Acompte de 30 % sur le devis n° D-2026-001');
-  await expect(page.locator('#ht')).toHaveText(/450,00/);
-  await emettre();
-  await expect(page.locator('#ed')).toBeHidden({ timeout: 15_000 });
-  await expect(page.locator('#dv_t')).toHaveText('Facture d’acompte F-2026-001');
+  await expect(page.locator('#dv_t')).toHaveText('Facture d’acompte (à émettre)', { timeout: 15_000 });
+  await expect(page.locator('#dv_s')).toContainText('Acompte de 30 % sur le devis n° D-2026-001');
+  await page.click('#dv_em'); await expect(page.locator('#dv_em')).toContainText('Confirmer'); await page.click('#dv_em');
+  await expect(page.locator('#dv_t')).toHaveText('Facture d’acompte F-2026-001', { timeout: 15_000 });
+  await expect(page.locator('#dv_msg')).toContainText('Facture émise 🔒 F-2026-001');
+  await expect(page.locator('#dv_em')).toBeHidden();
   await voir('D-2026-001');
   await expect(page.locator('#dv_suivi')).toContainText(/Acomptes facturés\s*488,25/);
   // Situation n° 1 : 50 % de la première ligne, retenue de garantie 5 %, 100 € d'acompte déduits
@@ -537,8 +539,8 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   await accepter(page);
   // Facture d'acompte de 30 %, émise : cadre « Avenants » dans la facture
   await page.click('[data-sv="acompte"]'); await page.fill('#sv_pct', '30'); await page.click('[data-sv="acompte_ok"]');
-  await expect(page.locator('#ed')).toBeVisible();
-  await emettre();
+  await expect(page.locator('#dv_t')).toHaveText('Facture d’acompte (à émettre)', { timeout: 15_000 });
+  await page.click('#dv_em'); await expect(page.locator('#dv_em')).toContainText('Confirmer'); await page.click('#dv_em');
   await expect(page.locator('#dv_t')).toHaveText('Facture d’acompte F-2026-001', { timeout: 15_000 });
   await expect(page.locator('#dv_avn')).toContainText('Créer un avenant');
   // Avenant n° 1 : + 300 € et - 100 €

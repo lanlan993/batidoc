@@ -72,6 +72,8 @@ async function titreFacture(){if(!CUR||CUR.type!="facture"||(CUR.num&&!/^BR-/.te
  try{var r=await SB.rpc("numero_prevu",{p_entreprise:E.id,p_type:"facture"});if(r.data&&EDIT&&CUR&&CUR.type=="facture")$("ed_t").textContent=t+" — facture "+r.data+" (numéro donné à l’émission)"}catch(x){}}
 function nouvelleFacture(tf,prep){var s=SV;editerSurPlace(TFT[tf]+" — devis "+s.f.numero,function(){if(tf=="situation"||tf=="solde")$("trav").value="Travaux exécutés jusqu’au "+new Date().toLocaleDateString("fr-FR");var f=s.f;$("type").value="Facture";$("num").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;
  CUR={type:"facture",tf:tf,dev:f.id,devNum:f.numero,devDate:f.created_at,acRest:s.acRest};prep(s)});titreFacture()}
+async function factureDirecte(m){document.body.classList.add("fd-on");var ok=await $("sv").onclick();document.body.classList.remove("fd-on");
+ if(!ok)return;var id=ED_ID;await finirEdition(false);ongletEspace("docs");var i=DOCS.findIndex(function(d){return d.id==id});if(i<0){await docs();i=DOCS.findIndex(function(d){return d.id==id})}if(i>-1)await voirDoc(i);var x=$("dv_msg");if(x)x.textContent=m}
 // Facture préparée automatiquement (devis accepté) : « Voir la facture », ou remplacée par un acompte / une situation
 async function retirerFactureAuto(){if(!SV||!SV.auto)return true;if(!confirm("La facture préparée (tout le devis) sera remplacée. Continuer ?"))return false;
  var r=await SB.from("documents").delete().in("id",SV.br.map(function(x){return x.id}));if(r.error){$("dv_msg").textContent="Erreur, réessayez.";return false}SV.br=[];SV.auto=false;return true}
@@ -87,7 +89,9 @@ $("dv_suivi").onclick=async function(e){var k=e.target.dataset.sv;if(!k||!SV)ret
  if(k=="acompte_ok"){var pc=Math.min(100,Math.max(0,+$("sv_pct").value||0));if(!pc)return;
   var tout=document.querySelector('[name="sv_mode"]:checked').value=="tout",pt=String(pc).replace(".",",");
   nouvelleFacture("acompte",function(s){if(tout){L=s.tout.map(function(l){if(l.t)return{t:true,l:l.l,u:"",q:0,p:0};return{l:"Acompte "+pt+" % : "+l.l,u:l.u,q:l.q,p:Math.round(l.p*pc*100)/10000}});return}
-   $("rem").value=0;L=[{l:"Acompte de "+pt+" % sur le devis n° "+s.f.numero,u:"forfait",q:1,p:rd(s.dv.ht*pc/100)}]});return}
+   $("rem").value=0;L=[{l:"Acompte de "+pt+" % sur le devis n° "+s.f.numero,u:"forfait",q:1,p:rd(s.dv.ht*pc/100)}]});
+  // Choix de l'utilisateur (19/12/2026) : la facture d'acompte sort directement (enregistrée, puis affichée), sans repasser par les prestations
+  await factureDirecte("Facture d’acompte de "+pt+" % prête : vérifiez-la, puis touchez « Émettre la facture ».");return}
  if(k=="situation")nouvelleFacture("situation",function(s){CUR.sit=s.n+1;$("rg").value=String(s.rg);
   L=s.base.map(function(l){if(l.t)return{t:true,l:l.l,u:"",q:0,p:0,av:l.av};var b=rd(l.q*l.p);return{l:l.l,u:l.u,q:l.q,p:l.p,a:l.a||0,df:rd(b*(l.a||0)/100),av:l.av}})});
  if(k=="finale"){if(SV.rien){nouvelleFacture("normale",function(s){L=s.tout.map(function(l){return Object.assign({},l)})});return}
