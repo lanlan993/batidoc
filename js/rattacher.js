@@ -22,7 +22,7 @@ function attendre(sel,ms){return new Promise(function(ok){var t0=Date.now();(fun
 async function ratContinuer(){var t=RAT,id=$("rat_s")&&$("rat_s").value;if(!id)return;ratFermer();$("type").value="Devis";emR();
  ongletEspace("docs");var i=DOCS.findIndex(function(d){return d.id==id});if(i<0){await docs();i=DOCS.findIndex(function(d){return d.id==id})}if(i<0)return;
  await voirDoc(i);var msg=function(x){$("dv_msg").textContent=x;$("dv_msg").hidden=false};
- if(t=="Facture"){var s=await attendre("#dv_suivi .btn",5000);if(s){$("dv_suivi").scrollIntoView({block:"start"});msg("Choisissez la facture dans « Facturation du devis » : tout le devis, acompte, situation ou solde.")}return}
+ if(t=="Facture"){var s=await attendre("#dv_suivi .btn",5000);if(s){$("dv_suivi").scrollIntoView({block:"start"});msg(SV&&SV.auto?"La facture de tout le devis est déjà prête : touchez « Voir la facture ». Ou choisissez un acompte ou une situation à la place.":"Choisissez la facture dans « Facturation du devis » : tout le devis, acompte, situation ou solde.")}return}
  if(t=="Avoir"){var a=await attendre("#dv_av",3000);if(a)a.click();else msg("Cette facture ne peut plus recevoir d’avoir (déjà entièrement annulée).");return}
  if(t=="Avenant"){var c=await attendre('#dv_avn [data-sa="creer"]',5000);if(c)c.click();else msg("Pas d’avenant possible sur cette facture (devis refusé).")}}
 (function(){var av=$("type").onchange;
