@@ -182,3 +182,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 .suivi .btn:not(.o),#dv_suivi .btn:not(.o){background:none;color:var(--ac)!important;border:1px solid var(--ac)}
 .suivi .cgu{justify-content:center}
 .suivi>.btn{display:table;margin:8px auto 0}.suivi>p.note,#v-espace .card>p.note,#cx_c>p.note{text-align:center}
+/* Relecture du 19/12/2026 */
+.es-tabs{justify-content:center}
+.card>h2,.plan h3{text-align:center}
+.sv-p>.btn,#eq [data-inv],#an_ok,.card>.btn:only-of-type{display:table;margin-left:auto;margin-right:auto}
+#dv_lk{flex-basis:100%;text-align:center;order:9;margin:0}
+#eq,#eq *{overflow-wrap:anywhere}.cpt b{overflow-wrap:anywhere}
+#an_back a,.back a{color:var(--ac)}
+#abo{text-align:center}#abo .row,#abo .tabs{justify-content:center}
+@media(max-width:480px){.sh .r{text-align:left}#sheet table,#dv_s table{font-size:12px}#sheet th,#sheet td,#dv_s th,#dv_s td{padding:5px 2px}}

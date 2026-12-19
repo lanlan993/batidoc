@@ -406,3 +406,13 @@ test.describe('application installable', () => {
     await expect(page.locator('#acc_app [data-os="android"]')).toHaveClass(/on/);
   });
 });
+
+test('« Émettre la facture » caché sur un devis, affiché sur une facture', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(s => s.hidden = s.id != 'v-espace'); ongletEspace('doc'); });
+  await expect(page.locator('#em')).toBeHidden();
+  await page.selectOption('#type', 'Facture');
+  await page.evaluate(() => emR());
+  await expect(page.locator('#em')).not.toHaveAttribute('hidden', '');
+});
