@@ -568,6 +568,33 @@ test('Mes documents : dossier Devis en groupes Brouillon / Envoyé / Accepté, d
   expect(await page.evaluate(() => [etapeDevis({ statut: 'brouillon' }), etapeDevis({ statut: 'brouillon', signatures_devis: [{ statut: 'en_attente' }] }), etapeDevis({ statut: 'envoye' }), etapeDevis({ statut: 'accepte' }), etapeDevis({ statut: 'refuse' })])).toEqual(['bro', 'env', 'env', 'acc', 'ref']);
 });
 
+test('situation de travaux : avancement du mois passé, de ce mois et cumulé ; pas de catalogue', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = x.id != 'v-espace'); ongletEspace('doc'); });
+  await expect(page.locator('#cat_c')).toBeVisible();
+  await page.evaluate(() => { $('type').value = 'Facture'; CUR = { type: 'facture', dev: 'd1', tf: 'situation', sit: 2 };
+    L = [{ t: true, l: 'Gros œuvre', u: '', q: 0, p: 0 }, { l: 'Dalle', u: 'm²', q: 10, p: 100, a: 30, df: 300 }, { l: 'Mur', u: 'm²', q: 4, p: 50, a: 0, df: 0 }]; lines(); tot(); });
+  await expect(page.locator('#cat_c')).toBeHidden();
+  const l1 = page.locator('#lines .line.sit').first();
+  await expect(l1.locator('input[readonly]').first()).toHaveValue('30 %');
+  await page.fill('#lm1', '20');
+  await expect(page.locator('#la1')).toHaveValue('50');
+  await expect(page.locator('#lt1')).toHaveValue(/200,00/);
+  await page.fill('#la2', '25');
+  await expect(page.locator('#lm2')).toHaveValue('25');
+  // pas moins que le mois passé : le cumul revient au mois passé
+  await page.fill('#la1', '10'); await page.locator('#la1').blur();
+  await expect(page.locator('#la1')).toHaveValue('30');
+  await expect(page.locator('#lm1')).toHaveValue('0');
+  await page.fill('#lm1', '20');
+  const t = await page.locator('#sheet table.tsit').innerText();
+  expect(t).toContain('Mois passé'); expect(t).toContain('Ce mois'); expect(t).toContain('Cumulé');
+  await expect(page.locator('#sheet table.tsit tr', { hasText: 'Dalle' })).toContainText(/30 %\s*20 %\s*50 %\s*200,00/);
+  await expect(page.locator('#sheet tr.ptl td')).toHaveAttribute('colspan', '6');
+  await page.click('#nw');
+  await expect(page.locator('#cat_c')).toBeVisible();
+});
+
 test('temps par salarié : heures et coût par période, répartition par chantier, salarié retiré', async ({ page }) => {
   await page.goto('/');
   const r = await page.evaluate(() => {

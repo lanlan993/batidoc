@@ -14,7 +14,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261219A2">
+<link rel="stylesheet" href="css/style.css?v=20261219S1">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -163,7 +163,7 @@
 <label for="nat">Nature de l’opération</label><select id="nat"><option value="services">Prestation de services (travaux, fournitures posées comprises)</option><option value="biens">Livraison de biens (vente de matériaux seuls)</option><option value="mixte">Les deux (travaux et vente de matériaux)</option></select>
 <label for="notes">Autres conditions et notes</label><input id="notes" placeholder="Ex. : fourniture des matériaux comprise"></div>
 
-<div class="card noprint" data-es="doc"><h2>Catalogue de prestations</h2>
+<div class="card noprint" data-es="doc" id="cat_c"><h2>Catalogue de prestations</h2>
 <input id="q" type="search" placeholder="Rechercher : enduit, clim, tranchée…">
 <div class="lots" id="lots"></div><div class="chips" id="chips"></div><p class="note" id="cat_r" hidden></p><div id="cat"></div>
 <p class="note">Prix HT indicatifs, fourniture et pose, à ajuster selon votre chantier.</p><div class="row"><button class="btn o sm" id="free" type="button">+ Ajouter une ligne libre</button><button class="btn o sm" id="part" type="button">+ Ajouter une partie</button><button class="btn o sm" id="moins" type="button" hidden>− Travaux en moins</button></div><p class="note">Une partie (ex. « Maçonnerie ») regroupe les lignes placées en dessous, avec son sous-total. Flèches ↑ ↓ pour déplacer.</p></div>
@@ -188,7 +188,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/catalogue.js?v=20261219L1"></script>
-<script src="js/devis.js?v=20261219L1"></script>
+<script src="js/devis.js?v=20261219S1"></script>
 <script src="js/compte.js?v=20261219L1"></script>
 <script src="js/abonnement.js?v=20261219g"></script>
 <script src="js/accueil.js?v=20261219i"></script>

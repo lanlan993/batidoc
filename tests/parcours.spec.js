@@ -415,7 +415,9 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await page.click('[data-sv="situation"]');
   await expect(page.locator('#lines .line.sit')).toHaveCount(2);
   await expect(page.locator('#lines .line.part input')).toHaveValue('Gros œuvre');
+  await expect(page.locator('#cat_c')).toBeHidden();
   await page.fill('[data-a="1"]', '50'); await page.fill('#rg', '5'); await page.fill('#acd', '100');
+  await expect(page.locator('#lm1')).toHaveValue('50');
   await expect(page.locator('#sheet')).toContainText('Situation de travaux n° 1');
   await expect(page.locator('#sheet')).toContainText(/travaux réalisés à ce jour : 500,00\s€ HT \(33,3 %\)/);
   await expect(page.locator('#sheet')).toContainText(/Retenue de garantie 5 %\s*-27,13/);
@@ -431,6 +433,11 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   await page.click('[data-sv="finale"]');
   await expect(page.locator('#tf_i')).toContainText('Facture de solde');
   await expect(page.locator('#acd')).toHaveValue('388.25');
+  await expect(page.locator('#cat_c')).toBeHidden();
+  await expect(page.locator('#lines .line.sit').first()).toContainText('Mois passé');
+  await expect(page.locator('#lines .line.sit').first().locator('input[readonly]').first()).toHaveValue('50 %');
+  await expect(page.locator('#lm1')).toHaveValue('50');
+  await expect(page.locator('#la1')).toHaveValue('100');
   await expect(page.locator('#rg')).toHaveValue('5');
   await expect(page.locator('#ht')).toHaveText(/1\s000,00/);
   await expect(page.locator('#sheet')).toContainText(/Net à payer\s*642,50/);
