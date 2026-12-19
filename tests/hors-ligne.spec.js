@@ -21,6 +21,9 @@ test('l’accueil s’affiche et tous les fichiers se chargent', async ({ page }
   await expect(page.locator('#acc_pub h1')).toContainText('Devis, factures et marchés');
   await expect(page.locator('#acc_band')).toBeHidden();
   await expect(page.locator('.plans .plan')).toHaveCount(3);
+  await expect(page.locator('.prob > div')).toHaveCount(11);
+  await expect(page.locator('.prob')).toContainText('Le devis signé en ligne');
+  await expect(page.locator('.prob')).toContainText('L’export pour le comptable');
   await expect(page.locator('#h_part')).toHaveAttribute('href', '#particulier');
   await expect(page.locator('.faq')).toBeHidden();
   expect(manquants).toEqual([]);
