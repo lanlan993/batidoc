@@ -11,7 +11,7 @@ SaaS par abonnement pour les entreprises du bâtiment et des travaux publics en 
 ## Organisation des fichiers
 Site statique, sans étape de construction. Scripts classiques (pas de modules) qui partagent des variables globales, chargés dans cet ordre par `index.html` :
 1. `js/catalogue.js` : catalogue par défaut (121 prestations, 18 corps de métier), remplacé par `catalogue_base` une fois connecté.
-2. `js/devis.js` : outils communs (`$`, `esc`, `eur`), éditeur de devis et factures.
+2. `js/devis.js` : outils communs (`$`, `esc`, `eur`), éditeur de devis et factures. `sheet()` dessine l'aperçu AVEC les mentions obligatoires (entreprise : forme et capital, SIRET, RCS/RM, TVA intracommunautaire ; client et son adresse ; devis gratuit et validité, début et durée des travaux, conditions de paiement ; facture : échéance, date d'exécution des travaux, pas d'escompte, pénalités de retard (3 fois le taux d'intérêt légal) et indemnité de 40 € ; TVA 0 % : « non applicable, article 294 du CGI » en Guyane ; assurance décennale avec zone couverte). Les informations manquantes sont listées à l'écran (`#mq`, `#dv_mq`, variable `MQ`), jamais imprimées. `DATEDOC` = date du document ouvert.
 3. `js/compte.js` : client Supabase, état global (`S` session, `E` entreprise, `AB` accès actif), navigation `route()`, inscription (entreprise ou particulier), `boot()`.
 4. `js/accueil.js` : l'accueil (`#acc_pub` : problèmes résolus, fonctionnement, pour qui, tarifs) est le même pour tous. La FAQ a sa propre page (`#faq`, section `v-faq`, onglet « FAQ » du menu) : ne pas la remettre sur l'accueil (choix de l'utilisateur). Une fois connecté : bandeau personnel en haut (`#acc_band` : « Bonjour … », SANS bouton « Aller à mon espace » : le bouton de la grande présentation suffit, choix de l'utilisateur) et les tarifs sont masqués. Choix de l'utilisateur : AUCUNE formule ni abonnement sur l'accueil (seulement dans « Mon espace »). « Bien démarrer » (`#aide_c`, `bienDemarrer()`) est DANS ce bandeau de l'accueil (choix de l'utilisateur) : étapes cliquables (`data-es-go` ouvre l'onglet voulu de « Mon espace »), qui disparaissent une fois faites ; jamais de conseil sur la formule. Choix de l'utilisateur : pas de tableau de bord avec des chiffres sur l'accueil.
 4 bis. `js/abonnement.js` : encart d'abonnement de « Mon espace » (`ABO`, `FO` formule, `niveauEquipe()`), boutons `data-payer` / `data-portail`, retour de paiement.
@@ -50,6 +50,7 @@ Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `s
 
 ## Base de données (schéma `public`)
 Tables : `entreprises`, `membres`, `abonnements`, `clients`, `chantiers`, `catalogue_base`, `catalogue_entreprise`, `documents`, `lignes_document`, `marches`, `alertes_marches`, `marches_suivis`, `marches_interets`, `marches_signalements`, `dossiers`, `dossier_pieces`.
+Colonnes ajoutées le 19/12/2026 : `entreprises.forme_capital`, `rcs`, `tva_intra`, `assurance_zone` ; `documents.periode_travaux`, `delai_paiement` (0 à 60 jours), `validite_jours` ; `clients.adresse` est remplie depuis le document.
 Fonctions : `est_membre(uuid)`, `creer_entreprise(text)`, `acces_actif(uuid)`, `importer_boamp(int)`, `creer_dossier(uuid, uuid)`, `interets_mes_annonces()`, `supprimer_compte_test()`, `niveau_equipe(uuid)`, triggers de protection et `limites_documents`.
 Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après chaque changement de schéma. Avertissements connus et voulus : `creer_entreprise`, `est_membre`, `interets_mes_annonces`, `supprimer_compte_test` sont SECURITY DEFINER appelables par les connectés (chacune filtre sur `auth.uid()`).
 
@@ -70,7 +71,7 @@ Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après cha
 1. Stripe en mode test : clé rangée, paiement test validé le 18/12/2026 (abonnement Équipe de l'utilisateur, essai jusqu'au 23/12). Avant le mode réel (clé `sk_live_…`, à remplacer dans les secrets Supabase) : faire valider la TVA de l'abonnement, construire l'invitation d'utilisateurs (formule Équipe). Les tests créent des clients Stripe de test : sans conséquence.
 2. Connexion Google (identifiants OAuth Google dans Supabase).
 3. Alertes par e-mail (marchés et entreprises intéressées par une annonce), suivi des corrections d'avis BOAMP.
-4. Avoirs, export PDF propre, mentions légales complètes, numérotation sans trou. Facturation électronique obligatoire à partir de septembre 2026 : à étudier.
+4. Avoirs, numérotation sans trou. Mentions des devis et factures : faites le 19/12/2026 (à faire relire par un comptable ; manquent encore la gestion des déchets de chantier sur les devis depuis 2021 et l'autoliquidation de TVA en sous-traitance). Facturation électronique obligatoire à partir de septembre 2026 : à étudier.
 5. Application mobile (Capacitor), comptes développeur Apple et Google Play. Règles de paiement des abonnements dans les applications.
 6. Nom de domaine, mentions légales, confidentialité (RGPD, y compris les coordonnées échangées entre particuliers et entreprises), conditions d'utilisation, suppression de compte.
 

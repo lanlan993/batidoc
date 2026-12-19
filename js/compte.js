@@ -1,6 +1,6 @@
 // BatiDoc — connexion à Supabase, inscription, navigation entre les pages, chargement de l’entreprise
 var SB=supabase.createClient("https://mojkugqpxlkkirxkmxcx.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1vamt1Z3FweGxra2lyeGtteGN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDY1MjIsImV4cCI6MjExMzEyMjUyMn0.P371pFuohAz4JSZ5-GOXtos0IuWHjEjSATDRklWccec");
-var S=null,E=null,AB=false,BT=0,LK=false,MK=[],SU={},EF="",PK={},DOCS=[],T,TERR=["martinique","guadeloupe","guyane","saint_martin"],COL={nom:"nom",siret:"siret",adr:"adresse",tel:"telephone",mail:"email",ass:"assurance_decennale"};
+var S=null,E=null,AB=false,BT=0,LK=false,MK=[],SU={},EF="",PK={},DOCS=[],T,TERR=["martinique","guadeloupe","guyane","saint_martin"],COL={nom:"nom",siret:"siret",adr:"adresse",tel:"telephone",mail:"email",ass:"assurance_decennale",forme:"forme_capital",rcs:"rcs",tvai:"tva_intra",zone:"assurance_zone"};
 function msg(t){$("cmsg").textContent=t}
 function r2(x){return Math.round(x*100)/100}
 var ATXT="";
@@ -32,7 +32,7 @@ async function boot(){
  if(!id)return;
  var e=await SB.from("entreprises").select("*").eq("id",id).single();E=e.data;
  var md=S.user.user_metadata||{};if(md.siret&&!E.siret){var o={siret:md.siret,adresse:md.adresse||null,forme_juridique:md.forme_juridique||null};await SB.from("entreprises").update(o).eq("id",id);Object.assign(E,o)}
- P.forEach(function(p){$("e_"+p).value=E[COL[p]]||""});
+ P.forEach(function(p){$("e_"+p).value=E[COL[p]]||""});if(!$("e_forme").value&&E.forme_juridique)$("e_forme").value=E.forme_juridique;
  var c=await SB.from("catalogue_base").select("corps_metier,designation,unite,prix_indicatif").order("corps_metier");
  if(c.data&&c.data.length){C=c.data.map(function(x){return[x.corps_metier,x.designation,x.unite,+x.prix_indicatif]});cats=["Tous"].concat(C.map(function(x){return x[0]}).filter(function(v,i,a){return a.indexOf(v)==i}));cur="Tous";chips();cat()}
  await chargerAbo(id);

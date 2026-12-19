@@ -120,6 +120,10 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   // « Voir » un document enregistré : il s'affiche sans quitter « Mes documents »
   await page.click('#es_tabs [data-es="doc"]');
   await page.fill('#cli', 'Client Visionneuse');
+  await page.fill('#cadr', '3 rue du Test, 97200 Fort-de-France');
+  await page.fill('#trav', 'début le 5 janvier, durée 3 jours');
+  await page.selectOption('#val', '60');
+  await page.selectOption('#delai', '15');
   await page.locator('#cat .item').first().click();
   await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
@@ -129,6 +133,12 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await page.locator('#dl [data-o]').first().click();
   await expect(page.locator('#dv')).toBeVisible();
   await expect(page.locator('#dv_s')).toContainText('Client Visionneuse');
+  // Mentions enregistrées avec le document
+  await expect(page.locator('#dv_s')).toContainText('3 rue du Test, 97200 Fort-de-France');
+  await expect(page.locator('#dv_s')).toContainText('Travaux : début le 5 janvier, durée 3 jours.');
+  await expect(page.locator('#dv_s')).toContainText('Devis gratuit, valable 60 jours.');
+  await expect(page.locator('#dv_s')).toContainText('solde à 15 jours');
+  await expect(page.locator('#dv_mq')).toContainText('SIRET');
   await expect(page.locator('#prev')).toBeHidden();
   await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);
   await expect(page.locator('#cli')).toHaveValue('Brouillon en cours');

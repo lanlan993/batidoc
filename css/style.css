@@ -124,4 +124,6 @@ footer a{color:var(--ac);text-decoration:none;font-weight:600}
 .dv-p{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.dv-p .btn{width:auto;margin:0}
 .dv-env{background:var(--soft);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:0 0 10px}.dv-env .row{align-items:center}.dv-env input{flex:1 1 200px;width:auto}.dv-env .btn{width:auto;margin:0}
 #dv_msg:empty,#dv_pro:empty{display:none}
-.dv-p .sm{display:none}@media(max-width:600px){.dv-p .lg{display:none}.dv-p .sm{display:inline}}
+.dv-p span.sm{display:none}@media(max-width:600px){.dv-p span.lg{display:none}.dv-p span.sm{display:inline}}
+.mq{background:#fdf1e7;color:#8a4a1c;border:1px solid #f0cfb3;border-radius:10px;padding:8px 12px;margin:0 0 10px}
+.mentions p{font-size:11px;line-height:1.45;margin:4px 0;color:#444}

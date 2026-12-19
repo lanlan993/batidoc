@@ -102,3 +102,52 @@ test('retour d’un paiement annulé : message affiché, adresse nettoyée', asy
   await expect(page.locator('#d_m')).toContainText('Paiement annulé');
   await expect(page).toHaveURL(/\/#accueil$/);
 });
+
+test('mentions obligatoires : devis et facture, mentions manquantes signalées', async ({ page }) => {
+  await page.goto('/');
+  // Devis sans SIRET ni assurance : mentions manquantes signalées, pas imprimées
+  const devis = await page.evaluate(() => {
+    L = [{ l: 'Carrelage', u: 'm²', p: 100, q: 2 }];
+    ['e_siret', 'e_adr', 'e_ass', 'e_zone'].forEach(i => $(i).value = '');
+    $('type').value = 'Devis'; $('terr').selectedIndex = 0; $('tva').value = '8.5'; $('delai').value = '30'; $('val').value = '60'; tot();
+    return { s: $('sheet').innerText, mq: $('mq').innerText, mqVisible: !$('mq').hidden };
+  });
+  expect(devis.s).toContain('Devis gratuit, valable 60 jours.');
+  expect(devis.s).toContain('acompte de 30 % à la signature, solde à 30 jours après la facture');
+  expect(devis.s).toContain('Bon pour accord');
+  expect(devis.mqVisible).toBe(true);
+  expect(devis.mq).toContain('SIRET');
+  expect(devis.mq).toContain('assurance décennale');
+  // Facture en Guyane, fiche complète : échéance, pénalités, 40 €, TVA non applicable art. 294
+  const fac = await page.evaluate(() => {
+    $('e_siret').value = '12345678900011'; $('e_adr').value = '1 rue A, 97300 Cayenne'; $('e_ass').value = 'Assureur X, contrat 42'; $('e_zone').value = 'Guyane';
+    $('e_forme').value = 'SARL au capital de 5 000 €'; $('e_rcs').value = 'RCS Cayenne 123 456 789';
+    $('type').value = 'Facture'; $('terr').selectedIndex = 2; $('tva').value = '0'; $('delai').value = '0';
+    $('cadr').value = '2 avenue B, 97300 Cayenne'; $('trav').value = 'du 2 au 6 décembre 2026'; tot();
+    return { s: $('sheet').innerText, mqVisible: !$('mq').hidden, val: $('val_c').hidden, lab: $('trav_l').innerText };
+  });
+  expect(fac.s).toContain('TVA non applicable, article 294 du Code général des impôts.');
+  expect(fac.s).toContain('Échéance : à réception');
+  expect(fac.s).toContain('Paiement à réception de la facture. Pas d’escompte pour paiement anticipé.');
+  expect(fac.s).toContain('indemnité forfaitaire de 40 €');
+  expect(fac.s).toContain('trois fois le taux d’intérêt légal');
+  expect(fac.s).toContain('Assurance décennale : Assureur X, contrat 42, zone couverte : Guyane.');
+  expect(fac.s).toContain('SARL au capital de 5 000 €');
+  expect(fac.s).toContain('RCS Cayenne 123 456 789');
+  expect(fac.s).toContain('2 avenue B, 97300 Cayenne');
+  expect(fac.s).toContain('Date d’exécution des travaux : du 2 au 6 décembre 2026.');
+  expect(fac.s).not.toContain('Bon pour accord');
+  expect(fac.mqVisible).toBe(false);
+  expect(fac.val).toBe(true);
+  expect(fac.lab).toBe('Date d’exécution des travaux');
+});
+
+test('boutons PDF, e-mail et WhatsApp visibles sur ordinateur comme sur téléphone', async ({ page }) => {
+  for (const [w, libelle] of [[1280, 'Télécharger le PDF'], [390, 'PDF']]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.goto('/');
+    await page.evaluate(() => { $('v-accueil').hidden = true; $('v-espace').hidden = false; ongletEspace('docs'); $('dv').hidden = false; $('dv_p').hidden = false; });
+    for (const b of ['#dv_pdf', '#dv_mail', '#dv_wa']) await expect(page.locator(b), b + ' à ' + w + ' px').toBeVisible();
+    expect(await page.locator('#dv_pdf').innerText()).toBe(libelle);
+  }
+});
