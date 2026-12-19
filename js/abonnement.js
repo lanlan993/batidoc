@@ -8,6 +8,7 @@ function dateFr(d){return d?new Date(d).toLocaleDateString("fr-FR"):""}
 function boutonsFormules(){return'<div class="tabs" style="margin:10px 0 0">'+["essentiel","pro","equipe"].map(function(f){return'<button type="button" class="btn sm'+(f=="pro"?"":" o")+'" data-payer="'+f+'">'+NOMF[f]+' · '+PRIXF[f]+' /mois</button>'}).join("")+'</div>'}
 function aboRendu(){var b=$("abo"),a=ABO||{},t="",abonne=a.stripe_subscription_id&&a.statut!="annule",j=a.essai_fin?Math.max(1,Math.ceil((new Date(a.essai_fin)-Date.now())/864e5)):0;
  if(!b)return;
+ if(ROLE=="membre"){b.innerHTML="<b>Formule "+(NOMF[a.formule]||"")+"</b><br><small class=\"note\">L’abonnement de "+esc((E&&E.nom)||"l’entreprise")+" est géré par le patron de l’entreprise.</small>";b.hidden=false;ATXT="";accueilEtat();if(typeof bienDemarrer=="function")bienDemarrer();return}
  if(abonne&&a.statut=="actif")t='<b>Formule '+NOMF[a.formule]+'</b><br><small class="note">Prochain prélèvement le '+dateFr(a.periode_fin)+'.</small>';
  else if(abonne&&a.statut=="essai")t='<b>Formule '+NOMF[a.formule]+' choisie</b><br><small class="note">Essai gratuit jusqu’au '+dateFr(a.essai_fin)+', premier prélèvement ensuite.</small>';
  else if(abonne&&a.statut=="impaye")t='<b>Le dernier paiement n’a pas abouti.</b><br><small class="note">Mettez à jour votre carte pour garder l’accès à BatiDoc'+(AB?' (accès maintenu jusqu’au '+dateFr(new Date(new Date(a.periode_fin||Date.now()).getTime()+7*864e5))+')':'')+'.</small>';

@@ -134,3 +134,4 @@ footer a{color:var(--ac);text-decoration:none;font-weight:600}
 .cgu{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0 4px;font-weight:400}.cgu input{width:auto;margin-top:2px;flex:0 0 auto}.cgu a{color:var(--ac);font-weight:600}
 .cpt .cp-sup{margin-top:10px}.cpt .cp-rouge{background:#b3261e;border-color:#b3261e;color:#fff}.cpt a{color:var(--ac);font-weight:600;text-decoration:none}
 .cpt.cp-cache{display:none!important}
+#eq .eq-lien{margin-top:12px}#eq .eq-url{font-size:13px}

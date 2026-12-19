@@ -290,3 +290,65 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   const r = await page.evaluate(async ([m, pw]) => (await SB.auth.signInWithPassword({ email: m, password: pw })).error?.message || 'connecté', [mail, MDP]);
   expect(r).not.toBe('connecté');
 });
+
+test('formule Équipe : invitation par lien, employé, droits, retrait, 5 places', async ({ page, browser }) => {
+  await inscrire(page, 'ent', 'Patron Test Claude');
+  await page.evaluate(() => { window.LIENS = []; window.ouvrirLien = (u) => window.LIENS.push(u); });
+  await page.click('#es_tabs [data-es="ent"]');
+  await expect(page.locator('#eq')).toContainText('1 place utilisée sur 5');
+  await page.click('#eq [data-inv]');
+  await expect(page.locator('#eq .eq-m')).toContainText('Lien créé');
+  const lien = await page.locator('#eq .eq-url').inputValue();
+  expect(lien).toMatch(/\?invitation=[\w-]+$/);
+  await page.click('#eq [data-sh="wa"]');
+  expect(decodeURIComponent(await page.evaluate(() => window.LIENS[0]))).toContain('rejoindre l’équipe Patron Test Claude');
+  // L'employé ouvre le lien et crée son compte
+  const ctx = await browser.newContext({ ...require('@playwright/test').devices['iPhone 13'], baseURL: 'http://localhost:8765' });
+  const emp = await ctx.newPage();
+  emp.on('dialog', d => d.accept());
+  await emp.goto(lien);
+  await expect(emp.locator('#c_inv')).toContainText('rejoindre l’équipe de « Patron Test Claude »');
+  await expect(emp.locator('#c_who')).toBeHidden();
+  await emp.fill('#c_nom', 'Employé Test');
+  await emp.fill('#c_mail', `test.batidoc.emp.${Date.now()}@example.com`);
+  await emp.fill('#c_pw', MDP); await emp.check('#c_cgu'); await emp.click('#c_up');
+  await expect(emp).toHaveURL(/#espace$/, { timeout: 20_000 });
+  nouveaux.push(emp);
+  await expect.poll(() => emp.evaluate(() => E && E.nom), { timeout: 20_000 }).toBe('Patron Test Claude');
+  expect(await emp.evaluate(() => ROLE)).toBe('membre');
+  // Droits : tout sauf l'administration
+  await emp.click('#es_tabs [data-es="ent"]');
+  await expect(emp.locator('#e_nom')).toBeDisabled();
+  await expect(emp.locator('#eq')).toContainText('Vous faites partie de l’équipe');
+  const modif = await emp.evaluate(async () => (await SB.from('entreprises').update({ nom: 'Pirate' }).eq('id', E.id).select()).data?.length ?? -1);
+  expect(modif).toBe(0);
+  expect((await emp.evaluate(async () => (await SB.rpc('creer_invitation', { p_entreprise: E.id })).error?.message || ''))).toContain('reserve_au_proprietaire');
+  await emp.click('#es_tabs [data-es="abo"]');
+  await expect(emp.locator('#abo')).toContainText('géré par le patron');
+  await expect(emp.locator('#abo [data-payer]')).toHaveCount(0);
+  await emp.click('#es_tabs [data-es="doc"]');
+  await emp.fill('#cli', 'Client de l’employé');
+  await emp.locator('#cat .item').first().click();
+  await emp.click('#sv');
+  await expect(emp.locator('#sv')).toHaveText('Enregistré ✓');
+  // Le patron voit le devis de l'employé et son équipe
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => DOCS.length), { timeout: 20_000 }).toBe(1);
+  await page.click('#es_tabs [data-es="ent"]');
+  await expect(page.locator('#eq')).toContainText('Employé Test');
+  await expect(page.locator('#eq')).toContainText('2 places utilisées sur 5');
+  // Le lien ne sert qu'une fois
+  expect(await page.evaluate(async (c) => (await SB.rpc('infos_invitation', { p_code: c })).data.valide, lien.split('=')[1])).toBe(false);
+  // Retrait : l'employé n'a plus accès
+  await page.click('#eq [data-rm]');
+  await expect(page.locator('#eq .eq-m')).toHaveText('Personne retirée de l’équipe.');
+  await emp.reload();
+  await expect.poll(() => emp.evaluate(() => E && E.nom), { timeout: 20_000 }).not.toBe('Patron Test Claude');
+  // 5 places au maximum, invitations en attente comprises
+  for (let i = 0; i < 4; i++) { await page.click('#eq [data-inv]'); await expect(page.locator('#eq .eq-m')).toContainText('Lien créé'); }
+  await expect(page.locator('#eq')).toContainText('Équipe complète');
+  await expect(page.locator('#eq [data-inv]')).toHaveCount(0);
+  expect(await page.evaluate(async () => (await SB.rpc('creer_invitation', { p_entreprise: E.id })).error?.message || '')).toContain('equipe_complete');
+  await page.locator('#eq [data-an]').first().click();
+  await expect(page.locator('#eq [data-inv]')).toHaveCount(1);
+});

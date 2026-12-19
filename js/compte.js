@@ -3,7 +3,9 @@ var SB=supabase.createClient("https://mojkugqpxlkkirxkmxcx.supabase.co","eyJhbGc
 var S=null,E=null,AB=false,BT=0,LK=false,MK=[],SU={},EF="",PK={},DOCS=[],T,TERR=["martinique","guadeloupe","guyane","saint_martin"],COL={nom:"nom",siret:"siret",adr:"adresse",tel:"telephone",mail:"email",ass:"assurance_decennale",forme:"forme_capital",rcs:"rcs",tvai:"tva_intra",zone:"assurance_zone"};
 function msg(t){$("cmsg").textContent=t}
 function r2(x){return Math.round(x*100)/100}
-var ATXT="";
+var ATXT="",ROLE="",INV="";
+// Lien d'invitation (formule Équipe) : ?invitation=CODE, gardé le temps de la session
+(function(){try{var c=new URLSearchParams(location.search).get("invitation");if(c){sessionStorage.setItem("bd_inv",c);history.replaceState(null,"",location.pathname+"#connexion")}INV=sessionStorage.getItem("bd_inv")||""}catch(e){}})();
 function accueilEtat(){
  if(typeof accueilMoi=="function"&&!$("v-accueil").hidden)accueilMoi();
  var a=!!S,h=$("h_cta"),pn=$("p_note");
@@ -27,21 +29,24 @@ route=function(){var h=location.hash,a=!!S,p=estPart(),prot=["#espace","#marches
  if(m&&E){marches();alertes();dossiers()}if(d&&E)ouvrirDossier();if(an)mesAnnonces();accueilEtat();scrollTo(0,0)};
 async function boot(){
  if(estPart()){mesAnnonces();return}
- var m=await SB.from("membres").select("entreprise_id").limit(1),id=m.data&&m.data[0]&&m.data[0].entreprise_id;
- if(!id){var r=await SB.rpc("creer_entreprise",{p_nom:(S.user.user_metadata||{}).nom_entreprise||"Mon entreprise"});id=r.data}
+ if(INV){var ai=await SB.rpc("accepter_invitation",{p_code:INV});try{sessionStorage.removeItem("bd_inv")}catch(e){}INV="";if(typeof invitationVue=="function")invitationVue();
+  if(ai.error){var em=ai.error.message;alert(/deja_membre/.test(em)?"Ce compte fait déjà partie d’une entreprise sur BatiDoc. Pour rejoindre une autre équipe, créez un compte avec une autre adresse e-mail.":/formule_equipe/.test(em)?"L’entreprise qui vous invite n’a plus la formule Équipe. Prévenez votre patron.":"Ce lien d’invitation n’est plus valable. Demandez un nouveau lien à votre patron.")}}
+ var m=await SB.from("membres").select("entreprise_id,role").eq("user_id",S.user.id).order("role").limit(1),id=m.data&&m.data[0]&&m.data[0].entreprise_id;ROLE=(m.data&&m.data[0]&&m.data[0].role)||"";
+ if(!id){var r=await SB.rpc("creer_entreprise",{p_nom:(S.user.user_metadata||{}).nom_entreprise||"Mon entreprise"});id=r.data;ROLE="proprietaire"}
  if(!id)return;
  var e=await SB.from("entreprises").select("*").eq("id",id).single();E=e.data;
+ if(!E){if(ROLE=="membre")alert("L’abonnement Équipe de votre entreprise n’est plus actif : demandez à votre patron de le rétablir.");return}
  var md=S.user.user_metadata||{};if(md.siret&&!E.siret){var o={siret:md.siret,adresse:md.adresse||null,forme_juridique:md.forme_juridique||null};await SB.from("entreprises").update(o).eq("id",id);Object.assign(E,o)}
- P.forEach(function(p){$("e_"+p).value=E[COL[p]]||""});if(!$("e_forme").value&&E.forme_juridique)$("e_forme").value=E.forme_juridique;
+ P.forEach(function(p){$("e_"+p).value=E[COL[p]]||"";$("e_"+p).disabled=ROLE=="membre"});if(!$("e_forme").value&&E.forme_juridique)$("e_forme").value=E.forme_juridique;
  var c=await SB.from("catalogue_base").select("corps_metier,designation,unite,prix_indicatif").order("corps_metier");
  if(c.data&&c.data.length){C=c.data.map(function(x){return[x.corps_metier,x.designation,x.unite,+x.prix_indicatif]});cats=["Tous"].concat(C.map(function(x){return x[0]}).filter(function(v,i,a){return a.indexOf(v)==i}));cur="Tous";chips();cat()}
  await chargerAbo(id);
- await docs();$("num").value=nextNum();tot();fillM();accueilEtat();if(location.hash=="#marches"){marches();alertes();dossiers()}if(location.hash=="#dossier")ouvrirDossier()}
+ await docs();$("num").value=nextNum();tot();fillM();accueilEtat();if(typeof equipeRendu=="function")equipeRendu();if(location.hash=="#marches"){marches();alertes();dossiers()}if(location.hash=="#dossier")ouvrirDossier()}
 $("c_in").onclick=async function(){var r=await SB.auth.signInWithPassword({email:$("c_mail").value.trim(),password:$("c_pw").value});if(r.error){msg("E-mail ou mot de passe incorrect.");return}msg("");location.hash="#espace"};
 var CGU_VERSION="2026-12-19";
-$("c_up").onclick=async function(){var nm=$("c_nom").value.trim();if(!nm){msg(WHO=="p"?"Indiquez votre nom.":"Indiquez le nom de votre entreprise.");return}
+$("c_up").onclick=async function(){var nm=$("c_nom").value.trim();if(!nm){msg(WHO=="p"||INV?"Indiquez votre nom.":"Indiquez le nom de votre entreprise.");return}
  if(!$("c_cgu").checked){msg("Cochez la case pour accepter les conditions d’utilisation et la politique de confidentialité.");return}
- var r=await SB.auth.signUp({email:$("c_mail").value.trim(),password:$("c_pw").value,options:{data:WHO=="p"?{type:"particulier",nom:nm,cgu:CGU_VERSION}:{cgu:CGU_VERSION,nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}});
+ var r=await SB.auth.signUp({email:$("c_mail").value.trim(),password:$("c_pw").value,options:{data:INV?{nom:nm,invite:true,cgu:CGU_VERSION}:WHO=="p"?{type:"particulier",nom:nm,cgu:CGU_VERSION}:{cgu:CGU_VERSION,nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}});
  if(r.error){msg(r.error.message);return}
  if(r.data.session){msg("");location.hash="#espace"}else msg("Un e-mail de confirmation vous a été envoyé. Cliquez sur le lien, puis connectez-vous.")};
 $("c_g").onclick=function(){SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+"#espace"}})};
@@ -51,7 +56,7 @@ function fl(r){var s=r.siege||{};return{nom:r.nom_complet||r.nom_raison_sociale|
 async function rech(q){
  async function get(x){try{var r=await fetch("https://recherche-entreprises.api.gouv.fr/search?q="+encodeURIComponent(q)+"&per_page=5&etat_administratif=A"+x);if(!r.ok)return null;return(await r.json()).results||[]}catch(e){return null}}
  var a=await get("&departement=971,972,973,978");if(a&&a.length)return a;return(await get(""))||[]}
-function sug(inp,box,pick){var t;inp.addEventListener("input",function(){if(inp.id=="c_nom"&&WHO=="p"){box.innerHTML="";return}clearTimeout(t);var q=inp.value.trim();if(q.length<3){box.innerHTML="";return}
+function sug(inp,box,pick){var t;inp.addEventListener("input",function(){if(inp.id=="c_nom"&&(WHO=="p"||INV)){box.innerHTML="";return}clearTimeout(t);var q=inp.value.trim();if(q.length<3){box.innerHTML="";return}
  t=setTimeout(async function(){var rs=await rech(q);if(inp.value.trim()!=q)return;
   box.innerHTML=rs.map(function(r,i){var f=fl(r),s=r.siege||{};return'<button type="button" class="item" data-i="'+i+'"><span>'+esc(f.nom)+'<br><small>SIRET '+esc(f.siret)+' · '+esc((s.code_postal||"")+" "+(s.libelle_commune||""))+'</small></span></button>'}).join("");
   box.onclick=function(e){var b=e.target.closest(".item");if(!b)return;box.innerHTML="";pick(fl(rs[+b.dataset.i]))}},350)})}
