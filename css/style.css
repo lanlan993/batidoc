@@ -157,3 +157,6 @@ footer a{color:var(--ac);text-decoration:none;font-weight:600}
 /* Suivi des paiements et relances */
 .pay-e{font-weight:700;margin:4px 0 8px}.pay-e.ok,.pay-t.ok{color:#1f6b58}.pay-e.retard,.pay-t.retard,.sv-l .retard{color:#b3261e}.pay-e.att,.pay-t.att{color:#9a6a00}
 .pay-t{font-weight:600}.pay-f{margin:8px 0;flex-wrap:wrap;gap:8px}.pay-r{margin-top:14px!important}
+/* Logo de l'entreprise */
+.sh img.logo{display:block;max-height:64px;max-width:200px;margin-bottom:6px;object-fit:contain}
+.logo-c{margin:6px 0 10px}.logo-r{display:flex;align-items:center;gap:10px;margin:4px 0 8px}#e_logo_v{max-height:64px;max-width:200px;background:#fff;border:1px solid var(--bd);border-radius:6px;padding:4px;object-fit:contain}

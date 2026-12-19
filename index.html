@@ -14,7 +14,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261219p">
+<link rel="stylesheet" href="css/style.css?v=20261219q">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -136,6 +136,7 @@
 <section id="v-espace" hidden><main><div class="card" id="sans_ent" hidden><h2>Accès retiré</h2><p>Vous ne faites plus partie d’une équipe d’entreprise sur BatiDoc : vous n’avez plus accès à ses devis, factures et marchés.</p><p class="note">Si votre patron vous invite à nouveau, ouvrez simplement son nouveau lien.</p></div><div class="tabs es-tabs noprint" id="es_tabs" role="tablist" aria-label="Rubriques de mon espace"><button type="button" class="chip on" data-es="doc" role="tab">Nouveau document</button><button type="button" class="chip" data-es="docs" role="tab">Mes documents</button><button type="button" class="chip" data-es="ent" role="tab">Mon entreprise</button><button type="button" class="chip" data-es="abo" role="tab">Abonnement</button></div><div class="card noprint" id="ed" data-es="edit"><div class="dv-h"><h2 id="ed_t">Modifier</h2><div class="row"><button class="btn o sm" id="ed_x" type="button">← Terminer</button></div></div><p class="note" style="margin:0">Faites vos changements ici, puis touchez « Enregistrer ce document » en bas.</p></div><div class="card noprint" id="abo" data-es="abo" hidden></div>
 <div class="card noprint" data-es="ent"><h2>Mon entreprise</h2>
 <div class="row"><div><label>Nom de l’entreprise</label><input id="e_nom" placeholder="SARL Martin Bâtiment"><div id="e_sug" class="sug"></div></div><div><label>SIRET</label><input id="e_siret" inputmode="numeric"></div></div>
+<div class="logo-c"><label for="e_logo_f">Logo de l’entreprise (facultatif)</label><div class="logo-r"><img id="e_logo_v" alt="Votre logo" hidden><span class="note" id="e_logo_n">Aucun logo</span></div><input type="file" id="e_logo_f" accept="image/png,image/jpeg" hidden><div class="row"><button class="btn o sm" type="button" id="e_logo_b">Choisir un logo</button><button class="btn o sm" type="button" id="e_logo_x" hidden>Retirer le logo</button></div><p class="note" id="e_logo_m">PNG ou JPG. Il est réduit automatiquement et apparaît en haut de vos devis et factures.</p></div>
 <div class="row"><div><label>Adresse</label><input id="e_adr"></div><div><label>Téléphone</label><input id="e_tel" type="tel"></div><div><label>E-mail</label><input id="e_mail" type="email"></div></div>
 <div class="row"><div><label for="e_forme">Forme juridique et capital</label><input id="e_forme" placeholder="SARL au capital de 5 000 €"></div><div><label for="e_rcs">RCS ou Répertoire des métiers</label><input id="e_rcs" placeholder="RCS Fort-de-France 123 456 789"></div></div><label for="e_tvai">N° de TVA intracommunautaire (si vous en avez un)</label><input id="e_tvai" placeholder="FR12 123456789"><div class="row"><div><label for="e_ass">Assurance décennale : assureur, ses coordonnées et n° de contrat</label><input id="e_ass" placeholder="Assureur X, 97200 Fort-de-France, contrat n° 123"></div><div><label for="e_zone">Zone couverte par cette assurance</label><input id="e_zone" placeholder="Martinique"></div></div><label class="cgu"><input type="checkbox" id="e_tvad"> <span>J’ai opté pour le paiement de la TVA d’après les débits (sinon, sur les encaissements : cas le plus courant pour les travaux)</span></label><label for="e_dech">Point de collecte habituel de vos déchets de chantier (nom, adresse, type d’installation)</label><input id="e_dech" placeholder="Ex. : Déchetterie professionnelle X, zone de Y, 97200 Fort-de-France">
 <p class="note">Enregistré automatiquement. Ces informations apparaissent sur vos devis et factures.</p></div>
@@ -180,8 +181,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/catalogue.js?v=20261218c"></script>
-<script src="js/devis.js?v=20261219r"></script>
-<script src="js/compte.js?v=20261219o"></script>
+<script src="js/devis.js?v=20261219s"></script>
+<script src="js/compte.js?v=20261219p"></script>
 <script src="js/abonnement.js?v=20261219g"></script>
 <script src="js/accueil.js?v=20261219i"></script>
 <script src="js/documents.js?v=20261219t"></script>
@@ -197,6 +198,7 @@
 <script src="js/appli.js?v=20261219n"></script>
 <script src="js/signature.js?v=20261219b"></script>
 <script src="js/paiements.js?v=20261219a"></script>
+<script src="js/logo.js?v=20261219a"></script>
 <script src="js/demarrage.js?v=20261219a"></script>
 </body>
 </html>

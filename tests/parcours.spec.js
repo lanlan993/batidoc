@@ -489,6 +489,22 @@ test('suivi des paiements : paiement partiel, relance, facture payée, carte « 
   expect(await page.evaluate(async () => (await SB.from('documents').select('statut').eq('id', DVI).single()).data.statut)).toBe('envoye');
 });
 
+test('logo de l’entreprise : enregistré en ligne, gardé après rechargement, sur le document affiché', async ({ page }) => {
+  await inscrire(page, 'ent', 'Entreprise Test Claude');
+  await page.click('#es_tabs [data-es="ent"]');
+  await page.setInputFiles('#e_logo_f', path.join(__dirname, 'fichiers', 'logo-test.png'));
+  await expect(page.locator('#e_logo_m')).toContainText('Logo enregistré');
+  expect(await page.evaluate(async () => ((await SB.from('entreprises').select('logo').eq('id', E.id).single()).data.logo || '').slice(0, 22))).toBe('data:image/png;base64,');
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!E && AB && LOGO.length > 100), { timeout: 20_000 }).toBe(true);
+  await page.click('#es_tabs [data-es="doc"]');
+  await page.fill('#cli', 'Client Logo'); await page.click('#free'); await page.click('#sv');
+  await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
+  await page.click('#es_tabs [data-es="docs"]');
+  await page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-o]').click();
+  await expect(page.locator('#dv_s img.logo')).toHaveCount(1);
+});
+
 test('formule Équipe : invitation par lien, employé, droits, retrait, 5 places', async ({ page, browser }) => {
   await inscrire(page, 'ent', 'Patron Test Claude');
   await page.evaluate(() => { window.LIENS = []; window.ouvrirLien = (u) => window.LIENS.push(u); });

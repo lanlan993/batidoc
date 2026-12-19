@@ -39,7 +39,7 @@ async function boot(){
  var e=await SB.from("entreprises").select("*").eq("id",id).single();E=e.data;
  if(!E){if(ROLE=="membre")alert("L’abonnement Équipe de votre entreprise n’est plus actif : demandez à votre patron de le rétablir.");return}
  var md=S.user.user_metadata||{};if(md.siret&&!E.siret){var o={siret:md.siret,adresse:md.adresse||null,forme_juridique:md.forme_juridique||null};await SB.from("entreprises").update(o).eq("id",id);Object.assign(E,o)}
- P.forEach(function(p){$("e_"+p).value=E[COL[p]]||"";$("e_"+p).disabled=ROLE=="membre"});$("e_tvad").checked=!!E.tva_debits;$("e_tvad").disabled=ROLE=="membre";if(!$("e_forme").value&&E.forme_juridique)$("e_forme").value=E.forme_juridique;
+ LOGO=E.logo||"";if(typeof logoVue=="function")logoVue();P.forEach(function(p){$("e_"+p).value=E[COL[p]]||"";$("e_"+p).disabled=ROLE=="membre"});$("e_tvad").checked=!!E.tva_debits;$("e_tvad").disabled=ROLE=="membre";if(!$("e_forme").value&&E.forme_juridique)$("e_forme").value=E.forme_juridique;
  var c=await SB.from("catalogue_base").select("corps_metier,designation,unite,prix_indicatif").order("corps_metier");
  if(c.data&&c.data.length){C=c.data.map(function(x){return[x.corps_metier,x.designation,x.unite,+x.prix_indicatif]});cats=["Tous"].concat(C.map(function(x){return x[0]}).filter(function(v,i,a){return a.indexOf(v)==i}));cur="Tous";chips();cat()}
  await chargerAbo(id);

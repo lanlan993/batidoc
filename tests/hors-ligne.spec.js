@@ -274,6 +274,23 @@ test('paiements : retard calculé, textes de relance (rappel, relance, mise en d
   expect(r.t3p).not.toContain('L441-10');
 });
 
+test('logo de l’entreprise : ajouté, réduit, affiché sur le document, retiré ; SVG refusé', async ({ page }) => {
+  await page.goto('/');
+  await page.setInputFiles('#e_logo_f', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>') });
+  await expect(page.locator('#e_logo_m')).toContainText('PNG ou JPG');
+  await page.setInputFiles('#e_logo_f', path.join(__dirname, 'fichiers', 'logo-test.png'));
+  await expect(page.locator('#e_logo_m')).toContainText('Logo enregistré');
+  expect(await page.evaluate(() => [$('e_logo_v').hidden, $('e_logo_x').hidden, $('e_logo_b').textContent])).toEqual([false, false, 'Changer le logo']);
+  await expect(page.locator('#sheet img.logo')).toHaveCount(1);
+  const taille = await page.evaluate(() => { const i = new Image(); i.src = LOGO; return new Promise(r => { i.onload = () => r([i.width, i.height, LOGO.slice(0, 22), localStorage.getItem('bd_logo') === LOGO]); }); });
+  expect(taille).toEqual([600, 200, 'data:image/png;base64,', true]);
+  await page.reload();
+  await expect(page.locator('#sheet img.logo')).toHaveCount(1);
+  await page.evaluate(() => $('e_logo_x').click());
+  await expect(page.locator('#sheet img.logo')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('bd_logo'))).toBeNull();
+});
+
 test.describe('application installable', () => {
   test.use({ serviceWorkers: 'allow' });
   test('fiche de l’application, icônes, service worker et ouverture sans réseau', async ({ page, context, request }) => {
