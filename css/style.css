@@ -348,3 +348,19 @@ details.plus[open]{padding-bottom:12px}
 @media screen and (max-width:899px){#prev{display:none!important}}
 @media (min-width:900px){.bulle{display:none!important}}
 @media screen and (max-width:899px){#v-espace main{padding-bottom:96px}}
+/* Choix de l'utilisateur (19/12/2026) : cases toutes pareilles (même hauteur, listes avec la même flèche),
+   cases à cocher et boutons ronds dessinés aux couleurs du site ; TVA, remise et acompte repliés (#reg) */
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),select{box-sizing:border-box;height:48px;padding:0 12px;line-height:normal}
+select{-webkit-appearance:none;appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a8275' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:12px 8px}
+textarea{padding:11px 12px}
+input[type=checkbox],input[type=radio]{-webkit-appearance:none;appearance:none;width:22px;height:22px;min-width:22px;margin:0;border:2px solid var(--mu);border-radius:6px;background:var(--bg) center/14px 14px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .15s,border-color .15s}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]:checked{background-color:var(--ac);border-color:var(--ac);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+input[type=radio]:checked{border-color:var(--ac);background-image:radial-gradient(circle,var(--ac) 0 5px,transparent 5.5px)}
+.cgu input{margin-top:0}.cgu{align-items:center}
+details.reg{margin:0 0 10px}details.reg>summary{padding:10px 0}details.reg[open]{padding-bottom:10px}
+#tot_c .row{gap:8px}#tot_c .row>*{flex:1 1 90px}
+#tot_c .tot{padding:2px 0}#tot_c .tot.big{font-size:19px;margin-top:2px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+#tot_c select{padding:0 26px 0 10px;background-position:right 9px center}#tot_c input{padding:0 10px}
+details.plus .row>*{flex-basis:120px}

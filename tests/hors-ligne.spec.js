@@ -8,7 +8,7 @@ let erreurs;
 test.beforeEach(async ({ page }) => {
   erreurs = [];
   // « Plus de détails » de la carte Tâches ouvert (les tests remplissent ces champs)
-  await page.addInitScript(() => { try { localStorage.setItem('bd_plus', '1'); } catch (e) {} });
+  await page.addInitScript(() => { try { localStorage.setItem('bd_plus', '1'); localStorage.setItem('bd_reg', '1'); } catch (e) {} });
   page.on('pageerror', e => erreurs.push(e.message));
   await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/, r => r.fulfill({ path: SUPABASE_JS, contentType: 'text/javascript' }));
   await page.route(/supabase\.co|recherche-entreprises|fonts\.(googleapis|gstatic)/, r => r.abort());
@@ -713,4 +713,19 @@ test('Mon espace : onglets en icônes, carte Tâches réduite (« Plus de détai
   await expect(page.locator('#a4_plein')).toBeHidden();
   await page.evaluate(() => ongletEspace('docs'));
   await expect(b).toBeHidden();
+});
+
+test('cases toutes de la même hauteur ; TVA, remise et acompte repliés avec leur résumé', async ({ page }) => {
+  await page.goto('/'); await page.waitForLoadState('networkidle');
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = x.id != 'v-espace'); ongletEspace('doc'); });
+  const h = await page.evaluate(() => ['type', 'terr', 'cha', 'tva', 'rem', 'aco', 'delai', 'notes'].map(i => Math.round(document.getElementById(i).getBoundingClientRect().height)));
+  expect(new Set(h).size).toBe(1);
+  await expect(page.locator('#reg_r')).toHaveText('TVA 8,5 % · sans remise · acompte 30 %');
+  await page.fill('#rem', '5'); await page.selectOption('#tva', '2.1');
+  await expect(page.locator('#reg_r')).toHaveText('TVA 2,1 % · remise 5 % · acompte 30 %');
+  await page.selectOption('#tva', '8.5'); await page.check('#alq');
+  await expect(page.locator('#reg_r')).toContainText('TVA autoliquidée');
+  await page.click('#reg > summary');
+  await expect(page.locator('#tva')).toBeHidden();
+  await expect(page.locator('#ttc')).toBeVisible();
 });

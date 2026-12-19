@@ -14,7 +14,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261219Q1">
+<link rel="stylesheet" href="css/style.css?v=20261219R3">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -170,11 +170,11 @@
 
 <div class="card noprint" data-es="doc"><h2>Lignes du document</h2><p class="note" id="tf_i" hidden></p><div class="row" id="cli_vr"><button class="btn o sm" type="button" id="cli_v" hidden>Renseignements du client et dates</button></div><div id="lines"></div></div>
 
-<div class="card noprint" data-es="doc"><div class="row"><div><label>Taux de TVA</label><select id="tva"><option value="0">0 % (non applicable)</option><option value="2.1">2,1 %</option><option value="8.5">8,5 %</option><option value="10">10 %</option><option value="20">20 %</option></select></div>
+<div class="card noprint" data-es="doc" id="tot_c"><details class="plus reg" id="reg"><summary>TVA, remise et acompte <small id="reg_r"></small></summary><div class="row"><div><label>Taux de TVA</label><select id="tva"><option value="0">0 % (non applicable)</option><option value="2.1">2,1 %</option><option value="8.5">8,5 %</option><option value="10">10 %</option><option value="20">20 %</option></select></div>
 <div><label>Remise (%)</label><input id="rem" type="number" min="0" max="100" value="0"></div>
 <div id="aco_c"><label>Acompte (%)</label><input id="aco" type="number" min="0" max="100" value="30"></div></div>
-<div class="row" id="sit_c" hidden><div><label for="rg">Retenue de garantie (%)</label><input id="rg" type="number" min="0" max="5" step="any" value="0"></div><div><label for="acd">Acomptes à déduire (€ TTC)</label><input id="acd" type="number" min="0" step="0.01" value="0"></div></div>
-<label class="cgu" id="al_c"><input type="checkbox" id="alq"> <span>Sous-traitance pour une autre entreprise du BTP : <b>autoliquidation de la TVA</b> (document hors taxes, la TVA est déclarée par l’entreprise cliente)</span></label>
+<label class="cgu" id="al_c"><input type="checkbox" id="alq"> <span><b>Autoliquidation de la TVA</b> : sous-traitance pour une autre entreprise du BTP (document hors taxes)</span></label>
+</details><div class="row" id="sit_c" hidden><div><label for="rg">Retenue de garantie (%)</label><input id="rg" type="number" min="0" max="5" step="any" value="0"></div><div><label for="acd">Acomptes à déduire (€ TTC)</label><input id="acd" type="number" min="0" step="0.01" value="0"></div></div>
 <div class="tot"><span>Total HT</span><span id="ht"></span></div>
 <div class="tot"><span id="tl"></span><span id="tv"></span></div>
 <div class="tot big"><span>Total TTC</span><span id="ttc"></span></div></div>
@@ -188,7 +188,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/catalogue.js?v=20261219L1"></script>
-<script src="js/devis.js?v=20261219P1"></script>
+<script src="js/devis.js?v=20261219R2"></script>
 <script src="js/compte.js?v=20261219L1"></script>
 <script src="js/abonnement.js?v=20261219N1"></script>
 <script src="js/accueil.js?v=20261219N1"></script>

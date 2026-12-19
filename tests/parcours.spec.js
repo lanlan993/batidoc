@@ -56,7 +56,7 @@ async function facturerDevis(page, prep) {
   return num;
 }
 // « Plus de détails » de la carte Tâches ouvert (les tests remplissent ces champs)
-test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { localStorage.setItem('bd_plus', '1'); } catch (e) {} }); });
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { localStorage.setItem('bd_plus', '1'); localStorage.setItem('bd_reg', '1'); } catch (e) {} }); });
 test.afterEach(async () => {
   for (const p of nouveaux.splice(0)) {
     const r = await p.evaluate(async () => (await SB.rpc('supprimer_compte_test')).error?.message || 'ok').catch(e => e.message);
