@@ -20,6 +20,7 @@ Site statique, sans étape de construction. Scripts classiques (pas de modules) 
 7. `js/annonces.js` : page « Mes annonces » (particuliers et entreprises).
 8. `js/dossiers.js` : dossiers de réponse.
 8 bis. `js/espace.js` : « Mon espace » rangé en 4 onglets (`#es_tabs`) : Nouveau document, Mes documents, Mon entreprise, Abonnement. Chaque bloc porte `data-es` ; `ongletEspace(k)` n'affiche que le bloc choisi (classe `es-off`), mémorisé pour la session. Choix de l'utilisateur : ne jamais tout afficher d'un coup. Dans « Mes documents », « Voir » affiche le document sur place (`#dv`, sans toucher au brouillon en cours de l'éditeur) ; « Modifier » modifie SUR PLACE, en restant dans l'onglet « Mes documents » (choix de l'utilisateur : ne pas renvoyer vers « Nouveau document ») : mode `EDIT` (bandeau `#ed`, bouton « ← Terminer » qui réaffiche le document mis à jour) ; le brouillon de « Nouveau document » est mis de côté puis remis. Facture émise : pas de bouton « Modifier ».
+8 ter. `js/partage.js` : dans le document affiché de « Mes documents » : « Télécharger le PDF », « Envoyer par e-mail », « Envoyer par WhatsApp » (formules Pro et Équipe et essai, `niveauPro()` ; Essentiel : proposition de passer à Pro). PDF fabriqué dans le navigateur avec html2pdf.js 0.10.2 (jsDelivr, chargé au premier clic) à partir d'une copie `.pdf-s` de l'aperçu. Téléphone : menu de partage avec le PDF joint (`navigator.share`). Ordinateur : on demande l'adresse ou le numéro (gardés sur la fiche client), le PDF est téléchargé puis `mailto:` ou `wa.me` s'ouvre avec un message prêt (pièce jointe à ajouter à la main). `ouvrirLien()` est remplacée dans les tests.
 9. `js/demarrage.js` : écoute de la connexion, premier affichage, retour de paiement. Doit rester en dernier.
 
 Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `supabase/functions/` : les redéployer avec l'outil Supabase après modification (le dépôt GitHub ne les met pas en ligne). Après une modification de CSS ou de JS, augmenter le numéro `?v=` dans `index.html` pour que les téléphones ne gardent pas l'ancienne version en cache.
@@ -45,7 +46,7 @@ Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `s
 - `stripe-webhook` (sans JWT) : ne fait pas confiance au contenu reçu ; relit l'événement et l'abonnement chez Stripe, puis met à jour `abonnements` (formule, statut, `periode_fin`, identifiants Stripe). Statuts : trialing → essai, active → actif, past_due/unpaid → impaye, canceled → annule.
 - Version d'API Stripe figée : 2024-06-20.
 - Limites de formule (dans la base) : Essentiel = 10 nouveaux documents par mois (`limites_documents`) ; marchés privés, « Je suis intéressé » et dossiers de réponse = formule Équipe (`niveau_equipe`) ; marchés publics visibles par tous les connectés. Aucun document sans accès actif. Impayé : accès maintenu 7 jours après `periode_fin`.
-- Pas encore fait : nombre d'utilisateurs par formule (pas d'invitation de membres), export PDF (Pro), TVA sur l'abonnement BatiDoc lui-même (prix saisis tels quels, à faire valider par un comptable).
+- Export PDF et envoi (Pro) : faits le 19/12/2026, contrôlés seulement dans le navigateur. Pas encore fait : nombre d'utilisateurs par formule (pas d'invitation de membres), TVA sur l'abonnement BatiDoc lui-même (prix saisis tels quels, à faire valider par un comptable).
 
 ## Base de données (schéma `public`)
 Tables : `entreprises`, `membres`, `abonnements`, `clients`, `chantiers`, `catalogue_base`, `catalogue_entreprise`, `documents`, `lignes_document`, `marches`, `alertes_marches`, `marches_suivis`, `marches_interets`, `marches_signalements`, `dossiers`, `dossier_pieces`.
@@ -66,7 +67,7 @@ Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après cha
 - Activer la protection contre les mots de passe compromis (Supabase, Authentication).
 
 ## À faire, dans l'ordre conseillé
-1. Stripe en mode test : clé rangée, paiement test validé le 18/12/2026 (abonnement Équipe de l'utilisateur, essai jusqu'au 23/12). Avant le mode réel (clé `sk_live_…`, à remplacer dans les secrets Supabase) : faire valider la TVA de l'abonnement, construire l'export PDF (formule Pro) et l'invitation d'utilisateurs (formule Équipe). Les tests créent des clients Stripe de test : sans conséquence.
+1. Stripe en mode test : clé rangée, paiement test validé le 18/12/2026 (abonnement Équipe de l'utilisateur, essai jusqu'au 23/12). Avant le mode réel (clé `sk_live_…`, à remplacer dans les secrets Supabase) : faire valider la TVA de l'abonnement, construire l'invitation d'utilisateurs (formule Équipe). Les tests créent des clients Stripe de test : sans conséquence.
 2. Connexion Google (identifiants OAuth Google dans Supabase).
 3. Alertes par e-mail (marchés et entreprises intéressées par une annonce), suivi des corrections d'avis BOAMP.
 4. Avoirs, export PDF propre, mentions légales complètes, numérotation sans trou. Facturation électronique obligatoire à partir de septembre 2026 : à étudier.

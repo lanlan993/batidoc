@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261218t">
+<link rel="stylesheet" href="css/style.css?v=20261219b">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Bati<i>Doc</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -141,9 +141,9 @@
 <div class="tot big"><span>Total TTC</span><span id="ttc"></span></div></div>
 
 <div class="card noprint" data-es="doc"><div class="row"><button class="btn sm" id="sv" type="button">Enregistrer ce document</button><button class="btn o sm" id="nw" type="button">Nouveau document</button><button class="btn o sm" id="em" type="button">Émettre la facture</button></div></div>
-<div class="card noprint" data-es="docs"><h2>Mes documents</h2><div id="dl"></div><p class="note">Vos devis et factures enregistrés. Touchez « Voir » pour en afficher un.</p></div><div class="card noprint" id="dv" data-es="docs" hidden><div class="dv-h"><h2 id="dv_t">Document</h2><div class="row"><button class="btn sm" id="dv_mod" type="button">Modifier</button><span class="note" id="dv_lk" hidden>Facture émise : non modifiable</span><button class="btn o sm" id="dv_x" type="button">Fermer</button></div></div><div id="dv_s"></div></div>
+<div class="card noprint" data-es="docs"><h2>Mes documents</h2><div id="dl"></div><p class="note">Vos devis et factures enregistrés. Touchez « Voir » pour en afficher un.</p></div><div class="card noprint" id="dv" data-es="docs" hidden><div class="dv-h"><h2 id="dv_t">Document</h2><div class="row"><button class="btn sm" id="dv_mod" type="button">Modifier</button><span class="note" id="dv_lk" hidden>Facture émise : non modifiable</span><button class="btn o sm" id="dv_x" type="button">Fermer</button></div></div><div class="dv-p" id="dv_p"><button class="btn o sm" id="dv_pdf" type="button"><span class="lg">Télécharger le PDF</span><span class="sm">PDF</span></button><button class="btn o sm" id="dv_mail" type="button"><span class="lg">Envoyer par e-mail</span><span class="sm">E-mail</span></button><button class="btn o sm" id="dv_wa" type="button"><span class="lg">Envoyer par WhatsApp</span><span class="sm">WhatsApp</span></button></div><div class="dv-env" id="dv_env" hidden><label for="dv_dest" id="dv_env_l">Adresse e-mail du client</label><div class="row"><input id="dv_dest" autocomplete="off"><button class="btn sm" id="dv_go" type="button">Envoyer</button><button class="btn o sm" id="dv_ann" type="button">Annuler</button></div></div><p class="note" id="dv_pro" hidden></p><p class="note" id="dv_msg" role="status"></p><div id="dv_s"></div></div>
 <div class="card" id="prev" data-es="doc"><h2 class="noprint">Aperçu du document</h2>
-<p class="note noprint">Pour l’enregistrer en PDF, utilisez Export → PDF au-dessus de cette page.</p>
+<p class="note noprint">Une fois enregistré, retrouvez-le dans « Mes documents » pour le télécharger en PDF ou l’envoyer.</p>
 <div id="sheet"></div></div>
 <div class="bar noprint" data-es="doc"><div><small class="note">Total TTC</small><br><b id="bt"></b></div><button class="btn sm" id="go" type="button">Voir l’aperçu</button></div></main></section>
 
@@ -153,11 +153,12 @@
 <script src="js/compte.js?v=20261218i"></script>
 <script src="js/abonnement.js?v=20261218m"></script>
 <script src="js/accueil.js?v=20261218p"></script>
-<script src="js/documents.js?v=20261218u"></script>
+<script src="js/documents.js?v=20261219a"></script>
 <script src="js/marches.js?v=20261218c"></script>
 <script src="js/annonces.js?v=20261218c"></script>
 <script src="js/dossiers.js?v=20261218m"></script>
 <script src="js/espace.js?v=20261218t"></script>
+<script src="js/partage.js?v=20261219b"></script>
 <script src="js/demarrage.js?v=20261218c"></script>
 </body>
 </html>

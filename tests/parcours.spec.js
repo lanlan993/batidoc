@@ -132,6 +132,32 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#prev')).toBeHidden();
   await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);
   await expect(page.locator('#cli')).toHaveValue('Brouillon en cours');
+  // Télécharger le PDF (formules Pro et Équipe ; l'essai donne accès à tout)
+  await expect(page.locator('#dv_p')).toBeVisible();
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.click('#dv_pdf')]);
+  expect(dl.suggestedFilename()).toBe('Devis-D-2026-001.pdf');
+  const fs = require('fs'); const chemin = await dl.path();
+  expect(fs.readFileSync(chemin).subarray(0, 4).toString()).toBe('%PDF');
+  expect(fs.statSync(chemin).size).toBeGreaterThan(5000);
+  // Envoi par e-mail sur ordinateur : adresse demandée, PDF téléchargé, message prêt
+  await page.evaluate(() => { window.LIENS = []; window.ouvrirLien = (u) => window.LIENS.push(u); });
+  await page.click('#dv_mail');
+  await expect(page.locator('#dv_env')).toBeVisible();
+  await page.fill('#dv_dest', 'pas-une-adresse');
+  await page.click('#dv_go');
+  await expect(page.locator('#dv_msg')).toContainText('adresse e-mail valide');
+  await page.fill('#dv_dest', 'client@exemple.fr');
+  const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#dv_go')]);
+  expect(dl2.suggestedFilename()).toBe('Devis-D-2026-001.pdf');
+  const mail = await page.evaluate(() => window.LIENS[0]);
+  expect(mail).toMatch(/^mailto:client%40exemple\.fr\?subject=Devis%20D-2026-001/);
+  expect(decodeURIComponent(mail)).toContain('notre devis n° D-2026-001');
+  await expect(page.locator('#dv_msg')).toContainText('pièce jointe');
+  // WhatsApp : numéro martiniquais converti avec l'indicatif 596
+  await page.click('#dv_wa');
+  await page.fill('#dv_dest', '0696 12 34 56');
+  await Promise.all([page.waitForEvent('download'), page.click('#dv_go')]);
+  expect(await page.evaluate(() => window.LIENS[1])).toMatch(/^https:\/\/wa\.me\/596696123456\?text=Bonjour%20Client%20Visionneuse/);
   // « Modifier » : on reste dans « Mes documents » et on modifie sur place
   await page.click('#dv_mod');
   await expect(page.locator('#es_tabs [data-es="docs"]')).toHaveClass(/on/);

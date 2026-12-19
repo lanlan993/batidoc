@@ -26,10 +26,10 @@ function chargerDoc(f){$("type").value=f.type=="facture"?"Facture":"Devis";$("nu
 function etatEditeur(){var o={L:L,LK:LK};["type","num","cli","cha","tva","rem","aco","notes"].forEach(function(i){o[i]=$(i).value});o.terr=$("terr").selectedIndex;return o}
 function remettreEditeur(o){["type","num","cli","cha","tva","rem","aco","notes"].forEach(function(i){$(i).value=o[i]});$("terr").selectedIndex=o.terr;L=o.L;LK=o.LK;lines()}
 function fermerDoc(){DVF=null;DVI=null;$("dv").hidden=true;document.querySelectorAll("#dl .item").forEach(function(x){x.classList.remove("sel")})}
-async function voirDoc(i){var f=(await SB.from("documents").select("*,clients(nom),chantiers(nom),lignes_document(*)").eq("id",DOCS[i].id).single()).data;if(!f)return;
+async function voirDoc(i){var f=(await SB.from("documents").select("*,clients(nom,email,telephone),chantiers(nom),lignes_document(*)").eq("id",DOCS[i].id).single()).data;if(!f)return;
  var avant=etatEditeur();chargerDoc(f);lines();var html=$("sheet").innerHTML.replace(/Date : [0-9\/]+/,"Date : "+new Date(f.created_at||Date.now()).toLocaleDateString("fr-FR"));remettreEditeur(avant);
  var bloque=f.type!="devis"&&f.statut!="brouillon";
- DVF=f;DVI=DOCS[i].id;$("dv_t").textContent=(f.type=="facture"?"Facture ":"Devis ")+f.numero;$("dv_s").innerHTML=html;$("dv_mod").hidden=bloque;$("dv_lk").hidden=!bloque;$("dv").hidden=false;
+ DVF=f;DVI=DOCS[i].id;$("dv_t").textContent=(f.type=="facture"?"Facture ":"Devis ")+f.numero;$("dv_s").innerHTML=html;$("dv_mod").hidden=bloque;$("dv_lk").hidden=!bloque;$("dv").hidden=false;if(typeof preparerPartage=="function")preparerPartage();
  document.querySelectorAll("#dl .item").forEach(function(x,j){x.classList.toggle("sel",j==i)});$("dv").scrollIntoView({behavior:"smooth",block:"start"})}
 $("dl").onclick=async function(e){
  var o=e.target.dataset.o,r=e.target.dataset.r;
