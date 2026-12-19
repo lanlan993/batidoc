@@ -697,6 +697,7 @@ test('Mon espace : onglets en icônes, carte Tâches réduite (« Plus de détai
   await page.click('#plus > summary');
   await expect(page.locator('#cadr')).toBeHidden();
   await expect(page.locator('#cli')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('bd_plus'))).toBe('0');
   await page.reload();
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = x.id != 'v-espace'); ongletEspace('doc'); L = [{ l: 'Dalle béton', u: 'm²', q: 10, p: 50 }]; lines(); });
   await expect(page.locator('#cadr')).toBeHidden();
