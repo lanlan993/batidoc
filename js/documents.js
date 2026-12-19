@@ -67,7 +67,7 @@ async function finirEdition(rouvrir){if(!EDIT)return;EDIT=false;if(ED_AVANT)reme
 $("ed_x").onclick=function(){finirEdition(true)};
 $("dv_x").onclick=fermerDoc;
 $("nw").addEventListener("click",function(){LK=false;CUR=null;$("rg").value="0";$("acd").value="0";$("notes").value="";if($("type").value!="Devis")$("type").value="Devis";$("num").value="";emR();tot()});
-var emT;function emR(){clearTimeout(emT);var b=$("em"),av=$("type").value=="Avoir";b.dataset.c="";b.textContent=av?"Émettre l’avoir":"Émettre la facture";b.hidden=$("type").value=="Devis";$("type").disabled=$("type").value!="Devis";$("type_i").hidden=$("type").value!="Devis";$("num").placeholder=$("type").value=="Devis"?"Attribué à l’enregistrement":"Attribué à l’émission"}
+var emT;function emR(){clearTimeout(emT);var b=$("em"),av=$("type").value=="Avoir";b.dataset.c="";b.textContent=av?"Émettre l’avoir":"Émettre la facture";b.hidden=$("type").value=="Devis";$("type").disabled=$("type").value!="Devis";$("type_i").hidden=$("type").value!="Devis"||!!(CUR&&CUR.avDe);$("num").placeholder=$("type").value=="Devis"?"Attribué à l’enregistrement":"Attribué à l’émission"}
 $("em").onclick=async function(){var b=$("em"),t=$("type").value;if(b.dataset.c!="1")clearTimeout(emT);
  if(t=="Devis"){b.textContent="Réservé aux factures et avoirs";emT=setTimeout(emR,2000);return}
  if(LK){b.textContent="Déjà émis";emT=setTimeout(emR,2000);return}

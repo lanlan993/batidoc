@@ -451,8 +451,9 @@ test('avenant : en-tête, travaux en moins (quantité négative), nouveau montan
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
   await expect(page.locator('#moins')).toBeHidden();
-  await page.evaluate(() => { CUR = { type: 'devis', avDe: 'x', avN: 2, avNum: 'D-2026-001', avDate: '2026-12-01T12:00:00', avBase: 1000, avPrev: 200 }; $('aco').value = 0; L = [{ l: 'Prise en plus', u: 'u', q: 2, p: 100 }]; lines(); });
+  await page.evaluate(() => { CUR = { type: 'devis', avDe: 'x', avN: 2, avNum: 'D-2026-001', avDate: '2026-12-01T12:00:00', avBase: 1000, avPrev: 200 }; $('aco').value = 0; L = [{ l: 'Prise en plus', u: 'u', q: 2, p: 100 }]; lines(); emR(); });
   await expect(page.locator('#moins')).toBeVisible();
+  await expect(page.locator('#type_i')).toBeHidden();
   await page.click('#moins');
   await expect(page.locator('[data-q="1"]')).toHaveValue('-1');
   await page.fill('[data-n="1"]', 'En moins : faïence'); await page.fill('[data-p="1"]', '50');
@@ -468,6 +469,7 @@ test('avenant : en-tête, travaux en moins (quantité négative), nouveau montan
   await page.click('#nw');
   await expect(page.locator('#moins')).toBeHidden();
   await expect(sh.locator('h3')).toContainText('DEVIS');
+  await expect(page.locator('#type_i')).toBeVisible();
 });
 
 test('temps par salarié : heures et coût par période, répartition par chantier, salarié retiré', async ({ page }) => {

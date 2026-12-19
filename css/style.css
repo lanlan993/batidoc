@@ -203,3 +203,5 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ac)}
 /* Photo de la facture du fournisseur (dépense d'un chantier) */
 .rt-ph{text-align:center;margin-bottom:8px}.rt-ph>.btn{display:table;margin:0 auto}
 #rt_phv{position:relative;display:inline-block;margin-top:8px}#rt_phv img{max-width:100%;max-height:240px;border-radius:8px;border:1px solid var(--bd);display:block}#rt_phv .x{position:absolute;top:4px;right:4px;background:var(--card)}
+/* Relecture des nouveautés 19/12/2026 : titres du tableau de situation sur 2 lignes sur petit écran */
+@media(max-width:480px){#sheet th.n,#dv_s th.n{white-space:normal}#sheet table.tsit,#dv_s table.tsit{font-size:10.5px}#sheet .tsit th,#sheet .tsit td,#dv_s .tsit th,#dv_s .tsit td{padding:5px 1px}#sheet .tsit td:first-child,#dv_s .tsit td:first-child,#sheet .tsit th,#dv_s .tsit th{hyphens:auto;overflow-wrap:anywhere}}

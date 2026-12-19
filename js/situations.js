@@ -29,7 +29,7 @@ async function suiviDevis(f){var box=$("dv_suivi");SV=null;box.hidden=true;box.i
   +avs.map(function(a){var m=montants(lignesDe(a),rm,tx,0);return'<div><span>Avenant n° '+a.avenant_numero+'</span><b>'+(m.ttc>0?"+":"")+eur(m.ttc)+'</b></div>'}).join("")
   +(avs.length?'<div><span>Montant du marché TTC</span><b>'+eur(dv.ttc)+'</b></div>':'')
   +(acT?'<div><span>Acomptes facturés</span><b>'+eur(acT)+'</b></div>':'')
-  +(sits.length?'<div><span>Travaux facturés (situation n° '+sits.length+')</span><b>'+eur(rd(cumul-rd(cumul*dv.r/100)))+' HT</b></div>':'')+'</div>';
+  +(sits.length?'<div><span>Travaux facturés HT (situation n° '+sits.length+')</span><b>'+eur(rd(cumul-rd(cumul*dv.r/100)))+'</b></div>':'')+'</div>';
  if(fs.length)h+='<ul class="sv-f">'+fs.map(function(x){return'<li>'+esc(nomDoc(Object.assign({type:"facture"},x)))+' · '+eur(+x.total_ttc)+'</li>'}).join("")+'</ul>';
  if(fin&&br.length)h+='<p class="note">Une facture de ce devis est en brouillon : émettez-la ou supprimez-la avant d’en faire une autre.</p>';
  else if(fin&&pend.length)h+='<p class="note">Devis facturé. '+(pend.length>1?"Des avenants restent":"Un avenant reste")+' à facturer.</p><button class="btn o sm" type="button" data-sv="avfin">Facturer '+(pend.length>1?"les avenants":"l’avenant")+'</button>';
