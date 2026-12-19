@@ -15,7 +15,7 @@ async function exporterDonnees(){var u=S&&S.user;if(!u)return;
  var t=[q("mes_annonces",SB.from("marches").select("*").eq("publie_par",u.id))];
  if(estPart())t.push(q("entreprises_interessees_par_mes_annonces",SB.rpc("interets_mes_annonces")));
  if(E){var id=E.id;t.push(q("entreprise",SB.from("entreprises").select("*").eq("id",id).single()),q("abonnement",SB.from("abonnements").select("formule,statut,essai_fin,periode_fin,created_at").eq("entreprise_id",id).single()),
-  q("clients",SB.from("clients").select("*").eq("entreprise_id",id)),q("chantiers",SB.from("chantiers").select("*").eq("entreprise_id",id)),
+  q("clients",SB.from("clients").select("*").eq("entreprise_id",id)),q("chantiers",SB.from("chantiers").select("*").eq("entreprise_id",id)),q("depenses_chantiers",SB.from("depenses").select("*").eq("entreprise_id",id)),
   q("documents",SB.from("documents").select("*,lignes_document(*),signatures_devis(statut,created_at,signe_le,signataire,empreinte,motif_refus),paiements(montant,date_paiement,mode,created_at),relances(niveau,canal,created_at)").eq("entreprise_id",id)),q("catalogue",SB.from("catalogue_entreprise").select("*").eq("entreprise_id",id)),
   q("dossiers_de_reponse",SB.from("dossiers").select("*,dossier_pieces(*)").eq("entreprise_id",id)),q("alertes",SB.from("alertes_marches").select("*").eq("entreprise_id",id)),
   q("marches_suivis",SB.from("marches_suivis").select("*").eq("entreprise_id",id)),q("interets_envoyes",SB.from("marches_interets").select("*").eq("entreprise_id",id)))}

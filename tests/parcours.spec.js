@@ -109,7 +109,7 @@ test('annonce privée : un particulier publie, une entreprise est intéressée',
 test('abonnement : l’essai propose les 3 formules et le paiement répond', async ({ page }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   // « Mon espace » rangé en onglets : une seule rubrique à la fois
-  await expect(page.locator('#es_tabs [data-es]')).toHaveCount(4);
+  await expect(page.locator('#es_tabs [data-es]')).toHaveCount(5);
   await expect(page.locator('#prev')).toBeVisible();
   await expect(page.locator('#abo')).toBeHidden();
   await page.click('#es_tabs [data-es="ent"]');
@@ -462,6 +462,53 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   await expect(page.locator('#dv_sig')).toContainText('Devis refusé');
   await expect(page.locator('#dv_sig')).toContainText('Trop cher');
   await ctx.close();
+});
+
+test('rentabilité d’un chantier : devis, facture, dépenses, marge', async ({ page }) => {
+  await inscrire(page, 'ent', 'Entreprise Test Claude');
+  // Devis 2 000 € HT puis facture 1 500 € HT sur le même chantier
+  await page.fill('#cli', 'Client Rentable'); await page.fill('#cha', 'Villa Rentable');
+  await page.click('#free'); await page.fill('[data-p="0"]', '2000');
+  await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
+  await page.click('#nw'); await page.selectOption('#type', 'Facture');
+  await page.fill('#cli', 'Client Rentable'); await page.fill('#cha', 'Villa Rentable'); await page.fill('#aco', '0');
+  await page.click('#free'); await page.fill('[data-p="0"]', '1500');
+  await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em');
+  await expect(page.locator('#em')).toContainText('F-2026-001', { timeout: 15_000 });
+  // Onglet « Chantiers »
+  await page.click('#es_tabs [data-es="cha"]');
+  const rt = page.locator('#rt');
+  await expect(rt).toContainText('Rentabilité des chantiers');
+  await expect(rt.locator('[data-rt]')).toHaveCount(1);
+  await expect(rt.locator('[data-rt]')).toContainText(/facturé 1\s500,00/);
+  await rt.locator('[data-rt]').click();
+  await expect(rt.locator('h2')).toHaveText('Villa Rentable');
+  await expect(rt).toContainText(/Devis HT\s*2\s000,00/);
+  await expect(rt).toContainText(/Facturé HT\s*1\s500,00/);
+  // Dépense de matériaux
+  await page.fill('#rt_lib', 'Ciment et fers'); await page.fill('#rt_m', '300'); await page.click('[data-rt-add]');
+  await expect(rt).toContainText(/Dépenses HT\s*300,00/);
+  // Main-d'œuvre : 10 h à 35 € = 350 €
+  await page.selectOption('#rt_cat', 'main_oeuvre');
+  await expect(page.locator('#rt_h')).toBeVisible();
+  await page.fill('#rt_h', '10'); await page.fill('#rt_th', '35');
+  await expect(page.locator('#rt_m')).toHaveValue('350');
+  await page.click('[data-rt-add]');
+  await expect(rt).toContainText(/Dépenses HT\s*650,00/);
+  await expect(rt.locator('.rt-mg')).toContainText(/Marge \(facturé − dépenses\)\s*850,00\s€\s*\(56,7 %\)/);
+  await expect(rt).toContainText('Dépenses : 33 % du montant des devis');
+  await expect(rt.locator('.rt-d .item')).toHaveCount(2);
+  await expect(rt.locator('.rt-d')).toContainText('10 h');
+  await expect(rt.locator('.sv-f')).toContainText(/Main-d’œuvre · 350,00/);
+  // Supprimer la main-d'œuvre
+  await rt.locator('.rt-d .item', { hasText: '10 h' }).locator('[data-rt-del]').click();
+  await expect(rt.locator('.rt-d .item')).toHaveCount(1);
+  await expect(rt.locator('.rt-mg')).toContainText(/1\s200,00/);
+  // Retour à la liste, puis rechargement : on revient sur l'onglet avec les données
+  await page.click('[data-rt-x]');
+  await expect(rt.locator('[data-rt]')).toContainText(/Marge/);
+  await page.reload();
+  await expect(page.locator('#rt [data-rt]')).toContainText('Villa Rentable', { timeout: 20_000 });
 });
 
 test('suivi des paiements : paiement partiel, relance, facture payée, carte « À encaisser »', async ({ page }) => {

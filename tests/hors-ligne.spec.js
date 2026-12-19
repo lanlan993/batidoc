@@ -95,6 +95,21 @@ test('devis par parties : titres, sous-totaux, récapitulatif, déplacement, Fac
   expect(x).toContain('<ram:TaxBasisTotalAmount>100.00</ram:TaxBasisTotalAmount>');
 });
 
+test('rentabilité : calcul de la marge d’un chantier (acomptes, avoirs, brouillons, devis refusés)', async ({ page }) => {
+  await page.goto('/');
+  const b = await page.evaluate(() => bilanChantier([
+    { type: 'devis', statut: 'refuse', total_ht: 9000 }, { type: 'devis', statut: 'accepte', total_ht: 4000 }, { type: 'devis', statut: 'envoye', total_ht: 3000 },
+    { type: 'facture', statut: 'envoye', total_ht: 1000, total_ttc: 1085 }, // acompte
+    { type: 'facture', statut: 'paye', total_ht: 4000, total_ttc: 4340, acompte_deduit: 1085 }, // solde : acompte déduit
+    { type: 'facture', statut: 'brouillon', total_ht: 777, total_ttc: 777 }, { type: 'avoir', statut: 'envoye', total_ht: 200, total_ttc: 217 }],
+    [{ categorie: 'materiaux', montant_ht: 1500 }, { categorie: 'main_oeuvre', montant_ht: 500 }]));
+  expect(b).toMatchObject({ prevu: 4000, fact: 3800, dep: 2000, marge: 1800, reelle: true });
+  expect(b.parCat).toEqual({ materiaux: 1500, main_oeuvre: 500 });
+  const p = await page.evaluate(() => bilanChantier([{ type: 'devis', statut: 'envoye', total_ht: 3000 }], [{ categorie: 'autre', montant_ht: 3500 }]));
+  expect(p).toMatchObject({ prevu: 3000, fact: 0, marge: -500, reelle: false });
+  await expect(page.locator('#es_tabs [data-es="cha"]')).toHaveText('Chantiers');
+});
+
 test('TVA par défaut selon le territoire', async ({ page }) => {
   await page.goto('/');
   const t = await page.evaluate(() => [0, 1, 2, 3].map(i => { $('terr').selectedIndex = i; $('terr').onchange(); return $('terr').options[i].text + ' ' + $('tva').value; }));
