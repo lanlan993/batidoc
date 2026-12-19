@@ -44,7 +44,7 @@ $("dv_pay").onclick=async function(e){var k=e.target.dataset.py,pd=e.target.data
  await paiementFacture(f);$("py_msg").textContent=k=="copie"?"Texte copié. Relance enregistrée.":"Message prêt. Relance enregistrée."};
 async function apresPaiement(f){await paiementFacture(f);await docs();document.querySelectorAll("#dl .item").forEach(function(x){var d=DOCS[+x.dataset.i];x.classList.toggle("sel",!!d&&d.id==f.id)})}
 // Carte « À encaisser » et pastilles dans la liste des documents (rangée en dossiers : data-i = place dans DOCS)
-function pastillesPaiement(){document.querySelectorAll("#dl .item").forEach(function(x){var d=DOCS[+x.dataset.i],s=d&&SUIVI[d.id],sm=x.querySelector("small");if(!s||!sm||x.querySelector(".pay-t"))return;var et=etatPaiement(s);sm.insertAdjacentHTML("beforeend",' <span class="pay-t '+et.c+'">'+(et.c=="ok"?"payée":et.c=="retard"?"en retard":"à payer")+'</span>')})}
+function pastillesPaiement(){document.querySelectorAll("#dl .item").forEach(function(x){var d=DOCS[+x.dataset.i],s=d&&SUIVI[d.id],sm=x.querySelector("small"),old=x.querySelector(".pay-t");if(old)old.remove();if(!s||!sm)return;var et=etatPaiement(s);sm.insertAdjacentHTML("beforeend",' <span class="pay-t '+et.c+'">'+(et.c=="ok"?"payée":et.c=="retard"?"en retard":"à payer")+'</span>')})}
 async function resumePaiements(){var c=$("paie");if(!E||!c)return;var r=await SB.from("suivi_factures").select("id,numero,reste,echeance,client_nom,type_facture,situation_numero,retenue_reste,liberation,devis_origine").eq("entreprise_id",E.id).order("echeance");
  var l=(r.data||[]).map(nombres);SUIVI={};l.forEach(function(s){SUIVI[s.id]=s});
  pastillesPaiement();
