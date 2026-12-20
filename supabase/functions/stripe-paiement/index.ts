@@ -5,7 +5,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { CLE, FORMULES, WEBHOOK_URL, cleTarif, stripe } from "./stripe.ts";
 
-const SITE = "https://lanlan993.github.io/batidoc/";
+const SITE = "https://kazdom.fr/";
 const ORIGINES: Record<string, string> = { "https://kazdom.fr": "https://kazdom.fr/", "https://www.kazdom.fr": "https://www.kazdom.fr/", "https://lanlan993.github.io": SITE, "http://localhost:8765": "http://localhost:8765/" };
 
 function reponse(origine: string, corps: unknown, statut = 200) {
