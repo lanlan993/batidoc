@@ -50,7 +50,7 @@ Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `s
 
 ## Référencement Google (fait le 20/12/2026)
 - `index.html` : titre « Kazdom – Logiciel de devis et factures BTP en Martinique, Guadeloupe et Guyane », `meta description`, `canonical` https://kazdom.fr/, balises Open Graph / Twitter avec l'image de partage `icons/partage.png` (1200 × 630, faite avec PIL), données structurées JSON-LD (WebSite + SoftwareApplication avec les 3 prix, territoires) SANS note ni avis (rien d'inventé). `legal.html` : description et canonical. `robots.txt` et `sitemap.xml` à la racine (changer `lastmod` quand une page change). Vieilles captures d'écran retirées de la racine.
-- Reste à faire par l'utilisateur : Google Search Console (propriété « domaine » kazdom.fr, vérifiée par un enregistrement TXT dans la zone DNS OVH), puis envoyer le sitemap. Plus tard : fiche Google Business Profile une fois la société créée, pages dédiées par territoire ou métier si besoin.
+- Google Search Console : propriété « Domaine » kazdom.fr VALIDÉE le 20/12/2026 (TXT @ `google-site-verification=…` dans la zone OVH : NE PAS SUPPRIMER), sitemap envoyé (adresse complète https://kazdom.fr/sitemap.xml, 2 pages lues). GitHub : domaine kazdom.fr VÉRIFIÉ dans les réglages Pages du compte (TXT `_github-pages-challenge-lanlan993` : NE PAS SUPPRIMER). Plus tard : fiche Google Business Profile une fois la société créée, pages dédiées par territoire ou métier si besoin.
 
 ## Tests (à lancer avant chaque envoi)
 - `npm install` une fois, puis `npm test` : tests hors ligne (affichage, calcul des devis, TVA, navigation, menu mobile). Quelques secondes, sans Internet ni compte.
@@ -101,7 +101,7 @@ Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après cha
 - Aucun témoignage ni chiffre inventé sur le site.
 
 ## Réglages à rétablir avant le lancement
-- Supabase, Authentication : « Confirm email » DÉSACTIVÉ pour les tests. À réactiver avec un SMTP personnalisé. Les tests de parcours devront alors être adaptés.
+- Supabase, Authentication : « Confirm email » DÉSACTIVÉ pour les tests. À réactiver avec un SMTP personnalisé (prévu le 20/12/2026 : boîte contact@kazdom.fr chez OVH, SMTP ssl0.ovh.net, mot de passe saisi par l'utilisateur dans Supabase, jamais dans la conversation ; e-mails en français). Les tests de parcours devront alors être adaptés.
 - Activer la protection contre les mots de passe compromis (Supabase, Authentication).
 
 ## À faire, dans l'ordre conseillé
