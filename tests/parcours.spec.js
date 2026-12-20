@@ -587,8 +587,8 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   // Avenant n° 1 : + 300 € et - 100 €
   await avenant(1, 'F-2026-001');
   await expect(page.locator('#lines .line')).toHaveCount(0);
-  await page.click('#free'); await page.fill('[data-p="0"]', '300');
-  await page.click('#moins'); await page.fill('[data-n="1"]', 'En moins : peinture'); await page.fill('[data-p="1"]', '100');
+  await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '300');
+  await page.click('#moins'); await page.fill('[data-n="2"]', 'En moins : peinture'); await page.fill('[data-p="2"]', '100');
   await expect(page.locator('#sheet')).toContainText(/Nouveau montant des travaux : 1\s200,00/);
   await expect(page.locator('#sheet')).toContainText('Suite à la facture n° F-2026-001');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
@@ -616,7 +616,7 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   // Situation n° 1 : les lignes de l'avenant s'ajoutent sous « Avenant n° 1 »
   await page.click('[data-sv="situation"]');
   await expect(page.locator('#sv_si .si-l')).toHaveCount(3);
-  await expect(page.locator('#sv_si .si-t')).toHaveText(['Travaux', 'Avenant n° 1']);
+  await expect(page.locator('#sv_si .si-t')).toHaveText(['Travaux', 'Avenant n° 1 — Travaux']);
   await page.fill('#si_c1', '50'); await page.fill('#si_c3', '100'); await page.fill('#si_m4', '100');
   await expect(page.locator('#si_c4')).toHaveValue('100');
   await page.click('[data-sv="situation_ok"]');
@@ -639,7 +639,7 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   await expect(page.locator('#dv_t')).toHaveText('Facture de solde F-2026-003', { timeout: 15_000 });
   // Avenant n° 2 depuis la facture de solde, puis « Facturer l'avenant » dans la facture
   await avenant(2, 'F-2026-003');
-  await page.click('#free'); await page.fill('[data-p="0"]', '80');
+  await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '80');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await expect(page.locator('#num')).toHaveValue('D-2026-001-A2');
   await page.click('#ed_x');
@@ -750,7 +750,7 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   await voir('Devis D-2026-001');
   await page.click('[data-sv="avenant"]');
   await expect(page.locator('#ed_t')).toHaveText('Avenant n° 1 au devis D-2026-001');
-  await page.click('#free'); await page.fill('[data-p="0"]', '50');
+  await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '50');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await expect(page.locator('#num')).toHaveValue('D-2026-001-A1');
   await page.click('#ed_x');

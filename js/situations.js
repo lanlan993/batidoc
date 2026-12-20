@@ -8,7 +8,8 @@ function lignesDe(d){return lignesTriees(d)}
 // leurs lignes (marquées `av` = id de l'avenant, `source_avenant` en base) s'ajoutent, sous un titre « Avenant n° … », à la
 // facture complète, aux situations (à 0 % la première fois) et au solde. Avenants refusés ignorés.
 var LCOLS="position,designation,unite,quantite,prix_unitaire,avancement,deja_facture,titre,source_avenant";
-function lignesAvenant(a){return[{t:true,l:"Avenant n° "+a.avenant_numero,u:"",q:0,p:0,av:a.id}].concat(lignesDe(a).map(function(l){l.av=a.id;return l}))}
+// Lots de l'avenant (obligatoires depuis le 20/12/2026) : « Avenant n° 1 — Peinture » ; ancien avenant sans lot : un seul titre « Avenant n° 1 »
+function lignesAvenant(a){var n="Avenant n° "+a.avenant_numero,ls=lignesDe(a).map(function(l){l.av=a.id;if(l.t)l.l=n+" — "+(l.l||"").trim();return l});return(ls.length&&ls[0].t?[]:[{t:true,l:n,u:"",q:0,p:0,av:a.id}]).concat(ls)}
 // État de facturation d'un devis (avec ses avenants) : utilisé par le panneau du devis et par le cadre « Avenants » d'une facture.
 async function etatDevis(f){
  var q=await Promise.all([SB.from("documents").select("id,numero,statut,facture_auto,type_facture,situation_numero,total_ht,total_ttc,acompte_deduit,retenue_pct,date_emission,lignes_document("+LCOLS+")").eq("devis_origine",f.id).eq("type","facture").order("created_at"),

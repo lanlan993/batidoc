@@ -547,13 +547,13 @@ test('avenant : en-tête, travaux en moins (quantité négative), nouveau montan
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
   await expect(page.locator('#moins')).toBeHidden();
-  await page.evaluate(() => { CUR = { type: 'devis', avDe: 'x', avN: 2, avNum: 'D-2026-001', avDate: '2026-12-01T12:00:00', avBase: 1000, avPrev: 200, avF: 'f', avFNum: 'F-2026-004' }; $('aco').value = 0; L = [{ l: 'Prise en plus', u: 'u', q: 2, p: 100 }]; lines(); emR(); });
+  await page.evaluate(() => { CUR = { type: 'devis', avDe: 'x', avN: 2, avNum: 'D-2026-001', avDate: '2026-12-01T12:00:00', avBase: 1000, avPrev: 200, avF: 'f', avFNum: 'F-2026-004' }; $('aco').value = 0; L = [{ t: true, l: 'Plomberie', u: '', q: 0, p: 0 }, { l: 'Prise en plus', u: 'u', q: 2, p: 100 }]; lines(); emR(); });
   await expect(page.locator('#moins')).toBeVisible();
   await expect(page.locator('#type_i')).toBeHidden();
   await page.click('#moins');
-  await expect(page.locator('[data-q="1"]')).toHaveValue('-1');
-  await page.fill('[data-n="1"]', 'En moins : faïence'); await page.fill('[data-p="1"]', '50');
-  await expect(page.locator('#lt1')).toHaveValue(/-50,00/);
+  await expect(page.locator('[data-q="2"]')).toHaveValue('-1');
+  await page.fill('[data-n="2"]', 'En moins : faïence'); await page.fill('[data-p="2"]', '50');
+  await expect(page.locator('#lt2')).toHaveValue(/-50,00/);
   const sh = page.locator('#sheet');
   await expect(sh.locator('h3')).toContainText('AVENANT');
   await expect(sh).toContainText('Avenant n° 2 au devis n° D-2026-001 du 01/12/2026');
@@ -879,4 +879,21 @@ test('lots : propositions qui défilent, lot écrit à la main, pas de prestatio
   await page.locator('.chp-p', { hasText: 'Peinture' }).click();
   expect(await page.evaluate(() => L[L.length - 1].l)).toBe('Prestation');
   await expect(page.locator('#lines [data-pf]').first()).toHaveText('+ Ligne libre dans ce lot');
+});
+
+test('avenant : pas de prestation ni de travaux en moins sans lot ; lots de l’avenant nommés « Avenant n° … — lot »', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
+  await page.evaluate(() => { CUR = { type: 'devis', avDe: 'x', avN: 1, avNum: 'D-2026-001', avDate: '2026-12-01T12:00:00', avBase: 1000, avPrev: 0, avF: 'f', avFNum: 'F-2026-001' }; $('aco').value = 0; L = []; lines(); emR(); });
+  await page.click('#moins');
+  await expect(page.locator('.chp-t')).toHaveText('Créez d’abord un lot');
+  await page.locator('.chp [data-lot]', { hasText: 'Démolition' }).click();
+  expect(await page.evaluate(() => L.map(l => [!!l.t, l.l, l.q]))).toEqual([[true, 'Démolition', 0], [false, 'En moins : ', -1]]);
+  const r = await page.evaluate(() => {
+    const neuf = lignesAvenant({ id: 'a', avenant_numero: 1, lignes_document: [{ position: 0, designation: 'Peinture', titre: true, unite: '', quantite: 0, prix_unitaire: 0 }, { position: 1, designation: 'Mur', unite: 'm²', quantite: 2, prix_unitaire: 10 }] });
+    const ancien = lignesAvenant({ id: 'b', avenant_numero: 2, lignes_document: [{ position: 0, designation: 'Mur', unite: 'm²', quantite: 2, prix_unitaire: 10 }] });
+    return [neuf.map(l => l.l), ancien.map(l => l.l)];
+  });
+  expect(r).toEqual([['Avenant n° 1 — Peinture', 'Mur'], ['Avenant n° 2', 'Mur']]);
 });

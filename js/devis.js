@@ -42,8 +42,8 @@ function ajoutDest(o,apres){var ps=partiesL();if(L.some(function(l){return l.a!=
  w.onclick=function(e){var c=e.target.closest("[data-ci]");if(c){fin();var j=placer(+c.dataset.ci,o);if(apres)apres(j);return}if(e.target==w||e.target.closest(".chp-x"))fin()};
  document.addEventListener("keydown",ech);document.body.appendChild(w);var f=w.querySelector(".chp-p.on")||w.querySelector(".chp-p");if(f)f.focus({preventScroll:true})}
 // Lots (choix de l'utilisateur, 20/12/2026) : propositions qui défilent (corps de métier du catalogue) ou nom écrit à la main ; pas de prestation sans lot
-// Lot obligatoire pour un devis ; pas pour un avenant, une facture ou un avoir (lignes reprises d'un document existant)
-function lotExige(){return $("type").value=="Devis"&&!(CUR&&CUR.avDe)&&!L.some(function(l){return l.a!=null})}
+// Lot obligatoire pour un devis et un avenant (20/12/2026) ; pas pour une facture ou un avoir (lignes reprises d'un document existant)
+function lotExige(){return $("type").value=="Devis"&&!L.some(function(l){return l.a!=null})}
 function sugLots(){var pris=L.filter(function(l){return l.t}).map(function(l){return sansAcc((l.l||"").trim())}),vu={};return C.map(function(c){return c[0]}).filter(function(n){var k=sansAcc(n);if(vu[k]||pris.indexOf(k)>-1)return false;vu[k]=1;return true})}
 function chipsLots(){return sugLots().map(function(n){return'<button type="button" class="lot-s" data-lot="'+esc(n)+'">'+esc(n)+'</button>'}).join("")}
 function majLots(){if($("lot_sug"))$("lot_sug").innerHTML=chipsLots()}
@@ -136,7 +136,7 @@ function docs(){var a=getD();$("dl").innerHTML=a.length?a.map(function(d,i){retu
 $("dch_add").onclick=function(){ajoutDest({l:"Gestion, évacuation et traitement des déchets de chantier",u:"forfait",p:+$("dch_cout").value||0,q:1})};
 $("free").onclick=function(){ajoutDest({l:"Prestation",u:"u",p:0,q:1},focusLigne)};
 // Avenant : travaux en moins = quantité négative
-if($("moins"))$("moins").onclick=function(){L.push({l:"En moins : ",u:"u",p:0,q:-1});lines();var n=document.querySelector('#lines [data-n="'+(L.length-1)+'"]');if(n)n.focus()};
+if($("moins"))$("moins").onclick=function(){ajoutDest({l:"En moins : ",u:"u",p:0,q:-1},function(j){var n=document.querySelector('#lines [data-n="'+j+'"]');if(n){n.focus();var v=n.value.length;n.setSelectionRange(v,v)}})};
 // Bulle d'aperçu sur le côté (choix de l'utilisateur, 19/12/2026) : rendu du document en grand, sans descendre en bas
 $("go").onclick=function(){if(typeof agrandirA4=="function")agrandirA4($("sheet"),true);else $("prev").scrollIntoView({behavior:"smooth"})};
 // Bulles d'aide « i » : le texte d'aide (.ib-t, aria-controls) s'affiche seulement quand on touche la bulle
