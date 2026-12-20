@@ -914,12 +914,16 @@ test('avenant, travaux en moins : prestations du marché, quantité déduite, pr
     const plomb = M.lots.find(l => l.nom === 'Plomberie');
     const r1 = resteMo(M);
     plomb.items.forEach(it => deduireMo('Plomberie', it, r1[it.k]));
-    return { lots: M.lots.map(l => l.nom + ':' + l.items.map(i => i.l).join(',')), reste0: reste0[pose.k], reste: resteMo(M)[pose.k], wc: resteMo(M)[plomb.items[0].k],
+    const plinthes = M.lots[0].items[1];
+    deduireMo('Carrelage', plinthes, 3, true);
+    return { lots: M.lots.map(l => l.nom + ':' + l.items.map(i => i.l).join(',')), reste0: reste0[pose.k], reste: resteMo(M)[pose.k], wc: resteMo(M)[plomb.items[0].k], plinthes: resteMo(M)[M.lots[0].items[1].k], pm: pmAvenant(calc()),
       L: L.map(l => (l.t ? '# ' : '') + l.l + (l.t ? '' : ' ' + l.q + '×' + l.p)) };
   });
   expect(r.lots).toEqual(['Carrelage:Pose de carrelage,Plinthes', 'Plomberie:WC suspendu', 'Avenant n° 1 — Peinture:Peinture murs']);
   expect(r.reste0).toBe(15);
   expect(r.reste).toBe(10);
   expect(r.wc).toBe(0);
-  expect(r.L).toEqual(['# En moins — Carrelage', 'En moins : Pose de carrelage -5×48', '# En moins — Plomberie', 'En moins : WC suspendu -2×650']);
+  expect(r.L).toEqual(['# Moins-value — Carrelage', 'En moins : Pose de carrelage -5×48', '# Moins-value — Plomberie', 'En moins : WC suspendu -2×650', '# Plus-value — Carrelage', 'En plus : Plinthes 3×12']);
+  expect(r.plinthes).toBe(18);
+  expect(r.pm.replace(/[\u00a0\u202f]/g, ' ')).toBe(' (plus-values : +36,00 € HT · moins-values : -1 540,00 € HT)');
 });
