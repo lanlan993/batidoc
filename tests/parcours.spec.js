@@ -97,8 +97,9 @@ const unLot = async (p, nom = 'Travaux') => { await p.fill('#lot_n', nom); await
 const pvLibre = async (page, prix, lot = 'Supplément') => {
   if (!(await page.locator('#mo').count())) await page.click('#mo_go');
   await page.fill('#mo_ln', lot); await page.click('#mo [data-monl]');
-  await page.click('#mo .mo-new [data-mof]'); await expect(page.locator('#mo')).toHaveCount(0);
-  await page.fill('[data-p="1"]', prix);
+  await page.click('#mo .mo-new [data-mof]');
+  await page.fill('#mof_l', 'Travaux en plus'); await page.fill('#mof_p', prix); await page.click('#mo [data-mofa="+"]');
+  await page.click('#mo .chp-x'); await expect(page.locator('#mo')).toHaveCount(0);
 };
 
 test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression', async ({ page }) => {
@@ -610,8 +611,11 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   await expect(page.locator('#mo .mo-m')).toHaveText(/soit 1\s000,00\s€ HT en moins ou en plus/);
   await expect(page.locator('#mo [data-moi]')).toHaveText(['− Déduire', '+ Ajouter']);
   await expect(page.locator('#mo .mo-rec')).toContainText('Plus-values');
-  await page.click('#mo [data-mox="moins"]');
-  await page.fill('[data-n="2"]', 'En moins : peinture'); await page.fill('[data-p="2"]', '100');
+  await page.click('#mo [data-mof="n:Supplément"]');
+  await page.fill('#mof_l', 'peinture'); await page.fill('#mof_p', '100'); await page.click('#mo [data-mofa="-"]');
+  await page.click('#mo .chp-x');
+  await expect(page.locator('#lines_c')).toBeHidden(); await expect(page.locator('#tot_c')).toBeHidden();
+  await expect(page.locator('#av_rec')).toContainText('peinture');
   await expect(page.locator('#sheet')).toContainText(/Nouveau montant des travaux : 1\s200,00/);
   await expect(page.locator('#sheet')).toContainText('Suite à la facture n° F-2026-001');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });

@@ -137,13 +137,13 @@ function resteMo(M){var r={};Object.keys(M.idx).forEach(function(k){r[k]=M.idx[k
 function deduireMo(lotNom,it,qte,plus){if(!(qte>0))return;var nom=(plus?"Plus-value — ":"Moins-value — ")+lotNom,i=L.findIndex(function(l){return l.t&&l.l==nom});if(i<0){L.push({t:true,l:nom,u:"",q:0,p:0});i=L.length-1}
  var j=i+1,fin=finDe(i);for(;j<fin;j++)if(cleMo(L[j].l,L[j].p)==it.k&&(plus?L[j].q>0:L[j].q<0))break;
  if(j<fin)L[j].q=rd(L[j].q+(plus?qte:-qte));else L.splice(fin,0,{l:(plus?"En plus : ":"En moins : ")+it.l,u:it.u,p:it.p,q:plus?qte:-qte});DEST=L[i];lines()}
-var MOINS=null,MOPLUS=false;
+var MOINS=null,MOPLUS=false,MOF=null;
 function ligneLibrePM(plus){ajoutDest({l:plus?"En plus : ":"En moins : ",u:"u",p:0,q:plus?1:-1},function(j){var n=document.querySelector('#lines [data-n="'+j+'"]');if(n){n.focus();var v=n.value.length;n.setSelectionRange(v,v)}})}
 async function ouvrirMoins(plus,auto){plus=plus===true;var c=CUR||{},M=null;
  try{if(c.avDe&&typeof SB!="undefined"){var q=await Promise.all([SB.from("documents").select("id,numero,lignes_document("+LCOLS+")").eq("id",c.avDe).maybeSingle(),
   SB.from("documents").select("id,avenant_numero,statut,lignes_document("+LCOLS+")").eq("avenant_de",c.avDe).neq("statut","refuse").order("avenant_numero")]);
   if(q[0].data){var avs=(q[1].data||[]).filter(function(a){return a.id!=c.id&&(!c.avN||a.avenant_numero<c.avN)});M=marcheMoins(q[0].data,avs);if(!M.lots.length)M=null}}}catch(x){M=null}
- if(!M){if(!auto)ligneLibrePM(plus);return}
+ if(!M)M={lots:[],idx:{},moins:[]};MOF=null;
  MOINS=M;MOPLUS=plus;var w=document.createElement("div");w.className="chp";w.id="mo";document.body.appendChild(w);rendreMoins();
  var fin=function(){w.remove();document.removeEventListener("keydown",ech);MOINS=null},ech=function(e){if(e.key=="Escape")fin()};document.addEventListener("keydown",ech);
  w.onclick=function(e){var t=e.target.closest("button,a")||e.target,d=t.dataset;
@@ -151,7 +151,10 @@ async function ouvrirMoins(plus,auto){plus=plus===true;var c=CUR||{},M=null;
   if(d.mol!=null){var lot=MOINS.lots[+d.mol],r2=resteMo(MOINS),n=0;lot.items.forEach(function(it){if(r2[it.k]>0){deduireMo(lot.nom,it,r2[it.k],false);n++}});if(n)toastDev("Lot retiré : "+lot.nom);rendreMoins();return}
   if(d.mox!=null){fin();ligneLibrePM(d.mox=="plus");return}
   if(d.mopk!=null){var c=C[+d.mopk];ajoutPV(d.mopl,{l:c[1],u:c[2],p:+c[3],q:1});toastDev("Plus-value : "+c[1]);rendreMoins();return}
-  if(d.mof!=null){var jf=ajoutPV(d.mof,{l:"",u:"u",p:0,q:1});fin();focusLigne(jf);return}
+  if(d.mof!=null){MOF=MOF==d.mof?null:d.mof;rendreMoins();var fl=$("mof_l");if(fl)fl.focus();return}
+  if(d.mofa!=null&&MOF){var lb=$("mof_l").value.trim(),qq=+String($("mof_q").value).replace(",","."),pp=+String($("mof_p").value).replace(",","."),uu=$("mof_u").value.trim()||"u";
+   if(!lb){$("mof_l").focus();return}if(!(qq>0)){$("mof_q").focus();return}if(!(pp>=0)||$("mof_p").value===""){$("mof_p").focus();return}
+   if(d.mofa=="+")ajoutPV(MOF,{l:lb,u:uu,p:pp,q:qq});else moinsLibre(MOF,{l:"En moins : "+lb,u:uu,p:pp,q:-qq});toastDev((d.mofa=="+"?"Plus-value : ":"Moins-value : ")+lb);MOF=null;rendreMoins();return}
   if(d.monl!=null||d.mols!=null){var nm=(d.mols!=null?d.mols:(($("mo_ln")||{}).value||"")).trim();if(!nm){var ln=$("mo_ln");if(ln)ln.focus();return}var dj=MOINS.lots.filter(function(x){return sansAcc(x.nom)==sansAcc(nm)})[0];if(dj){toastDev("« "+dj.nom+" » est déjà dans le devis : ajoutez vos prestations dans ce lot");var qd=w.querySelector('[data-mos="m:'+dj.nom.replace(/"/g,'\\\\"')+'"]');if(qd){qd.scrollIntoView({block:"center"});qd.focus()}return}if(!titrePV("n:"+nm))creerLot(nm);toastDev("Nouveau lot : "+nm);rendreMoins();var q2=w.querySelector('[data-mos="n:'+nm.replace(/"/g,'\\"')+'"]');if(q2)q2.focus();return}
   if(t==w||t.closest(".chp-x"))fin()}}
 function rendreMoins(){var w=$("mo");if(!w||!MOINS)return;var r=resteMo(MOINS),all=[],h="",pl=true,sy=(w.querySelector(".mo-b")||{}).scrollTop||0;
@@ -170,7 +173,7 @@ function rendreMoins(){var w=$("mo");if(!w||!MOINS)return;var r=resteMo(MOINS),a
   var sg=sugLots().filter(function(n){return noms.indexOf(sansAcc(n))<0});
   nl='<div class="mo-lot mo-nl"><div class="mo-lt"><b>+ Nouveau lot<small>Un lot qui n’était pas dans le devis : il s’ajoute juste en dessous</small></b></div><div class="lotsb-s">'+sg.map(function(n){return'<button type="button" class="lot-s" data-mols="'+esc(n)+'">'+esc(n)+'</button>'}).join("")+'</div><div class="lot-m"><input id="mo_ln" placeholder="Autre lot (ex. Peinture)" aria-label="Nom du nouveau lot"><button type="button" class="btn sm" data-monl="1">Créer</button></div></div>';h=nl+hn+h}
  var pm=totauxPM();
- w.innerHTML='<div class="chp-b mo-b" role="dialog" aria-modal="true" aria-labelledby="mo_t"><div class="mo-h"><p class="chp-t" id="mo_t">Avenant : plus et moins-values</p><div class="mo-rec" id="mo_rec"><span>Plus-values <b>+'+eur(pm[0])+' HT</b></span><span>Moins-values <b>'+(pm[1]?'−':'')+eur(-pm[1])+' HT</b></span><span>Cet avenant <b>'+eur(rd(pm[0]+pm[1]))+' HT</b></span></div></div><p class="note chp-n">Dans cette même feuille : « − Déduire » retire des travaux du marché, « + Ajouter » en ajoute au même prix ; nouveau lot tout en haut, nouvelles prestations sous chaque lot.</p>'+h+'<div class="mo-x2"><button type="button" class="p-free" data-mox="plus">+ Autre travail en plus (à écrire)</button><button type="button" class="p-free" data-mox="moins">− Autre travail en moins (à écrire)</button></div><button type="button" class="chp-x">Terminé</button></div>';
+ w.innerHTML='<div class="chp-b mo-b" role="dialog" aria-modal="true" aria-labelledby="mo_t"><div class="mo-h"><p class="chp-t" id="mo_t">Avenant : plus et moins-values</p><div class="mo-rec" id="mo_rec"><span>Plus-values <b>+'+eur(pm[0])+' HT</b></span><span>Moins-values <b>'+(pm[1]?'−':'')+eur(-pm[1])+' HT</b></span><span>Cet avenant <b>'+eur(rd(pm[0]+pm[1]))+' HT</b></span></div></div><p class="note chp-n">Dans cette même feuille : « − Déduire » retire des travaux du marché, « + Ajouter » en ajoute au même prix ; nouveau lot tout en haut ; sous chaque lot, nouvelle prestation du catalogue ou prestation libre.</p>'+h+'<button type="button" class="chp-x">Terminé</button></div>';
  var bx=w.querySelector(".mo-b");if(bx)bx.scrollTop=sy;
  w.oninput=function(e){var dq=e.target.dataset.mos;if(dq!=null){e.target.nextElementSibling.innerHTML=resPV(dq,e.target.value);return}var i=e.target.dataset.moq;if(i==null)return;var v=+String(e.target.value).replace(",",".")||0;$("mom"+i).textContent=montantMo(MOINS.all[+i],v)}}
 // Montant de la quantité tapée : « soit 28,00 € HT en moins ou en plus » ; totaux de l'avenant (plus-values, moins-values) en HT
@@ -190,4 +193,13 @@ function resPV(cle,q){var w=sansAcc(q).split(/\s+/).filter(Boolean),h="",n=0;if(
  return h||(w.length?'<p class="note">Aucune prestation trouvée. Utilisez « Prestation libre ».</p>':"")}
 function zonePV(cle){var i=titrePV(cle)-1,h="";if(i>-1){var ls=L.slice(i+1,finDe(i)).filter(function(l){return!RX_PM.test(l.l||"")&&l.q>0});
   if(ls.length)h+='<div class="mo-aj"><small>Nouvelles prestations ajoutées :</small>'+ls.map(function(l){return'<div><span>'+esc(l.l||"(à écrire)")+'</span><b>'+pctF(l.q)+' '+esc(l.u)+' · +'+eur(rd(l.q*l.p))+' HT</b></div>'}).join("")+'</div>'}
- return h+'<div class="p-add mo-add"><input class="p-q" data-mos="'+esc(cle)+'" placeholder="🔍 Nouvelle prestation…" aria-label="Chercher une nouvelle prestation pour '+esc(cle.slice(2))+'"><div class="p-res"></div><button type="button" class="p-free" data-mof="'+esc(cle)+'">+ Prestation libre dans ce lot</button></div>'}
+ return h+'<div class="p-add mo-add"><input class="p-q" data-mos="'+esc(cle)+'" placeholder="🔍 Nouvelle prestation…" aria-label="Chercher une nouvelle prestation pour '+esc(cle.slice(2))+'"><div class="p-res"></div><button type="button" class="p-free" data-mof="'+esc(cle)+'">'+(MOF==cle?'Fermer la prestation libre':'+ Prestation libre dans ce lot (en plus ou en moins)')+'</button>'+(MOF==cle?formLibre():'')+'</div>'}
+function formLibre(){return'<div class="mo-lf"><label for="mof_l">Désignation</label><input id="mof_l" placeholder="Ex. : Reprise d’enduit"><div class="row"><div><label for="mof_q">Quantité</label><input id="mof_q" type="number" min="0" step="any" value="1"></div><div><label for="mof_u">Unité</label><input id="mof_u" value="u"></div><div><label for="mof_p">Prix HT</label><input id="mof_p" type="number" min="0" step="any" placeholder="0"></div></div><div class="row"><button type="button" class="btn sm" data-mofa="+">+ En plus</button><button type="button" class="btn o sm" data-mofa="-">− En moins</button></div></div>'}
+// Travail en moins écrit à la main : lot « Moins-value — <lot du devis> » ou le nouveau lot lui-même
+function moinsLibre(cle,o){var nom=cle.slice(0,2)=="m:"?"Moins-value — "+cle.slice(2):cle.slice(2),k=sansAcc(nom),i=L.findIndex(function(l){return l.t&&sansAcc((l.l||"").trim())==k});if(i<0)i=creerLot(nom);var j=finDe(i);L.splice(j,0,o);DEST=L[i];lines();return j}
+// Avenant (choix de l'utilisateur, 20/12/2026) : l'éditeur ne montre ni lignes ni totaux (`body.av-ed`, le devis rappelle tout) ;
+// carte `#av_rec` : récapitulatif des plus / moins-values par lot et bouton `#mo_go` qui rouvre la feuille.
+function recapAvenant(){var b=$("av_r");if(!b)return;var pm=totauxPM(),h="",cur=null,its=[];
+ L.forEach(function(l){if(l.t){cur=(l.l||"").trim()||"Lot";return}if(!(+l.q)&&!(+l.p))return;its.push('<div class="av-li"><span>'+(cur?'<small>'+esc(cur)+'</small>':'')+esc(String(l.l||"(à écrire)").replace(RX_PM,""))+' · '+pctF(Math.abs(l.q))+' '+esc(l.u)+'</span><b class="'+(l.q*l.p<0?'mo-n':'mo-p')+'">'+(l.q*l.p<0?'−':'+')+eur(Math.abs(rd(l.q*l.p)))+'</b></div>')});
+ h='<div class="mo-rec"><span>Plus-values <b>+'+eur(pm[0])+' HT</b></span><span>Moins-values <b>'+(pm[1]?'−':'')+eur(-pm[1])+' HT</b></span><span>Cet avenant <b>'+eur(rd(pm[0]+pm[1]))+' HT</b></span></div>'+(its.length?its.join(""):'<p class="note">Rien pour l’instant : touchez « ± Plus-value / moins-value ».</p>');
+ b.innerHTML=h}

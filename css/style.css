@@ -489,3 +489,11 @@ body.demo #sheet::after,body.demo .a4-in::after{content:"EXEMPLE";position:absol
 .mo-h .mo-rec{margin:0}
 .mo-h{padding:12px 18px 8px}.mo-h .chp-t{margin:0 0 6px;font-size:18px}.mo-h .mo-rec{padding:6px 8px;gap:2px 10px;font-size:12.5px}
 #mo_go[hidden]{display:none!important}
+/* Éditeur d'un avenant : ni lignes ni totaux, seulement le récapitulatif (20/12/2026) */
+#av_rec{display:none}body.av-ed #av_rec{display:block}body.av-ed #av_rec.es-off{display:none}
+body.av-ed #lines_c,body.av-ed #tot_c{display:none!important}
+#av_rec .row{justify-content:center}#av_rec .btn{flex:0 1 auto}
+.av-li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:14px}.av-li small{display:block;color:var(--mu);font-size:12px}
+.av-li b{white-space:nowrap}.av-li .mo-p{color:var(--ac)}.av-li .mo-n{color:#b3412e}
+.mo-lf{margin-top:8px;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}.mo-lf .row{margin-top:6px}.mo-lf .row .btn{flex:1}
+.av-li{line-height:1.35}#av_rec .row{margin-top:12px}#av_rec .mo-rec{margin-bottom:6px}
