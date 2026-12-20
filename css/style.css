@@ -488,3 +488,4 @@ body.demo #sheet::after,body.demo .a4-in::after{content:"EXEMPLE";position:absol
 .chp-b.mo-b{padding-top:0}.mo-h{position:sticky;top:0;z-index:2;background:var(--card);margin:0 -18px 12px;padding:16px 18px 10px;border-bottom:1px solid var(--bd)}
 .mo-h .mo-rec{margin:0}
 .mo-h{padding:12px 18px 8px}.mo-h .chp-t{margin:0 0 6px;font-size:18px}.mo-h .mo-rec{padding:6px 8px;gap:2px 10px;font-size:12.5px}
+#mo_go[hidden]{display:none!important}

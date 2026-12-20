@@ -152,7 +152,7 @@ async function ouvrirMoins(plus,auto){plus=plus===true;var c=CUR||{},M=null;
   if(d.mox!=null){fin();ligneLibrePM(d.mox=="plus");return}
   if(d.mopk!=null){var c=C[+d.mopk];ajoutPV(d.mopl,{l:c[1],u:c[2],p:+c[3],q:1});toastDev("Plus-value : "+c[1]);rendreMoins();return}
   if(d.mof!=null){var jf=ajoutPV(d.mof,{l:"",u:"u",p:0,q:1});fin();focusLigne(jf);return}
-  if(d.monl!=null||d.mols!=null){var nm=(d.mols!=null?d.mols:(($("mo_ln")||{}).value||"")).trim();if(!nm){var ln=$("mo_ln");if(ln)ln.focus();return}if(!titrePV("n:"+nm))creerLot(nm);toastDev("Nouveau lot : "+nm);rendreMoins();var q2=w.querySelector('[data-mos="n:'+nm.replace(/"/g,'\\"')+'"]');if(q2)q2.focus();return}
+  if(d.monl!=null||d.mols!=null){var nm=(d.mols!=null?d.mols:(($("mo_ln")||{}).value||"")).trim();if(!nm){var ln=$("mo_ln");if(ln)ln.focus();return}var dj=MOINS.lots.filter(function(x){return sansAcc(x.nom)==sansAcc(nm)})[0];if(dj){toastDev("« "+dj.nom+" » est déjà dans le devis : ajoutez vos prestations dans ce lot");var qd=w.querySelector('[data-mos="m:'+dj.nom.replace(/"/g,'\\\\"')+'"]');if(qd){qd.scrollIntoView({block:"center"});qd.focus()}return}if(!titrePV("n:"+nm))creerLot(nm);toastDev("Nouveau lot : "+nm);rendreMoins();var q2=w.querySelector('[data-mos="n:'+nm.replace(/"/g,'\\"')+'"]');if(q2)q2.focus();return}
   if(t==w||t.closest(".chp-x"))fin()}}
 function rendreMoins(){var w=$("mo");if(!w||!MOINS)return;var r=resteMo(MOINS),all=[],h="",pl=true,sy=(w.querySelector(".mo-b")||{}).scrollTop||0;
  MOINS.lots.forEach(function(lot,li){var its=lot.items;
@@ -177,6 +177,7 @@ function rendreMoins(){var w=$("mo");if(!w||!MOINS)return;var r=resteMo(MOINS),a
 function montantMo(it,v){var m=rd((+v||0)*it.p);return"soit "+eur(m)+" HT en moins ou en plus"}
 function totauxPM(){var a=0,b=0;L.forEach(function(l){if(l.t)return;var m=rd(l.q*l.p);if(m>0)a=rd(a+m);else b=rd(b+m)});return[a,b]}
 $("moins").onclick=function(){ouvrirMoins(false)};
+$("mo_go").onclick=function(){ouvrirMoins(false)};
 // Plus-value : prestations NOUVELLES (demande de l'utilisateur, 20/12/2026). Dans chaque lot du marché, recherche dans le catalogue
 // (`[data-mos]`, `resPV`) ou prestation libre (`[data-mof]`) → ligne SANS préfixe dans le lot « Plus-value — <lot> » ; lots nouveaux
 // (absents du devis) : « + Nouveau lot » (`data-mols` / `#mo_ln` + `data-monl`), lot au nom simple, avec la même recherche.

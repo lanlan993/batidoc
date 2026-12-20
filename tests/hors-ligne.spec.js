@@ -546,11 +546,11 @@ test('avenant : en-tête, travaux en moins (quantité négative), nouveau montan
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
-  await expect(page.locator('#moins')).toBeHidden();
+  await expect(page.locator('#mo_go')).toBeHidden();
   await page.evaluate(() => { CUR = { type: 'devis', avDe: 'x', avN: 2, avNum: 'D-2026-001', avDate: '2026-12-01T12:00:00', avBase: 1000, avPrev: 200, avF: 'f', avFNum: 'F-2026-004' }; $('aco').value = 0; L = [{ t: true, l: 'Plomberie', u: '', q: 0, p: 0 }, { l: 'Prise en plus', u: 'u', q: 2, p: 100 }]; lines(); emR(); });
-  await expect(page.locator('#moins')).toBeVisible();
+  await expect(page.locator('#mo_go')).toBeVisible(); await expect(page.locator('#cat_c')).toBeHidden(); await expect(page.locator('#doc_c')).toBeHidden();
   await expect(page.locator('#type_i')).toBeHidden();
-  await page.click('#moins');
+  await page.click('#mo_go');
   await expect(page.locator('[data-q="2"]')).toHaveValue('-1');
   await page.fill('[data-n="2"]', 'En moins : faïence'); await page.fill('[data-p="2"]', '50');
   await expect(page.locator('#lt2')).toHaveValue(/-50,00/);
@@ -564,7 +564,7 @@ test('avenant : en-tête, travaux en moins (quantité négative), nouveau montan
   await expect(sh).not.toContainText('Acompte à la commande');
   // Nouveau document : plus d'avenant
   await page.click('#nw');
-  await expect(page.locator('#moins')).toBeHidden();
+  await expect(page.locator('#mo_go')).toBeHidden(); await expect(page.locator('#cat_c')).toBeVisible();
   await expect(sh.locator('h3')).toContainText('DEVIS');
   await expect(page.locator('#type_i')).toBeAttached();
 });
@@ -886,7 +886,7 @@ test('avenant : pas de prestation ni de travaux en moins sans lot ; lots de l’
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
   await page.evaluate(() => { CUR = { type: 'devis', avDe: 'x', avN: 1, avNum: 'D-2026-001', avDate: '2026-12-01T12:00:00', avBase: 1000, avPrev: 0, avF: 'f', avFNum: 'F-2026-001' }; $('aco').value = 0; L = []; lines(); emR(); });
-  await page.click('#moins');
+  await page.click('#mo_go');
   await expect(page.locator('.chp-t')).toHaveText('Créez d’abord un lot');
   await page.locator('.chp [data-lot]', { hasText: 'Démolition' }).click();
   expect(await page.evaluate(() => L.map(l => [!!l.t, l.l, l.q]))).toEqual([[true, 'Démolition', 0], [false, 'En moins : ', -1]]);

@@ -93,6 +93,13 @@ test.afterEach(async () => {
 
 // Un devis demande au moins un lot avant toute prestation (choix de l'utilisateur, 20/12/2026)
 const unLot = async (p, nom = 'Travaux') => { await p.fill('#lot_n', nom); await p.click('#part'); };
+// Prestation libre dans un nouveau lot (« Supplément »), depuis la feuille plus / moins-value de l'avenant
+const pvLibre = async (page, prix, lot = 'Supplément') => {
+  if (!(await page.locator('#mo').count())) await page.click('#mo_go');
+  await page.fill('#mo_ln', lot); await page.click('#mo [data-monl]');
+  await page.click('#mo .mo-new [data-mof]'); await expect(page.locator('#mo')).toHaveCount(0);
+  await page.fill('[data-p="1"]', prix);
+};
 
 test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression', async ({ page }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
@@ -569,8 +576,9 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
     // La feuille plus / moins-value s'ouvre directement, en-tête figé ; on la ferme pour la suite du test
     await expect(page.locator('#mo .mo-h')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('#mo .mo-h')).toHaveCSS('position', 'sticky');
-    await page.click('#mo .chp-x');
-    await expect(page.locator('#moins')).toBeVisible();
+    // Avenant : ni la carte « Tâches » ni le catalogue, seulement la feuille plus / moins-value
+    await expect(page.locator('#cat_c')).toBeHidden(); await expect(page.locator('#doc_c')).toBeHidden();
+    await expect(page.locator('#mo_go')).toBeAttached();
     await expect(page.locator('#type_i')).toBeHidden();
   };
   // Devis 1 000 € HT : plus de bouton d'avenant dans le devis
@@ -591,9 +599,9 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   // Avenant n° 1 : + 300 € et - 100 €
   await avenant(1, 'F-2026-001');
   await expect(page.locator('#lines .line')).toHaveCount(0);
-  await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '300');
+  await pvLibre(page, '300');
   // « − Travaux en moins » : les prestations du devis sont proposées ; ici, un autre travail en moins écrit à la main
-  await page.click('#moins');
+  await page.click('#mo_go');
   await expect(page.locator('#mo .mo-it')).toHaveCount(1);
   await expect(page.locator('#mo .mo-lot:not(.mo-nl):not(.mo-new) .mo-lt')).toContainText('Travaux');
   await expect(page.locator('#mo .mo-lot').first()).toHaveClass(/mo-nl/);
@@ -631,7 +639,7 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   // Situation n° 1 : les lignes de l'avenant s'ajoutent sous « Avenant n° 1 »
   await page.click('[data-sv="situation"]');
   await expect(page.locator('#sv_si .si-l')).toHaveCount(3);
-  await expect(page.locator('#sv_si .si-t')).toHaveText(['Travaux', 'Avenant n° 1 — Travaux']);
+  await expect(page.locator('#sv_si .si-t')).toHaveText(['Travaux', 'Avenant n° 1 — Supplément']);
   await page.fill('#si_c1', '50'); await page.fill('#si_c3', '100'); await page.fill('#si_m4', '100');
   await expect(page.locator('#si_c4')).toHaveValue('100');
   await page.click('[data-sv="situation_ok"]');
@@ -654,7 +662,7 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   await expect(page.locator('#dv_t')).toHaveText('Facture de solde F-2026-003', { timeout: 15_000 });
   // Avenant n° 2 depuis la facture de solde, puis « Facturer l'avenant » dans la facture
   await avenant(2, 'F-2026-003');
-  await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '80');
+  await pvLibre(page, '80');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await expect(page.locator('#num')).toHaveValue('D-2026-001-A2');
   await page.click('#ed_x');
@@ -765,8 +773,8 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   await voir('Devis D-2026-001');
   await page.click('[data-sv="avenant"]');
   await expect(page.locator('#ed_t')).toHaveText('Avenant n° 1 au devis D-2026-001');
-  await expect(page.locator('#mo')).toBeVisible({ timeout: 15_000 }); await page.click('#mo .chp-x');
-  await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '50');
+  await expect(page.locator('#mo')).toBeVisible({ timeout: 15_000 });
+  await pvLibre(page, '50');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await expect(page.locator('#num')).toHaveValue('D-2026-001-A1');
   await page.click('#ed_x');
