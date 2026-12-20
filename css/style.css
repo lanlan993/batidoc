@@ -473,3 +473,6 @@ body.demo #sheet::after,body.demo .a4-in::after{content:"EXEMPLE";position:absol
 .mo-d{flex:1 1 180px;min-width:0}.mo-d span{display:block;font-weight:600}.mo-d small{color:var(--mu)}
 .mo-a{display:flex;gap:6px;align-items:center}.mo-a input{width:90px;margin:0}
 .mo-seg{margin:10px auto 6px;max-width:360px}
+.mo-lt b small{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:400;font-size:13px;color:var(--mu)}
+.mo-px{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;font-size:13px;color:var(--mu)}.mo-px b{color:var(--tx);font-weight:600}
+.mo-a{flex-wrap:wrap;justify-content:flex-end}.mo-m{flex-basis:100%;text-align:right;font-size:13px;font-weight:600;color:var(--ac)}

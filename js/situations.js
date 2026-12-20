@@ -154,11 +154,17 @@ async function ouvrirMoins(plus){plus=plus===true;var c=CUR||{},M=null;
   if(t==w||t.closest(".chp-x"))fin()}}
 function rendreMoins(){var w=$("mo");if(!w||!MOINS)return;var r=resteMo(MOINS),all=[],h="",pl=MOPLUS;
  MOINS.lots.forEach(function(lot,li){var its=lot.items.filter(function(it){return pl||r[it.k]>0});if(!its.length)return;
-  h+='<div class="mo-lot"><div class="mo-lt"><b>'+esc(lot.nom)+'</b>'+(pl?'':'<button type="button" class="btn o sm" data-mol="'+li+'">Retirer tout le lot</button>')+'</div>';
-  its.forEach(function(it){var i=all.length;all.push(it);h+='<div class="mo-it"><div class="mo-d"><span>'+esc(it.l)+'</span><small>Au marché : '+pctF(r[it.k])+' '+esc(it.u)+' × '+eur(it.p)+'</small></div><div class="mo-a"><input id="moq'+i+'" type="number" min="0"'+(pl?'':' max="'+r[it.k]+'"')+' step="any" value="'+(pl?1:r[it.k])+'" aria-label="Quantité '+(pl?'à ajouter à ':'à déduire de ')+esc(it.l)+'"><button type="button" class="btn sm" data-moi="'+i+'">'+(pl?'+ Ajouter':'− Déduire')+'</button></div></div>'});
+  var tl=its.reduce(function(a,it){return rd(a+rd(r[it.k]*it.p))},0);
+  h+='<div class="mo-lot"><div class="mo-lt"><b>'+esc(lot.nom)+'<small>Total du lot au marché : '+eur(tl)+' HT</small></b>'+(pl?'':'<button type="button" class="btn o sm" data-mol="'+li+'">Retirer tout le lot</button>')+'</div>';
+  its.forEach(function(it){var i=all.length,v=pl?1:r[it.k];all.push(it);
+   h+='<div class="mo-it"><div class="mo-d"><span>'+esc(it.l)+'</span><div class="mo-px"><span>Prix unitaire <b>'+eur(it.p)+'</b> HT / '+esc(it.u)+'</span><span>Au marché <b>'+pctF(r[it.k])+' '+esc(it.u)+'</b></span><span>Total <b>'+eur(rd(r[it.k]*it.p))+'</b> HT</span></div></div>'
+    +'<div class="mo-a"><input id="moq'+i+'" data-moq="'+i+'" type="number" min="0"'+(pl?'':' max="'+r[it.k]+'"')+' step="any" value="'+v+'" aria-label="Quantité '+(pl?'à ajouter à ':'à déduire de ')+esc(it.l)+'"><button type="button" class="btn sm" data-moi="'+i+'">'+(pl?'+ Ajouter':'− Déduire')+'</button><small class="mo-m" id="mom'+i+'">'+montantMo(it,v,pl)+'</small></div></div>'});
   h+='</div>'});
  MOINS.all=all;
  w.innerHTML='<div class="chp-b mo-b" role="dialog" aria-modal="true" aria-labelledby="mo_t"><p class="chp-t" id="mo_t">Avenant : plus ou moins-value</p><div class="cx-seg mo-seg" role="tablist"><a href="#" role="tab" data-mom="moins" class="'+(pl?'':'on')+'" aria-selected="'+!pl+'">− Moins-value</a><a href="#" role="tab" data-mom="plus" class="'+(pl?'on':'')+'" aria-selected="'+pl+'">+ Plus-value</a></div><p class="note chp-n">'+(pl?'Travaux en plus sur une prestation du marché : indiquez la quantité à ajouter, au même prix. Pour une prestation nouvelle, fermez et prenez-la dans le catalogue.':'Travaux en moins : indiquez la quantité à déduire, ou retirez une prestation ou un lot entier.')+'</p>'+(h||'<p class="note">Tout le marché est déjà déduit.</p>')+'<button type="button" class="p-free" data-mox="1">'+(pl?'+ Autre travail en plus (à écrire)':'+ Autre travail en moins (à écrire)')+'</button><button type="button" class="chp-x">Terminé</button></div>';
- w.querySelectorAll("[data-mom]").forEach(function(a){a.onclick=function(ev){ev.preventDefault()}})}
+ w.querySelectorAll("[data-mom]").forEach(function(a){a.onclick=function(ev){ev.preventDefault()}});
+ w.oninput=function(e){var i=e.target.dataset.moq;if(i==null)return;var v=+String(e.target.value).replace(",",".")||0;$("mom"+i).textContent=montantMo(MOINS.all[+i],v,MOPLUS)}}
+// Montant de la quantité tapée : « soit −28,00 € HT » (moins-value) ou « soit +28,00 € HT » (plus-value)
+function montantMo(it,v,pl){var m=rd((+v||0)*it.p);return"soit "+(pl?"+":"−")+eur(m)+" HT"}
 $("moins").onclick=function(){ouvrirMoins(false)};
 $("plusv").onclick=function(){ouvrirMoins(true)};

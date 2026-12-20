@@ -592,7 +592,9 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   await page.click('#moins');
   await expect(page.locator('#mo .mo-it')).toHaveCount(1);
   await expect(page.locator('#mo .mo-lt')).toContainText('Travaux');
-  await expect(page.locator('#mo .mo-it')).toContainText('Au marché : 1 u');
+  await expect(page.locator('#mo .mo-it')).toContainText('Au marché 1 u');
+  await expect(page.locator('#mo .mo-it')).toContainText(/Prix unitaire 1\s000,00\s€ HT/);
+  await expect(page.locator('#mo .mo-m')).toHaveText(/soit −1\s000,00\s€ HT/);
   await page.click('#mo [data-mom="plus"]'); await expect(page.locator('#mo [data-moi]')).toHaveText('+ Ajouter');
   await page.click('#mo [data-mom="moins"]');
   await page.click('#mo [data-mox]');
