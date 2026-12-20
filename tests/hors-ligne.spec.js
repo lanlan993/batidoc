@@ -809,3 +809,18 @@ test('référencement Google : description, adresse officielle, image de partage
   expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://kazdom.fr/sitemap.xml');
   expect(await (await request.get('/sitemap.xml')).text()).toContain('<loc>https://kazdom.fr/</loc>');
 });
+
+test('parties numérotées : ajouter une prestation ou une ligne libre directement dans une partie', async ({ page }) => {
+  await page.goto('/#demo');
+  await expect(page.locator('#lines .p-num')).toHaveText(['1', '2', '3']);
+  await expect(page.locator('#lines [data-pq]')).toHaveCount(3);
+  await page.locator('#lines [data-pq]').first().fill('location benne');
+  await expect(page.locator('#lines [data-pi]').first()).toContainText('Location de benne');
+  await page.locator('#lines [data-pi]').first().click();
+  expect(await page.evaluate(() => L[3].l)).toContain('Location de benne');
+  expect(await page.evaluate(() => L[4].t)).toBe(true);
+  await page.locator('#lines [data-pf]').first().click();
+  expect(await page.evaluate(() => [L[4].l, L[5].t])).toEqual(['Prestation', true]);
+  await expect(page.locator('#sheet')).toContainText('Location de benne');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

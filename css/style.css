@@ -424,3 +424,16 @@ body.demo #sheet::after,body.demo .a4-in::after{content:"EXEMPLE";position:absol
 #acc_tarifs{padding-top:40px}
 /* Ordinateur : la barre d'onglets collée en haut cache toute la largeur, pour que rien ne passe à moitié dessous */
 @media (min-width:700px){#es_tabs{box-shadow:0 0 0 100vw var(--bg),0 2px 10px rgba(0,0,0,.05);clip-path:inset(-12px -100vw -12px -100vw)}#es_tabs::before{display:none}}
+/* Parties du document : numéro, lignes rangées dessous, ajout direct dans la partie */
+.line.part{margin-top:14px;padding:12px 12px 10px;border:0;border-radius:14px 14px 0 0;background:var(--soft)}
+#lines>.line.part:first-child{margin-top:0}
+.p-num{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--ac);color:var(--act);font-weight:700;font-size:15px;flex:none}
+.line.part .t input{background:transparent;border-color:transparent;padding-left:6px}
+.line.part .t input:focus{background:var(--card);border-color:var(--ac)}
+.line.in{padding-left:12px;border-left:3px solid color-mix(in srgb,var(--ac) 35%,transparent)}
+.p-add{margin:0 0 6px;padding:10px 12px 12px;border-left:3px solid color-mix(in srgb,var(--ac) 35%,transparent);border-bottom:1px dashed var(--bd)}
+.p-add .p-q{width:100%}
+.p-res:not(:empty){margin-top:6px;border:1px solid var(--bd);border-radius:12px;max-height:300px;overflow:auto;background:var(--card)}
+.p-res .item{width:100%}
+.p-free{margin-top:8px;background:none;border:0;color:var(--ac);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:4px 0}
+@media (max-width:520px){.line.part .t>input{flex:1 1 calc(100% - 40px)}}
