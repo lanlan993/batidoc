@@ -729,3 +729,39 @@ test('cases toutes de la même hauteur ; TVA, remise et acompte repliés avec le
   await expect(page.locator('#tva')).toBeHidden();
   await expect(page.locator('#ttc')).toBeVisible();
 });
+
+test('démonstration sans compte : devis d’exemple, rien n’est enregistré, tout est vidé en quittant', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => localStorage.setItem('bd_p', JSON.stringify({ nom: 'Mon entreprise à moi' })));
+  await page.reload(); await page.waitForLoadState('networkidle');
+  await expect(page.locator('#h_demo')).toBeVisible();
+  await page.click('#h_demo');
+  await expect(page).toHaveURL(/#demo$/);
+  await expect(page.locator('#v-espace')).toBeVisible();
+  await expect(page.locator('#v-accueil')).toBeHidden();
+  await expect(page.locator('#demo_b')).toContainText('Essayez un devis, sans compte');
+  await expect(page.locator('#es_tabs')).toBeHidden();
+  await expect(page.locator('#cli')).toHaveValue('M. et Mme Exemple');
+  expect(await page.evaluate(() => [L.length, L.filter(l => l.t).length])).toEqual([10, 3]); // 3 parties, 7 prestations
+  await expect(page.locator('#sheet')).toContainText('Receveur et paroi de douche');
+  await expect(page.locator('#sheet')).toContainText('Votre entreprise');
+  await expect(page.locator('#bt')).toContainText('3 562,06');
+  // on peut modifier librement : ajouter une prestation du catalogue
+  await page.locator('#cat .item').first().click();
+  await expect(page.locator('#sheet')).toContainText('Récapitulatif');
+  // « Enregistrer » : explication, rien n'est gardé dans le téléphone
+  await page.click('#sv');
+  await expect(page.locator('#demo_fin')).toBeVisible();
+  await expect(page.locator('#demo_fin')).toContainText('rien n’est enregistré');
+  expect(await page.evaluate(() => [localStorage.getItem('bd_d'), JSON.parse(localStorage.getItem('bd_p')).nom])).toEqual([null, 'Mon entreprise à moi']);
+  await page.click('#demo_c');
+  await expect(page.locator('#demo_fin')).toBeHidden();
+  // quitter : éditeur vidé, informations de l'entreprise du téléphone remises
+  await page.click('#demo_b a[href="#accueil"]');
+  await expect(page.locator('#v-accueil')).toBeVisible();
+  expect(await page.evaluate(() => [$('cli').value, L.length, $('e_nom').value, document.body.classList.contains('demo')])).toEqual(['', 0, 'Mon entreprise à moi', false]);
+  // lien aussi depuis la page de connexion
+  await page.goto('/#connexion');
+  await expect(page.locator('#v-connexion a[href="#demo"]')).toBeVisible();
+});

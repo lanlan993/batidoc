@@ -368,3 +368,13 @@ details.plus .row>*{flex-basis:120px}
 #cli_m{color:var(--ac);font-weight:600;text-align:left!important;margin:4px 0}
 .cli-nf{border:1px solid var(--bd);border-radius:12px;padding:10px;margin:8px 0}
 .cl-ret{font-weight:600}
+/* Démonstration sans compte (#demo, 20/12/2026) */
+.h-cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+body.demo #es_tabs,body.demo #mq{display:none!important}
+.demo-b{border:2px solid var(--ac);background:var(--soft);text-align:center}
+.demo-b .eye{margin:0 0 4px;color:var(--ac);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.demo-b .row{justify-content:center}
+.demo-fin{margin-top:12px;padding:14px;border:2px solid var(--ac);border-radius:14px;background:var(--soft)}
+.demo-fin h3{margin:0 0 6px;text-align:center}.demo-fin ul{margin:6px 0 10px;padding-left:20px}.demo-fin .row{justify-content:center}
+body.demo #sheet,body.demo .a4-in{position:relative}
+body.demo #sheet::after,body.demo .a4-in::after{content:"EXEMPLE";position:absolute;top:38%;left:0;right:0;text-align:center;font:700 120px/1 Fraunces,Georgia,serif;color:rgba(196,98,58,.13);transform:rotate(-24deg);pointer-events:none}
