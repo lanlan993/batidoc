@@ -849,3 +849,12 @@ test('grand catalogue : à chaque prestation touchée, on choisit la partie', as
   expect(await page.evaluate(() => [L[8].l, L[9].t])).toEqual(['Prestation', true]);
   await expect(page.locator('#lines [data-n="8"]')).toBeFocused();
 });
+
+test('boutons du catalogue : « Ajouter un lot » puis « Ajouter une ligne libre dans un lot »', async ({ page }) => {
+  await page.goto('/#demo');
+  await expect(page.locator('#cat_c .row').last().locator('button:visible')).toHaveText(['+ Ajouter un lot', '+ Ajouter une ligne libre dans un lot']);
+  await page.click('#free');
+  await expect(page.locator('.chp-t')).toHaveText('Ajouter dans quel lot\u00a0?');
+  await page.click('.chp-x');
+  await expect(page.locator('#lines [data-pf]').first()).toHaveText('+ Ligne libre dans ce lot');
+});
