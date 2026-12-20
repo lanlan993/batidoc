@@ -588,7 +588,13 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   await avenant(1, 'F-2026-001');
   await expect(page.locator('#lines .line')).toHaveCount(0);
   await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '300');
-  await page.click('#moins'); await page.fill('[data-n="2"]', 'En moins : peinture'); await page.fill('[data-p="2"]', '100');
+  // « − Travaux en moins » : les prestations du devis sont proposées ; ici, un autre travail en moins écrit à la main
+  await page.click('#moins');
+  await expect(page.locator('#mo .mo-it')).toHaveCount(1);
+  await expect(page.locator('#mo .mo-lt')).toContainText('Travaux');
+  await expect(page.locator('#mo .mo-it')).toContainText('Reste 1 u');
+  await page.click('#mo [data-mox]');
+  await page.fill('[data-n="2"]', 'En moins : peinture'); await page.fill('[data-p="2"]', '100');
   await expect(page.locator('#sheet')).toContainText(/Nouveau montant des travaux : 1\s200,00/);
   await expect(page.locator('#sheet')).toContainText('Suite à la facture n° F-2026-001');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });

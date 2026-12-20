@@ -122,3 +122,37 @@ $("dv_suivi").onclick=async function(e){var k=e.target.dataset.sv;if(!k||!SV)ret
    L=s.base.map(function(l){if(l.t)return{t:true,l:l.l,u:"",q:0,p:0,av:l.av};var b=rd(l.q*l.p);return{l:l.l,u:l.u,q:l.q,p:l.p,a:100,df:rd(b*(l.a||0)/100),av:l.av}})});
   await factureDirecte("Facture de solde prête : tout est facturé à 100 %, acomptes déduits. Vérifiez-la, puis touchez « Émettre la facture ».");return}
 };
+// « − Travaux en moins » d'un avenant (demande de l'utilisateur, 20/12/2026) : on choisit dans le marché (devis + avenants
+// précédents non refusés) ce qu'on retire : quantité à déduire d'une prestation, prestation entière ou lot entier.
+// Les lignes négatives vont dans un lot « En moins — <lot> » de l'avenant. Sans marché lisible : ancienne ligne à écrire.
+function cleMo(l,p){return String(l).replace(/^En moins\s*:\s*/i,"").trim().toLowerCase()+"|"+rd(+p)}
+function marcheMoins(dv,avs){var lots=[],cur=null,idx={},moins=[];
+ var ajoute=function(ls,pre){cur=null;ls.forEach(function(l){if(l.t){cur={nom:(l.l||"").trim()||"Lot",items:[]};lots.push(cur);return}
+  if(l.q<0){moins.push(l);return}if(!cur){cur={nom:pre||"Travaux",items:[]};lots.push(cur)}var k=cleMo(l.l,l.p);var it=idx[k];if(it&&it.lot==cur){it.q=rd(it.q+l.q);return}if(it)k+="#"+lots.length;it={l:l.l,u:l.u,p:+l.p,q:+l.q,lot:cur,k:k};idx[k]=it;cur.items.push(it)})};
+ ajoute(lignesTriees(dv),"Devis "+(dv.numero||""));avs.forEach(function(a){ajoute(lignesAvenant(a),"Avenant n° "+a.avenant_numero)});
+ return{lots:lots.filter(function(x){return x.items.length}),idx:idx,moins:moins}}
+function resteMo(M){var r={};Object.keys(M.idx).forEach(function(k){r[k]=M.idx[k].q});M.moins.concat(L.filter(function(l){return!l.t&&l.q<0})).forEach(function(l){var k=cleMo(l.l,l.p);if(r[k]!=null)r[k]=rd(r[k]+(+l.q))});return r}
+function deduireMo(lotNom,it,qte){if(!(qte>0))return;var nom="En moins — "+lotNom,i=L.findIndex(function(l){return l.t&&l.l==nom});if(i<0){L.push({t:true,l:nom,u:"",q:0,p:0});i=L.length-1}
+ var j=i+1,fin=finDe(i);for(;j<fin;j++)if(cleMo(L[j].l,L[j].p)==it.k&&L[j].q<0)break;
+ if(j<fin)L[j].q=rd(L[j].q-qte);else L.splice(fin,0,{l:"En moins : "+it.l,u:it.u,p:it.p,q:-qte});DEST=L[i];lines()}
+var MOINS=null;
+async function ouvrirMoins(){var c=CUR||{},M=null;
+ try{if(c.avDe&&typeof SB!="undefined"){var q=await Promise.all([SB.from("documents").select("id,numero,lignes_document("+LCOLS+")").eq("id",c.avDe).maybeSingle(),
+  SB.from("documents").select("id,avenant_numero,statut,lignes_document("+LCOLS+")").eq("avenant_de",c.avDe).neq("statut","refuse").order("avenant_numero")]);
+  if(q[0].data){var avs=(q[1].data||[]).filter(function(a){return a.id!=c.id&&(!c.avN||a.avenant_numero<c.avN)});M=marcheMoins(q[0].data,avs);if(!M.lots.some(function(x){return x.items.length}))M=null}}}catch(x){M=null}
+ if(!M){ajoutDest({l:"En moins : ",u:"u",p:0,q:-1},function(j){var n=document.querySelector('#lines [data-n="'+j+'"]');if(n){n.focus();var v=n.value.length;n.setSelectionRange(v,v)}});return}
+ MOINS=M;var w=document.createElement("div");w.className="chp";w.id="mo";document.body.appendChild(w);rendreMoins();
+ var fin=function(){w.remove();document.removeEventListener("keydown",ech);MOINS=null},ech=function(e){if(e.key=="Escape")fin()};document.addEventListener("keydown",ech);
+ w.onclick=function(e){var t=e.target,d=t.dataset;
+  if(d.moi!=null){var it=MOINS.all[+d.moi],v=+String(($("moq"+d.moi)||{}).value||"").replace(",",".");var r=resteMo(MOINS)[it.k];if(!(v>0))return;deduireMo(it.lot.nom,it,Math.min(v,r));toastDev("Déduit : "+it.l);rendreMoins();return}
+  if(d.mol!=null){var lot=MOINS.lots[+d.mol],r2=resteMo(MOINS),n=0;lot.items.forEach(function(it){if(r2[it.k]>0){deduireMo(lot.nom,it,r2[it.k]);n++}});if(n)toastDev("Lot retiré : "+lot.nom);rendreMoins();return}
+  if(d.mox!=null){fin();ajoutDest({l:"En moins : ",u:"u",p:0,q:-1},function(j){var n2=document.querySelector('#lines [data-n="'+j+'"]');if(n2){n2.focus();var v2=n2.value.length;n2.setSelectionRange(v2,v2)}});return}
+  if(t==w||t.closest(".chp-x"))fin()}}
+function rendreMoins(){var w=$("mo");if(!w||!MOINS)return;var r=resteMo(MOINS),all=[],h="";
+ MOINS.lots.forEach(function(lot,li){var its=lot.items.filter(function(it){return r[it.k]>0});if(!its.length)return;
+  h+='<div class="mo-lot"><div class="mo-lt"><b>'+esc(lot.nom)+'</b><button type="button" class="btn o sm" data-mol="'+li+'">Retirer tout le lot</button></div>';
+  its.forEach(function(it){var i=all.length;all.push(it);h+='<div class="mo-it"><div class="mo-d"><span>'+esc(it.l)+'</span><small>Reste '+pctF(r[it.k])+' '+esc(it.u)+' × '+eur(it.p)+'</small></div><div class="mo-a"><input id="moq'+i+'" type="number" min="0" max="'+r[it.k]+'" step="any" value="'+r[it.k]+'" aria-label="Quantité à déduire de '+esc(it.l)+'"><button type="button" class="btn sm" data-moi="'+i+'">Déduire</button></div></div>'});
+  h+='</div>'});
+ MOINS.all=all;
+ w.innerHTML='<div class="chp-b mo-b" role="dialog" aria-modal="true" aria-labelledby="mo_t"><p class="chp-t" id="mo_t">Travaux en moins</p><p class="note chp-n">Prestations du marché (devis et avenants précédents). Indiquez la quantité à déduire, ou retirez une prestation ou un lot entier.</p>'+(h||'<p class="note">Tout le marché est déjà déduit.</p>')+'<button type="button" class="p-free" data-mox="1">+ Autre travail en moins (à écrire)</button><button type="button" class="chp-x">Terminé</button></div>'}
+$("moins").onclick=ouvrirMoins;

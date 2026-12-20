@@ -464,3 +464,11 @@ body.demo #sheet::after,body.demo .a4-in::after{content:"EXEMPLE";position:absol
 .lot-m .btn{flex:none}
 .chp-sug{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:38vh;overflow:auto;padding:2px}
 .chp .lot-m{margin:14px 0 4px}
+/* Fenêtre « Travaux en moins » d'un avenant */
+.chp-b.mo-b{max-width:560px;max-height:86vh}
+.mo-lot{border:1px solid var(--bd);border-radius:16px;padding:10px 12px;margin:0 0 12px;background:var(--bg)}
+.mo-lt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.mo-lt b{font-family:Fraunces,Georgia,serif;font-size:16px}
+.mo-it{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--bd)}
+.mo-d{flex:1 1 180px;min-width:0}.mo-d span{display:block;font-weight:600}.mo-d small{color:var(--mu)}
+.mo-a{display:flex;gap:6px;align-items:center}.mo-a input{width:90px;margin:0}

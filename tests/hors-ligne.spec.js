@@ -897,3 +897,29 @@ test('avenant : pas de prestation ni de travaux en moins sans lot ; lots de l’
   });
   expect(r).toEqual([['Avenant n° 1 — Peinture', 'Mur'], ['Avenant n° 2', 'Mur']]);
 });
+
+test('avenant, travaux en moins : prestations du marché, quantité déduite, prestation ou lot entier retiré', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  const r = await page.evaluate(() => {
+    const ld = (a) => a.map((x, i) => Object.assign({ position: i, unite: x.u || 'u', quantite: x.q || 0, prix_unitaire: x.p || 0, titre: !!x.t, designation: x.l }));
+    const dv = { id: 'd', numero: 'D-2026-001', lignes_document: ld([{ t: 1, l: 'Carrelage' }, { l: 'Pose de carrelage', u: 'm²', q: 20, p: 48 }, { l: 'Plinthes', u: 'ml', q: 15, p: 12 }, { t: 1, l: 'Plomberie' }, { l: 'WC suspendu', q: 2, p: 650 }]) };
+    const av1 = { id: 'a1', avenant_numero: 1, lignes_document: ld([{ t: 1, l: 'En moins — Carrelage' }, { l: 'En moins : Pose de carrelage', u: 'm²', q: -5, p: 48 }, { t: 1, l: 'Peinture' }, { l: 'Peinture murs', u: 'm²', q: 30, p: 18 }]) };
+    const M = marcheMoins(dv, [av1]);
+    L = [];
+    const reste0 = resteMo(M);
+    const pose = M.lots[0].items[0];
+    deduireMo('Carrelage', pose, 4);
+    deduireMo('Carrelage', pose, 1);
+    const plomb = M.lots.find(l => l.nom === 'Plomberie');
+    const r1 = resteMo(M);
+    plomb.items.forEach(it => deduireMo('Plomberie', it, r1[it.k]));
+    return { lots: M.lots.map(l => l.nom + ':' + l.items.map(i => i.l).join(',')), reste0: reste0[pose.k], reste: resteMo(M)[pose.k], wc: resteMo(M)[plomb.items[0].k],
+      L: L.map(l => (l.t ? '# ' : '') + l.l + (l.t ? '' : ' ' + l.q + '×' + l.p)) };
+  });
+  expect(r.lots).toEqual(['Carrelage:Pose de carrelage,Plinthes', 'Plomberie:WC suspendu', 'Avenant n° 1 — Peinture:Peinture murs']);
+  expect(r.reste0).toBe(15);
+  expect(r.reste).toBe(10);
+  expect(r.wc).toBe(0);
+  expect(r.L).toEqual(['# En moins — Carrelage', 'En moins : Pose de carrelage -5×48', '# En moins — Plomberie', 'En moins : WC suspendu -2×650']);
+});
