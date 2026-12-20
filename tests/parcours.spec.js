@@ -611,6 +611,11 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   await expect(page.locator('#mo .mo-m')).toHaveText(/soit 1\s000,00\s€ HT en moins ou en plus/);
   await expect(page.locator('#mo [data-moi]')).toHaveText(['− Déduire', '+ Ajouter']);
   await expect(page.locator('#mo .mo-rec')).toContainText('Plus-values');
+  // « − Déduire » sur la vraie prestation du devis : ligne « En moins » négative, comptée dans les moins-values
+  await page.click('#mo [data-moi][data-sg="-"]');
+  await expect(page.locator('#mo .mo-rec')).toContainText(/Moins-values −1\s000,00\s€ HT/);
+  expect(await page.evaluate(() => L.filter(l => l.q < 0).map(l => [/^En moins : /.test(l.l), l.q, l.p]))).toEqual([[true, -1, 1000]]);
+  await page.evaluate(() => { L = L.filter(l => !(l.q < 0) && !/^Moins-value/.test(l.l)); lines(); rendreMoins(); });
   await page.click('#mo [data-mof="n:Supplément"]');
   await page.fill('#mof_l', 'peinture'); await page.fill('#mof_p', '100'); await page.click('#mo [data-mofa="-"]');
   await page.click('#mo .chp-x');
