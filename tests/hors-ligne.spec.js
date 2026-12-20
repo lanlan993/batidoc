@@ -26,6 +26,10 @@ test('l’accueil s’affiche et tous les fichiers se chargent', async ({ page }
   await expect(page.locator('.prob > div')).toHaveCount(11);
   await expect(page.locator('.prob')).toContainText('Le devis signé en ligne');
   await expect(page.locator('.prob')).toContainText('L’export pour le comptable');
+  await expect(page.locator('.prob .gr')).toHaveText(['Vos devis','Vos factures et votre argent','Vos futurs chantiers']);
+  await expect(page.locator('.prob > div > .pb')).toHaveCount(11);
+  await expect(page.locator('.prob > div > .rep .ic')).toHaveCount(11);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.locator('#h_part')).toHaveAttribute('href', '#particulier');
   await expect(page.locator('.faq')).toBeHidden();
   expect(manquants).toEqual([]);
