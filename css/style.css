@@ -497,3 +497,8 @@ body.av-ed #lines_c,body.av-ed #tot_c{display:none!important}
 .av-li b{white-space:nowrap}.av-li .mo-p{color:var(--ac)}.av-li .mo-n{color:#b3412e}
 .mo-lf{margin-top:8px;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}.mo-lf .row{margin-top:6px}.mo-lf .row .btn{flex:1}
 .av-li{line-height:1.35}#av_rec .row{margin-top:12px}#av_rec .mo-rec{margin-bottom:6px}
+/* Feuille plus / moins-value : « Retirer tout le lot » à droite comme les boutons, retraits en rouge, prestation libre sur une ligne (20/12/2026) */
+.mo-lt .mo-rm{margin-left:auto}
+.btn.o.mo-rm{border-color:#c0392b!important;color:#c0392b!important}.btn.o.mo-rm:hover{background:color-mix(in srgb,#c0392b 10%,transparent)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.o.mo-rm{border-color:#ff7b6b!important;color:#ff7b6b!important}}:root[data-theme="dark"] .btn.o.mo-rm{border-color:#ff7b6b!important;color:#ff7b6b!important}
+.mo-add .p-free{white-space:nowrap;display:block;margin:10px auto 2px}
