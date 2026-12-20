@@ -256,7 +256,7 @@ test('mentions obligatoires : devis et facture, mentions manquantes signalées',
   const dech = await page.evaluate(() => {
     $('e_dech').value = 'Déchetterie pro Test, 97232 Le Lamentin, déchetterie professionnelle';
     $('dch_q').value = '2 m³'; $('dch_tri').value = 'gravats et bois séparés'; $('dch_cout').value = '150'; tot();
-    $('dch_add').click(); tot();
+    $('dch_add').click(); document.querySelector('.chp [data-lot]').click(); tot();
     return { s: $('sheet').innerText.replace(/[\u00a0\u202f]/g, ' '), mq: $('mq').innerText, l: L[L.length - 1] };
   });
   expect(dech.s).toContain('quantité estimée 2 m³ ; tri prévu : gravats et bois séparés ; point(s) de collecte : Déchetterie pro Test, 97232 Le Lamentin, déchetterie professionnelle ; coût estimé de la gestion et de l’enlèvement : 150,00 € HT.');
@@ -850,11 +850,33 @@ test('grand catalogue : à chaque prestation touchée, on choisit la partie', as
   await expect(page.locator('#lines [data-n="8"]')).toBeFocused();
 });
 
-test('boutons du catalogue : « Ajouter un lot » puis « Ajouter une ligne libre dans un lot »', async ({ page }) => {
-  await page.goto('/#demo');
-  await expect(page.locator('#cat_c .row').last().locator('button:visible')).toHaveText(['+ Ajouter un lot', '+ Ajouter une ligne libre dans un lot']);
+test('lots : propositions qui défilent, lot écrit à la main, pas de prestation sans lot', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
+  await expect(page.locator('#lots_b .lotsb-t')).toHaveText('Lots');
+  await expect(page.locator('#free')).toHaveText('+ Ajouter une prestation libre');
+  expect(await page.locator('#lot_sug .lot-s').count()).toBeGreaterThan(10);
+  // Prestation sans lot : on demande de créer un lot d'abord
+  await page.locator('#cat .item').first().click();
+  await expect(page.locator('.chp-t')).toHaveText('Créez d’abord un lot');
+  expect(await page.evaluate(() => L.length)).toBe(0);
+  await page.fill('#chp_n', 'Préparation');
+  await page.click('#chp_ok');
+  expect(await page.evaluate(() => [L[0].t, L[0].l, !!L[1] && !L[1].t])).toEqual([true, 'Préparation', true]);
+  // Proposition touchée : nouveau lot, retiré des propositions
+  const nom = await page.locator('#lot_sug .lot-s').first().textContent();
+  await page.locator('#lot_sug .lot-s').first().click();
+  expect(await page.evaluate(() => L[L.length - 1].l)).toBe(nom);
+  await expect(page.locator('#lot_sug .lot-s', { hasText: nom })).toHaveCount(0);
+  // Lot écrit à la main
+  await page.fill('#lot_n', 'Peinture');
+  await page.press('#lot_n', 'Enter');
+  expect(await page.evaluate(() => L.filter(l => l.t).map(l => l.l))).toEqual(['Préparation', nom, 'Peinture']);
+  // Prestation libre : choix du lot
   await page.click('#free');
   await expect(page.locator('.chp-t')).toHaveText('Ajouter dans quel lot\u00a0?');
-  await page.click('.chp-x');
+  await page.locator('.chp-p', { hasText: 'Peinture' }).click();
+  expect(await page.evaluate(() => L[L.length - 1].l)).toBe('Prestation');
   await expect(page.locator('#lines [data-pf]').first()).toHaveText('+ Ligne libre dans ce lot');
 });

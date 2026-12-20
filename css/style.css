@@ -451,3 +451,16 @@ body.demo #sheet::after,body.demo .a4-in::after{content:"EXEMPLE";position:absol
 .chp-x{display:block;width:100%;margin-top:4px;padding:12px;border:0;background:none;color:var(--mu);font:inherit;font-weight:600;cursor:pointer}
 .tdev{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;background:var(--ac);color:var(--act);font-weight:600;font-size:14px;padding:10px 18px;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;max-width:calc(100% - 40px);text-align:center}
 .tdev.on{opacity:1;transform:translate(-50%,0)}
+/* Bloc « Lots » du catalogue et fenêtre « Créez d'abord un lot » */
+.lotsb{margin:0 0 16px;padding:14px 14px 12px;border-radius:16px;background:var(--soft);border:1px solid color-mix(in srgb,var(--ac) 30%,transparent)}
+.lotsb-t{margin:0;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:18px;color:var(--ac);text-align:center}
+.lotsb-n{margin:2px 0 10px;text-align:center}
+.lotsb-s{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.lotsb-s:empty{display:none}
+.lot-s{flex:none;scroll-snap-align:start;padding:9px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.lot-s:active{background:var(--ac);color:var(--act)}
+.lot-m{display:flex;gap:8px;align-items:center;margin-top:6px}
+.lot-m input{flex:1;min-width:0;margin:0}
+.lot-m .btn{flex:none}
+.chp-sug{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:38vh;overflow:auto;padding:2px}
+.chp .lot-m{margin:14px 0 4px}

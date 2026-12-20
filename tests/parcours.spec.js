@@ -91,6 +91,9 @@ test.afterEach(async () => {
   }
 });
 
+// Un devis demande au moins un lot avant toute prestation (choix de l'utilisateur, 20/12/2026)
+const unLot = async (p, nom = 'Travaux') => { await p.fill('#lot_n', nom); await p.click('#part'); };
+
 test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression', async ({ page }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   await page.goto('/#marches');
@@ -197,7 +200,7 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect.poll(() => page.evaluate(() => C.length)).toBeGreaterThan(350);
   expect(await page.evaluate(() => C.filter(c => lotDe(c[0]) == 'Autres').length)).toBe(0);
   await expect(page.locator('#lots .lot')).toHaveCount(4);
-  await page.locator('#cat .item').first().click();
+  await unLot(page); await page.locator('#cat .item').first().click();
   await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await page.click('#nw');
@@ -303,7 +306,7 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await facturerDevis(page, async () => {
     await choisirCli(page, 'Client Facture', { siren: '123456789' });
     await page.check('#alq');
-    await page.locator('#cat .item').first().click();
+    await unLot(page); await page.locator('#cat .item').first().click();
   });
   await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
@@ -318,7 +321,7 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   // Deuxième facture, émise directement : numéro suivant
   await facturerDevis(page, async () => {
     await choisirCli(page, 'Client Deux');
-    await page.locator('#cat .item').first().click();
+    await unLot(page); await page.locator('#cat .item').first().click();
   });
   await emettre();
   await expect(page.locator('#ed')).toBeHidden({ timeout: 15_000 });
@@ -378,7 +381,7 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await page.locator('#cat .item').first().click();
   await emettre();
   await expect(page.locator('#em')).toHaveText('Montant supérieur au reste de la facture', { timeout: 15_000 });
-  await page.locator('#lines [data-d]').first().click();
+  await page.locator('#lines .line:not(.part) [data-d]').first().click();
   await expect(page.locator('#em')).not.toHaveText('Montant supérieur au reste de la facture', { timeout: 5_000 });
   await emettre();
   await expect(page.locator('#ed')).toBeHidden({ timeout: 15_000 });
@@ -568,7 +571,7 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   };
   // Devis 1 000 € HT : plus de bouton d'avenant dans le devis
   await choisirCli(page, 'Client Avenant'); await page.fill('#cha', 'Villa Avenant');
-  await page.click('#free'); await page.fill('[data-p="0"]', '1000');
+  await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '1000');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await voir('Devis D-2026-001');
   await expect(page.locator('#dv_suivi')).toContainText('Facturation du devis');
@@ -613,9 +616,9 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   // Situation n° 1 : les lignes de l'avenant s'ajoutent sous « Avenant n° 1 »
   await page.click('[data-sv="situation"]');
   await expect(page.locator('#sv_si .si-l')).toHaveCount(3);
-  await expect(page.locator('#sv_si .si-t')).toHaveText('Avenant n° 1');
-  await page.fill('#si_c0', '50'); await page.fill('#si_c2', '100'); await page.fill('#si_m3', '100');
-  await expect(page.locator('#si_c3')).toHaveValue('100');
+  await expect(page.locator('#sv_si .si-t')).toHaveText(['Travaux', 'Avenant n° 1']);
+  await page.fill('#si_c1', '50'); await page.fill('#si_c3', '100'); await page.fill('#si_m4', '100');
+  await expect(page.locator('#si_c4')).toHaveValue('100');
   await page.click('[data-sv="situation_ok"]');
   await expect(page.locator('#dv_t')).toHaveText('Situation n° 1 (à émettre)', { timeout: 15_000 });
   await expect(page.locator('#dv_s')).toContainText(/700,00/);
@@ -664,7 +667,7 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
 test('signature du devis en ligne : lien, signature du client sans compte, verrouillage, refus', async ({ page, browser }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   const voir = async (num) => { await (await trouver(page, num)).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); await expect(page.locator('#dv_t')).toContainText(num); };
-  const devis = async (cli) => { await page.click('#es_tabs [data-es="doc"]'); await page.click('#nw'); await page.selectOption('#type', 'Devis'); await choisirCli(page, cli); await page.click('#free'); await page.fill('[data-p="0"]', '200'); await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓'); };
+  const devis = async (cli) => { await page.click('#es_tabs [data-es="doc"]'); await page.click('#nw'); await page.selectOption('#type', 'Devis'); await choisirCli(page, cli); await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '200'); await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓'); };
   const creerLien = async () => { await page.click('[data-sg="creer"]'); await expect(page.locator('#dv_sig')).toContainText('en attente de signature'); return page.evaluate(() => lienSignature(SIGL.code)); };
   await devis('Client Signature');
   await voir('D-2026-001');
@@ -718,7 +721,7 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   await devis('Client Deux');
   await voir('D-2026-002');
   const lien2 = await creerLien();
-  await page.click('#dv_mod'); await page.fill('[data-p="0"]', '250'); await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓'); await page.click('#ed_x');
+  await page.click('#dv_mod'); await page.fill('[data-p="1"]', '250'); await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓'); await page.click('#ed_x');
   await cl.goto(lien2.replace(/^https?:\/\/[^/]+\/(batidoc\/)?/, '/'));
   await expect(cl.locator('#sg_c')).toContainText('n’est plus valable');
   // Nouveau lien, refusé par le client
@@ -799,12 +802,12 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   // Devis 2 000 € HT puis situation de 1 500 € HT sur le même chantier
   await choisirCli(page, 'Client Rentable'); await page.fill('#cha', 'Villa Rentable');
-  await page.click('#free'); await page.fill('[data-p="0"]', '2000');
+  await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '2000');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await (await trouver(page, 'D-2026-001')).locator('[data-o]').click();
   await accepter(page);
   await page.click('[data-sv="situation"]');
-  await page.fill('#si_c0', '75'); await page.click('[data-sv="situation_ok"]');
+  await page.fill('#si_c1', '75'); await page.click('[data-sv="situation_ok"]');
   await expect(page.locator('#dv_t')).toHaveText('Situation n° 1 (à émettre)', { timeout: 15_000 });
   await page.click('#dv_em'); await expect(page.locator('#dv_em')).toContainText('Confirmer'); await page.click('#dv_em');
   await expect(page.locator('#dv_t')).toHaveText('Situation n° 1 F-2026-001', { timeout: 15_000 });
@@ -901,7 +904,7 @@ test('dépense depuis la photo d’une facture de fournisseur (dossier Dépenses
   test.setTimeout(240_000);
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   await choisirCli(page, 'Client Photo'); await page.fill('#cha', 'Villa Photo');
-  await page.click('#free'); await page.fill('[data-p="0"]', '2000');
+  await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '2000');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await dossier(page, 'depenses');
   const dl = page.locator('#dl');
@@ -943,7 +946,7 @@ test('suivi des paiements : paiement partiel, relance, facture payée, carte « 
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   await facturerDevis(page, async () => {
     await choisirCli(page, 'Client Paiement'); await page.fill('#aco', '0');
-    await page.click('#free'); await page.fill('[data-p="0"]', '1000');
+    await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '1000');
   });
   await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em');
   await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001', { timeout: 15_000 });
@@ -1079,7 +1082,7 @@ test('dossier Clients : ajout, modification, choix dans un devis, suppression se
   await expect(page.locator('#es_tabs [data-es="doc"]')).toHaveClass(/on/);
   await page.selectOption('#cli_s', { label: 'Mme Joseph' });
   await page.fill('#cha', 'Villa Joseph');
-  await page.locator('#cat .item').first().click();
+  await unLot(page); await page.locator('#cat .item').first().click();
   await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
   await page.click('#es_tabs [data-es="docs"]');
@@ -1112,7 +1115,7 @@ test('logo de l’entreprise : enregistré en ligne, gardé après rechargement,
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!E && AB && LOGO.length > 100), { timeout: 20_000 }).toBe(true);
   await page.click('#es_tabs [data-es="doc"]');
-  await choisirCli(page, 'Client Logo'); await page.click('#free'); await page.click('#sv');
+  await choisirCli(page, 'Client Logo'); await unLot(page); await page.click('#free'); await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
   await page.click('#es_tabs [data-es="docs"]');
   await page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-o]').click();
@@ -1157,7 +1160,7 @@ test('formule Équipe : invitation par lien, employé, droits, retrait, 5 places
   await expect(emp.locator('#abo [data-payer]')).toHaveCount(0);
   await emp.click('#es_tabs [data-es="doc"]');
   await choisirCli(emp, 'Client de l’employé');
-  await emp.locator('#cat .item').first().click();
+  await unLot(emp); await emp.locator('#cat .item').first().click();
   await emp.click('#sv');
   await expect(emp.locator('#sv')).toHaveText('Enregistré ✓');
   // Le patron voit le devis de l'employé et son équipe
@@ -1192,7 +1195,7 @@ test('dupliquer un devis ; rappels « À faire » : devis sans réponse, facture
   test.setTimeout(120_000);
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   await page.click('#es_tabs [data-es="doc"]'); await page.click('#nw');
-  await choisirCli(page, 'Client Original'); await page.click('#free'); await page.fill('[data-p="0"]', '200');
+  await choisirCli(page, 'Client Original'); await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '200');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await dossier(page, 'devis');
   await page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-o]').click();
