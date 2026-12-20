@@ -927,3 +927,35 @@ test('avenant, travaux en moins : prestations du marché, quantité déduite, pr
   expect(r.plinthes).toBe(18);
   expect(r.pm.replace(/[\u00a0\u202f]/g, ' ')).toBe(' (plus-values : +36,00 € HT · moins-values : -1 540,00 € HT)');
 });
+
+test('avenant, plus-value : nouvelle prestation dans un lot du devis et nouveau lot', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => {
+    const ld = (a) => a.map((x, i) => ({ position: i, unite: x.u || 'u', quantite: x.q || 0, prix_unitaire: x.p || 0, titre: !!x.t, designation: x.l }));
+    const dv = { id: 'd', numero: 'D-2026-001', lignes_document: ld([{ t: 1, l: 'Maçonnerie' }, { l: 'Béton de propreté', u: 'm²', q: 1, p: 14 }]) };
+    const chaine = (data) => { const o = { select: () => o, eq: () => o, neq: () => o, order: () => Promise.resolve({ data }), maybeSingle: () => Promise.resolve({ data }) }; return o; };
+    let n = 0;
+    window.SB = { from: () => chaine(n++ === 0 ? dv : []) };
+    CUR = { id: 'av', avDe: 'd', avN: 1 };
+    L = [];
+    ouvrirMoins(true);
+  });
+  const mo = page.locator('#mo');
+  await expect(mo).toContainText('+ Prestation libre dans ce lot');
+  await mo.locator('[data-mos="m:Maçonnerie"]').fill('parpaing 20');
+  await mo.locator('[data-mopk]').first().click();
+  await expect(mo.locator('.mo-aj')).toContainText('Nouvelles prestations ajoutées');
+  await mo.locator('.mo-nl .lot-s', { hasText: 'Peinture' }).first().click();
+  await expect(mo.locator('.mo-new')).toContainText('Nouveau lot de cet avenant');
+  await mo.locator('.mo-new [data-mos]').fill('peinture');
+  await mo.locator('.mo-new [data-mopk]').first().click();
+  const L1 = await page.evaluate(() => L.map(l => (l.t ? '# ' : '') + l.l + (l.t ? '' : ' ' + l.q)));
+  expect(L1[0]).toBe('# Plus-value — Maçonnerie');
+  expect(L1[1]).toMatch(/parpaing.*20.* 1$/i);
+  expect(L1[2]).toBe('# Peinture');
+  expect(L1.length).toBe(4);
+  await mo.locator('[data-mof="m:Maçonnerie"]').click();
+  await expect(page.locator('#mo')).toHaveCount(0);
+  expect((await page.evaluate(() => L.map(l => l.l)))[2]).toBe('');
+});

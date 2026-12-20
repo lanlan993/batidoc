@@ -476,3 +476,8 @@ body.demo #sheet::after,body.demo .a4-in::after{content:"EXEMPLE";position:absol
 .mo-lt b small{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:400;font-size:13px;color:var(--mu)}
 .mo-px{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;font-size:13px;color:var(--mu)}.mo-px b{color:var(--tx);font-weight:600}
 .mo-a{flex-wrap:wrap;justify-content:flex-end}.mo-m{flex-basis:100%;text-align:right;font-size:13px;font-weight:600;color:var(--ac)}
+
+/* Plus-value : nouvelles prestations et nouveaux lots dans la fenêtre #mo (20/12/2026) */
+.mo-add{margin-top:10px}.mo-aj{margin-top:10px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ac) 8%,transparent);font-size:13px}
+.mo-aj small{display:block;color:var(--mu);margin-bottom:4px}.mo-aj div{display:flex;justify-content:space-between;gap:10px}.mo-aj b{color:var(--ac);white-space:nowrap}
+.mo-new{border-style:dashed}.mo-nl .lotsb-s{margin:8px 0}
