@@ -789,3 +789,19 @@ test('démonstration sans compte : devis d’exemple, rien n’est enregistré, 
   await page.goto('/#connexion');
   await expect(page.locator('#v-connexion a[href="#demo"]')).toBeVisible();
 });
+
+test('référencement Google : description, adresse officielle, image de partage, données structurées, robots et plan du site', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/Kazdom – Logiciel de devis et factures BTP/);
+  const meta = n => page.locator(`meta[name="${n}"], meta[property="${n}"]`).getAttribute('content');
+  expect(await meta('description')).toContain('Martinique, Guadeloupe, Guyane');
+  expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://kazdom.fr/');
+  expect(await meta('og:image')).toBe('https://kazdom.fr/icons/partage.png');
+  const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  const app = ld['@graph'].find(x => x['@type'] === 'SoftwareApplication');
+  expect(app.offers.map(o => o.price)).toEqual(['29.99', '49.99', '79.99']);
+  expect(app.aggregateRating).toBeUndefined(); // aucun avis inventé
+  expect((await request.get('/icons/partage.png')).ok()).toBe(true);
+  expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://kazdom.fr/sitemap.xml');
+  expect(await (await request.get('/sitemap.xml')).text()).toContain('<loc>https://kazdom.fr/</loc>');
+});
