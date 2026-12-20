@@ -595,7 +595,8 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
   // « − Travaux en moins » : les prestations du devis sont proposées ; ici, un autre travail en moins écrit à la main
   await page.click('#moins');
   await expect(page.locator('#mo .mo-it')).toHaveCount(1);
-  await expect(page.locator('#mo .mo-lt').first()).toContainText('Travaux');
+  await expect(page.locator('#mo .mo-lot:not(.mo-nl):not(.mo-new) .mo-lt')).toContainText('Travaux');
+  await expect(page.locator('#mo .mo-lot').first()).toHaveClass(/mo-nl/);
   await expect(page.locator('#mo .mo-it')).toContainText('Au marché 1 u');
   await expect(page.locator('#mo .mo-it')).toContainText(/Prix unitaire 1\s000,00\s€ HT/);
   await expect(page.locator('#mo .mo-m')).toHaveText(/soit 1\s000,00\s€ HT en moins ou en plus/);
