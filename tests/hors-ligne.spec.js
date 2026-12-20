@@ -97,7 +97,7 @@ test('devis par parties : titres, sous-totaux, récapitulatif, déplacement, Fac
   await page.click('#free'); await page.fill('[data-p="1"]', '1000');
   await page.click('#free'); await page.fill('[data-p="2"]', '200');
   await page.click('#part'); await page.fill('[data-n="3"]', 'Électricité');
-  await page.click('#free'); await page.fill('[data-p="4"]', '300');
+  await page.click('#free'); await page.locator('.chp-p', { hasText: '2. Électricité' }).click(); await page.fill('[data-p="4"]', '300');
   await expect(page.locator('#lines .line.part')).toHaveCount(2);
   await expect(page.locator('#lt0')).toHaveText(/Sous-total : 1\s200,00/);
   await expect(page.locator('#lt3')).toHaveText(/Sous-total : 300,00/);
@@ -777,6 +777,7 @@ test('démonstration sans compte : devis d’exemple, rien n’est enregistré, 
   await expect(page.locator('#bt')).toContainText('3 562,06');
   // on peut modifier librement : ajouter une prestation du catalogue
   await page.locator('#cat .item').first().click();
+  await page.locator('.chp-p', { hasText: '3. Plomberie' }).click();
   await expect(page.locator('#sheet')).toContainText('Récapitulatif');
   // « Enregistrer » : explication, rien n'est gardé dans le téléphone
   await page.click('#sv');
@@ -825,20 +826,26 @@ test('parties numérotées : ajouter une prestation ou une ligne libre directeme
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('grand catalogue : les prestations touchées vont dans la partie choisie', async ({ page }) => {
+test('grand catalogue : à chaque prestation touchée, on choisit la partie', async ({ page }) => {
   await page.goto('/#demo');
-  await expect(page.locator('#dest_b')).toBeVisible();
-  await expect(page.locator('#dest option')).toHaveText(['1. Démolition', '2. Carrelage et faïence', '3. Plomberie']);
-  await expect(page.locator('#dest')).toHaveValue('7');
-  await page.selectOption('#dest', { label: '1. Démolition' });
   await page.fill('#q', 'location de benne');
   await page.locator('#cat .item').first().click();
+  await expect(page.locator('.chp-p')).toHaveCount(3);
+  await expect(page.locator('.chp .chp-n')).toContainText('Location de benne');
+  await page.locator('.chp-p', { hasText: '1. Démolition' }).click();
+  await expect(page.locator('.chp')).toHaveCount(0);
   expect(await page.evaluate(() => [L[3].l, L[4].t])).toEqual([expect.stringContaining('Location de benne'), true]);
   await expect(page.locator('#tdev')).toContainText('1. Démolition');
-  await page.click('#free');
-  expect(await page.evaluate(() => [L[4].l, L[5].t])).toEqual(['Prestation', true]);
-  await page.click('#part');
-  await expect(page.locator('#dest option:checked')).toHaveText('4. Partie 4');
   await page.locator('#cat .item').first().click();
-  expect(await page.evaluate(() => [L[L.length - 2].t, L[L.length - 1].l])).toEqual([true, expect.stringContaining('Location de benne')]);
+  await expect(page.locator('.chp-p.on')).toHaveText(/1\. Démolition/);
+  await page.locator('.chp-p', { hasText: '3. Plomberie' }).click();
+  expect(await page.evaluate(() => L[L.length - 1].l)).toContain('Location de benne');
+  const n = await page.evaluate(() => L.length);
+  await page.locator('#cat .item').first().click();
+  await page.click('.chp-x');
+  expect(await page.evaluate(() => L.length)).toBe(n);
+  await page.click('#free');
+  await page.locator('.chp-p', { hasText: '2. Carrelage' }).click();
+  expect(await page.evaluate(() => [L[8].l, L[9].t])).toEqual(['Prestation', true]);
+  await expect(page.locator('#lines [data-n="8"]')).toBeFocused();
 });
