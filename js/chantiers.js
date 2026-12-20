@@ -1,4 +1,4 @@
-// BatiDoc — onglet « Synthèse des opérations » de « Mon espace » (#rt, clé interne "cha"), formules Pro et Équipe.
+// Kazdom — onglet « Synthèse des opérations » de « Mon espace » (#rt, clé interne "cha"), formules Pro et Équipe.
 // Choix de l'utilisateur (19/12/2026) : SEULEMENT DES CHIFFRES ici, rien à remplir. Les dépenses se saisissent dans
 // « Mes documents » › 📁 Dépenses (depenses.js), les salariés et leurs heures dans 📁 Salariés (salaries.js).
 // Recettes = factures ÉMISES HT du chantier (acomptes déduits retirés, au prorata HT/TTC) − avoirs émis HT.

@@ -1,4 +1,4 @@
-// BatiDoc — logo de l'entreprise (« Mon entreprise »), affiché en haut des devis et factures, du PDF et de la page de signature.
+// Kazdom — logo de l'entreprise (« Mon entreprise »), affiché en haut des devis et factures, du PDF et de la page de signature.
 // L'image est réduite dans le navigateur (600 × 240 au plus) et gardée en texte (data:image/png ou jpeg) dans
 // `entreprises.logo` (contrôlé par la base : PNG ou JPEG seulement, 200 000 caractères au plus). Pas de SVG (risque de script).
 // Seul le patron le change ; sans compte, il est gardé sur l'appareil (localStorage « bd_logo »).

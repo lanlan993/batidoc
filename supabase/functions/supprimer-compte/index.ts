@@ -4,7 +4,7 @@
 // 3. Données et compte effacés par la fonction SQL supprimer_utilisateur (réservée au serveur).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const ORIGINES = ["https://lanlan993.github.io", "http://localhost:8765"];
+const ORIGINES = ["https://kazdom.fr", "https://www.kazdom.fr", "https://lanlan993.github.io", "http://localhost:8765"];
 function reponse(origine: string, corps: unknown, statut = 200) {
   return new Response(JSON.stringify(corps), {
     status: statut,

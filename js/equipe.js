@@ -1,4 +1,4 @@
-// BatiDoc — formule Équipe : 5 personnes au maximum (patron compris), invitations par lien.
+// Kazdom — formule Équipe : 5 personnes au maximum (patron compris), invitations par lien.
 // Pas d'e-mail envoyé par le site : le patron transmet le lien lui-même (WhatsApp, SMS, e-mail).
 // Les règles (places, droits, formule active) sont vérifiées dans la base.
 var EQ_MAX=5;
@@ -9,9 +9,9 @@ async function invitationVue(){var b=$("c_inv");if(!b)return;
  $("c_nl").textContent="Votre prénom et nom";$("c_nom").placeholder="Prénom et nom";$("c_nom").setAttribute("autocomplete","name");
  b.textContent="Invitation en cours de vérification…";
  var r=await SB.rpc("infos_invitation",{p_code:INV}),d=r.data;
- b.textContent=!d?"Ce lien d’invitation est inconnu. Demandez un nouveau lien à votre patron.":!d.valide?"Ce lien d’invitation a expiré ou a déjà servi. Demandez un nouveau lien à votre patron.":"Vous êtes invité à rejoindre l’équipe de « "+d.entreprise+" » sur BatiDoc. Créez votre compte ci-dessous (ou connectez-vous si vous en avez déjà un)."}
+ b.textContent=!d?"Ce lien d’invitation est inconnu. Demandez un nouveau lien à votre patron.":!d.valide?"Ce lien d’invitation a expiré ou a déjà servi. Demandez un nouveau lien à votre patron.":"Vous êtes invité à rejoindre l’équipe de « "+d.entreprise+" » sur Kazdom. Créez votre compte ci-dessous (ou connectez-vous si vous en avez déjà un)."}
 function lienInvitation(c){return location.origin+location.pathname+"?invitation="+encodeURIComponent(c)}
-function texteInvitation(c){return"Bonjour, je vous invite à rejoindre l’équipe "+((E&&E.nom)||"")+" sur BatiDoc pour nos devis et factures. Créez votre compte avec ce lien (valable 7 jours) : "+lienInvitation(c)}
+function texteInvitation(c){return"Bonjour, je vous invite à rejoindre l’équipe "+((E&&E.nom)||"")+" sur Kazdom pour nos devis et factures. Créez votre compte avec ce lien (valable 7 jours) : "+lienInvitation(c)}
 function dateCourte(d){return new Date(d).toLocaleDateString("fr-FR")}
 async function equipeRendu(){var c=$("eq");if(!c)return;if(!E){c.innerHTML="";return}
  if(ROLE=="membre"){c.innerHTML='<h2>Mon équipe</h2><p class="note">Vous faites partie de l’équipe de <b>'+esc(E.nom)+'</b>. Le patron gère l’abonnement, les invitations et la fiche de l’entreprise.</p>';return}
@@ -35,7 +35,7 @@ $("eq").addEventListener("click",async function(e){var t=e.target,d=t.dataset,c=
   if(d.sh=="copier"){try{await navigator.clipboard.writeText(lienInvitation(code));m("Lien copié.")}catch(_){c.querySelector(".eq-url").select();m("Sélectionnez le lien et copiez-le.")}}
   if(d.sh=="wa")ouvrirLien("https://wa.me/?text="+encodeURIComponent(txt),true);
   if(d.sh=="sms")ouvrirLien("sms:?&body="+encodeURIComponent(txt));
-  if(d.sh=="mail")ouvrirLien("mailto:?subject="+encodeURIComponent("Invitation à rejoindre "+((E&&E.nom)||"l’équipe")+" sur BatiDoc")+"&body="+encodeURIComponent(txt))}});
+  if(d.sh=="mail")ouvrirLien("mailto:?subject="+encodeURIComponent("Invitation à rejoindre "+((E&&E.nom)||"l’équipe")+" sur Kazdom")+"&body="+encodeURIComponent(txt))}});
 // Employé retiré (ou invitation non valable) : plus aucun accès, seulement son compte
 function sansEntreprise(){$("v-espace").querySelector("main").classList.add("es-vide");$("sans_ent").hidden=false}
 invitationVue();

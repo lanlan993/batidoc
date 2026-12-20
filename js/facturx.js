@@ -1,4 +1,4 @@
-// BatiDoc — facture électronique, format Factur-X (profil EN 16931).
+// Kazdom — facture électronique, format Factur-X (profil EN 16931).
 // Le PDF d'une facture ou d'un avoir ÉMIS contient un fichier « factur-x.xml » (norme CII) que les logiciels
 // comptables et les plateformes agréées lisent tout seuls. Le PDF devient un PDF/A-3 (archivage).
 // Bibliothèque pdf-lib 1.17.1 (jsDelivr), chargée seulement au premier usage.
@@ -15,7 +15,7 @@ function fxPlus(d,n){var x=new Date(String(d).slice(0,10)+"T12:00:00Z");x.setUTC
 function fxAdr(a){a=String(a||"").replace(/\s+/g," ").trim();var m=a.match(/^(.*?)[,\s]*\b(\d{5})\s+(.+)$/);
  var o=m?{l:m[1].trim(),cp:m[2],v:m[3].trim()}:{l:a,cp:"",v:""};
  return"<ram:PostalTradeAddress>"+(o.cp?"<ram:PostcodeCode>"+o.cp+"</ram:PostcodeCode>":"")+(o.l?"<ram:LineOne>"+fxEsc(o.l)+"</ram:LineOne>":"")+(o.v?"<ram:CityName>"+fxEsc(o.v)+"</ram:CityName>":"")+"<ram:CountryID>FR</ram:CountryID></ram:PostalTradeAddress>"}
-// Unités BatiDoc -> codes UN/ECE (recommandation 20)
+// Unités Kazdom -> codes UN/ECE (recommandation 20)
 function fxUnite(u){u=String(u||"").toLowerCase().trim();return{"m²":"MTK","m2":"MTK","ml":"MTR","m":"MTR","m³":"MTQ","m3":"MTQ","h":"HUR","heure":"HUR","j":"DAY","jour":"DAY","t":"TNE","kg":"KGM","l":"LTR","forfait":"LS","ens":"LS"}[u]||"C62"}
 // Vérifie qu'on peut faire un Factur-X valide et prépare le XML. Renvoie {xml} ou {manque:[…]}.
 function fxDonnees(f){var e=E||{},c=f.clients||{},manque=[];
@@ -76,18 +76,18 @@ function chargerFxLib(){if(window.PDFLib)return Promise.resolve();return new Pro
 function fxDateXmp(d){return d.toISOString().replace(/\.\d{3}Z$/,"Z")}
 // Transforme le PDF fabriqué par html2pdf en PDF/A-3 avec le fichier factur-x.xml joint.
 async function fxPdf(blob,xml,f){await chargerFxLib();var P=PDFLib,doc=await P.PDFDocument.load(await blob.arrayBuffer(),{updateMetadata:false}),ctx=doc.context;
- var now=new Date(),titre=(f.type=="avoir"?"Avoir ":"Facture ")+f.numero,auteur=(E&&E.nom)||"BatiDoc";now.setMilliseconds(0);
+ var now=new Date(),titre=(f.type=="avoir"?"Avoir ":"Facture ")+f.numero,auteur=(E&&E.nom)||"Kazdom";now.setMilliseconds(0);
  // Polices déclarées mais jamais utilisées (les pages sont des images) : retirées, sinon le PDF/A est refusé
  doc.getPages().forEach(function(p){var r=p.node.Resources();if(r)r.delete(P.PDFName.of("Font"))});
  await doc.attach(new TextEncoder().encode(xml),"factur-x.xml",{mimeType:"text/xml",description:"Factur-X",creationDate:now,modificationDate:now,afRelationship:P.AFRelationship.Alternative});
- doc.setTitle(titre);doc.setAuthor(auteur);doc.setCreator("BatiDoc");doc.setProducer("BatiDoc");doc.setCreationDate(now);doc.setModificationDate(now);
+ doc.setTitle(titre);doc.setAuthor(auteur);doc.setCreator("Kazdom");doc.setProducer("Kazdom");doc.setCreationDate(now);doc.setModificationDate(now);
  ["Subject","Keywords"].forEach(function(k){doc.getInfoDict().delete(P.PDFName.of(k))});
  var xe=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")},dx=fxDateXmp(now);
  var xmp='<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>\n<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
   +'<rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/"><pdfaid:part>3</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance></rdf:Description>'
   +'<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:format>application/pdf</dc:format><dc:title><rdf:Alt><rdf:li xml:lang="x-default">'+xe(titre)+'</rdf:li></rdf:Alt></dc:title><dc:creator><rdf:Seq><rdf:li>'+xe(auteur)+'</rdf:li></rdf:Seq></dc:creator></rdf:Description>'
-  +'<rdf:Description rdf:about="" xmlns:pdf="http://ns.adobe.com/pdf/1.3/"><pdf:Producer>BatiDoc</pdf:Producer></rdf:Description>'
-  +'<rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/"><xmp:CreatorTool>BatiDoc</xmp:CreatorTool><xmp:CreateDate>'+dx+'</xmp:CreateDate><xmp:ModifyDate>'+dx+'</xmp:ModifyDate><xmp:MetadataDate>'+dx+'</xmp:MetadataDate></rdf:Description>'
+  +'<rdf:Description rdf:about="" xmlns:pdf="http://ns.adobe.com/pdf/1.3/"><pdf:Producer>Kazdom</pdf:Producer></rdf:Description>'
+  +'<rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/"><xmp:CreatorTool>Kazdom</xmp:CreatorTool><xmp:CreateDate>'+dx+'</xmp:CreateDate><xmp:ModifyDate>'+dx+'</xmp:ModifyDate><xmp:MetadataDate>'+dx+'</xmp:MetadataDate></rdf:Description>'
   +'<rdf:Description rdf:about="" xmlns:fx="urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"><fx:DocumentType>INVOICE</fx:DocumentType><fx:DocumentFileName>factur-x.xml</fx:DocumentFileName><fx:Version>1.0</fx:Version><fx:ConformanceLevel>EN 16931</fx:ConformanceLevel></rdf:Description>'
   +'<rdf:Description rdf:about="" xmlns:pdfaExtension="http://www.aiim.org/pdfa/ns/extension/" xmlns:pdfaSchema="http://www.aiim.org/pdfa/ns/schema#" xmlns:pdfaProperty="http://www.aiim.org/pdfa/ns/property#"><pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType="Resource">'
   +'<pdfaSchema:schema>Factur-X PDFA Extension Schema</pdfaSchema:schema><pdfaSchema:namespaceURI>urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#</pdfaSchema:namespaceURI><pdfaSchema:prefix>fx</pdfaSchema:prefix><pdfaSchema:property><rdf:Seq>'

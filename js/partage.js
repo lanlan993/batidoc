@@ -1,4 +1,4 @@
-// BatiDoc — « Mes documents » : télécharger le document en PDF, l'envoyer par e-mail ou par WhatsApp.
+// Kazdom — « Mes documents » : télécharger le document en PDF, l'envoyer par e-mail ou par WhatsApp.
 // Le PDF est fabriqué dans le navigateur (bibliothèque html2pdf chargée seulement au premier usage).
 // Sur téléphone, l'envoi ouvre le menu de partage avec le PDF joint ; sur ordinateur, le PDF est
 // téléchargé puis la messagerie ou WhatsApp s'ouvre avec un message prêt.

@@ -1,4 +1,4 @@
-// BatiDoc — abonnement : affichage dans « Mon espace », paiement Stripe, espace client
+// Kazdom — abonnement : affichage dans « Mon espace », paiement Stripe, espace client
 var ABO=null,FO="",NOMF={essentiel:"Essentiel",pro:"Pro",equipe:"Équipe"},PRIXF={essentiel:"29,99 €",pro:"49,99 €",equipe:"79,99 €"};
 function niveauEquipe(){return AB&&FO=="equipe"}
 async function chargerAbo(id){
@@ -11,9 +11,9 @@ function aboRendu(){var b=$("abo"),a=ABO||{},t="",abonne=a.stripe_subscription_i
  if(ROLE=="membre"){b.innerHTML="<b>Formule "+(NOMF[a.formule]||"")+"</b><br><small class=\"note\">L’abonnement de "+esc((E&&E.nom)||"l’entreprise")+" est géré par le patron de l’entreprise.</small>";b.hidden=false;ATXT="";accueilEtat();if(typeof bienDemarrer=="function")bienDemarrer();return}
  if(abonne&&a.statut=="actif")t='<b>Formule '+NOMF[a.formule]+'</b><br><small class="note">Prochain prélèvement le '+dateFr(a.periode_fin)+'.</small>';
  else if(abonne&&a.statut=="essai")t='<b>Formule '+NOMF[a.formule]+' choisie</b><br><small class="note">Essai gratuit jusqu’au '+dateFr(a.essai_fin)+', premier prélèvement ensuite.</small>';
- else if(abonne&&a.statut=="impaye")t='<b>Le dernier paiement n’a pas abouti.</b><br><small class="note">Mettez à jour votre carte pour garder l’accès à BatiDoc'+(AB?' (accès maintenu jusqu’au '+dateFr(new Date(new Date(a.periode_fin||Date.now()).getTime()+7*864e5))+')':'')+'.</small>';
+ else if(abonne&&a.statut=="impaye")t='<b>Le dernier paiement n’a pas abouti.</b><br><small class="note">Mettez à jour votre carte pour garder l’accès à Kazdom'+(AB?' (accès maintenu jusqu’au '+dateFr(new Date(new Date(a.periode_fin||Date.now()).getTime()+7*864e5))+')':'')+'.</small>';
  else if(AB&&a.statut=="essai")t='<b>Essai gratuit : '+j+' jour'+(j>1?'s':'')+' restant'+(j>1?'s':'')+'</b>, avec accès à toutes les fonctions.<br><small class="note">Choisissez dès maintenant votre formule : le premier prélèvement aura lieu à la fin de l’essai.</small>'+boutonsFormules();
- else t='<b>'+(a.statut=="annule"?"Votre abonnement est terminé.":"Votre essai est terminé.")+'</b><br><small class="note">Choisissez une formule pour continuer à utiliser BatiDoc. Sans engagement, résiliable à tout moment.</small>'+boutonsFormules();
+ else t='<b>'+(a.statut=="annule"?"Votre abonnement est terminé.":"Votre essai est terminé.")+'</b><br><small class="note">Choisissez une formule pour continuer à utiliser Kazdom. Sans engagement, résiliable à tout moment.</small>'+boutonsFormules();
  if(abonne)t+='<div style="margin-top:10px"><button type="button" class="btn sm o" data-portail="1">Gérer mon abonnement</button></div><p class="note" style="margin-bottom:0">Changer de formule, mettre à jour la carte, télécharger les factures ou résilier.</p>';
  t+='<p class="note abo-m" role="status" style="margin-bottom:0"></p>';b.innerHTML=t;b.hidden=false;
  ATXT=b.innerText.split("\n")[0];accueilEtat();if(typeof bienDemarrer=="function")bienDemarrer()}

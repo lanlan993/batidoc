@@ -1,4 +1,4 @@
-// BatiDoc — catalogue de prestations par défaut, rangé par LOT puis par corps de métier.
+// Kazdom — catalogue de prestations par défaut, rangé par LOT puis par corps de métier.
 // Une fois connecté, la liste vient de la table catalogue_base (mêmes corps de métier) ; le lot se déduit du corps (lotDe).
 // Prix HT indicatifs, fourniture et pose, à ajuster par l'entreprise.
 var LOTS=[

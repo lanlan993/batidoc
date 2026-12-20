@@ -1,4 +1,4 @@
-// BatiDoc — dossiers de réponse aux marchés
+// Kazdom — dossiers de réponse aux marchés
 var DID=null,DS=null,PC=[],ST={en_cours:"En cours",depose:"Déposé",gagne:"Gagné",perdu:"Perdu"};
 var dmT;function dmsg(t,keep){var m=$("d_m");clearTimeout(dmT);m.textContent=t||"";m.hidden=!t;if(t&&!keep)dmT=setTimeout(function(){m.hidden=true},3500)}
 async function creerDossier(m,btn){
@@ -31,7 +31,7 @@ function rendu(){
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 0 30px">'
   +(p.fichier_path?'<button class="chip" data-o="'+i+'">Ouvrir « '+esc(p.fichier_nom||"fichier")+' »</button><button class="chip" data-x="'+i+'">Retirer</button>':'<label class="chip" style="display:inline-block;margin:0;color:var(--tx);font-size:13px;position:relative">Joindre un fichier<input type="file" class="vh" data-u="'+i+'"></label>')
   +(okurl(p.url_aide)?'<a href="'+esc(p.url_aide)+'" target="_blank" rel="noopener">Modèle officiel</a>':'')
-  +(p.code=="prix"?'<button class="chip" data-q="1">Créer un devis BatiDoc</button>':'')+'</div></div>'});
+  +(p.code=="prix"?'<button class="chip" data-q="1">Créer un devis Kazdom</button>':'')+'</div></div>'});
  if(cat)h+='</div>';
  h+='<div class="card"><h2>Notes</h2><textarea id="d_n" placeholder="Questions à poser à l’acheteur, idées pour le mémoire…">'+esc(DS.notes||"")+'</textarea><p class="note">Enregistré automatiquement quand vous quittez le champ.</p></div>'
  +'<div class="card"><button class="btn sm danger" data-del="1">Supprimer ce dossier</button><p class="note">Supprime la checklist et les fichiers joints. Le marché reste dans la liste.</p></div>';

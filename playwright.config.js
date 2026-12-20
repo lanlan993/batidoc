@@ -1,4 +1,4 @@
-// Configuration des tests automatiques de BatiDoc.
+// Configuration des tests automatiques de Kazdom.
 //  - « hors-ligne » : rapides, sans Internet ni compte. Lancés par `npm test`.
 //  - « parcours »   : vrais parcours sur la base Supabase, avec des comptes de test
 //                     jetables supprimés à la fin. Lancés par `npm run test:complet`.

@@ -1,4 +1,4 @@
-// BatiDoc — outils communs et éditeur de devis et factures (fonctionne aussi sans connexion)
+// Kazdom — outils communs et éditeur de devis et factures (fonctionne aussi sans connexion)
 var CLIV=false,LOT=(function(){try{return localStorage.getItem("bd_lot")||"Gros œuvre"}catch(x){return"Gros œuvre"}})(),cur="Tous",L=[],CUR=null,P=["nom","siret","adr","tel","mail","ass","forme","rcs","tvai","zone","dech"],DATEDOC=null,MQ=[],SIGN=null,LOGO="";
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}

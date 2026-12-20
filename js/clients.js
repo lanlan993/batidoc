@@ -1,4 +1,4 @@
-// BatiDoc — dossier 📁 Clients de « Mes documents » et choix du client dans un devis (choix de l'utilisateur, 19/12/2026).
+// Kazdom — dossier 📁 Clients de « Mes documents » et choix du client dans un devis (choix de l'utilisateur, 19/12/2026).
 // Table clients (RLS : membres de l'entreprise). Un client qui a des documents ne peut pas être supprimé.
 var CLIENTS=[],CLX=null; // CLX : id du client en cours de modification ("new" pour un nouveau)
 async function chargerClients(){if(!S||!E){CLIENTS=[];majChoixClient();return}var r=await SB.from("clients").select("id,nom,adresse,siren,email,telephone").eq("entreprise_id",E.id).order("nom");CLIENTS=r.data||[];majChoixClient()}

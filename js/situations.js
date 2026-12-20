@@ -1,4 +1,4 @@
-// BatiDoc — facturation d'un devis en plusieurs fois (bâtiment) : facture d'acompte, situations de travaux,
+// Kazdom — facturation d'un devis en plusieurs fois (bâtiment) : facture d'acompte, situations de travaux,
 // facture de solde, retenue de garantie. Panneau « Facturation du devis » (#dv_suivi) dans le document affiché.
 // Seules les factures ÉMISES comptent ; un brouillon en cours bloque la création d'une autre facture.
 // Les situations reprennent les lignes de la dernière situation émise (sinon celles du devis) avec l'avancement cumulé.

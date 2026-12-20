@@ -3,9 +3,9 @@
 export const CLE = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 export const WEBHOOK_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/stripe-webhook`;
 export const FORMULES: Record<string, { nom: string; montant: number }> = {
-  essentiel: { nom: "BatiDoc Essentiel", montant: 2999 },
-  pro: { nom: "BatiDoc Pro", montant: 4999 },
-  equipe: { nom: "BatiDoc Équipe", montant: 7999 },
+  essentiel: { nom: "Kazdom Essentiel", montant: 2999 },
+  pro: { nom: "Kazdom Pro", montant: 4999 },
+  equipe: { nom: "Kazdom Équipe", montant: 7999 },
 };
 export const cleTarif = (f: string) => `batidoc_${f}_mensuel`;
 

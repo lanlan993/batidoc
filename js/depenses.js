@@ -1,4 +1,4 @@
-// BatiDoc — dossier 📁 Dépenses de « Mes documents » (choix de l'utilisateur, 19/12/2026) : la saisie des dépenses de chantier
+// Kazdom — dossier 📁 Dépenses de « Mes documents » (choix de l'utilisateur, 19/12/2026) : la saisie des dépenses de chantier
 // (matériaux, location, sous-traitance, photo de la facture du fournisseur…) a quitté l'onglet « Chantiers », devenu
 // « Synthèse des opérations » (seulement des chiffres). Les heures des salariés sont dans le dossier 📁 Salariés (salaries.js).
 // OPS : chantiers, dépenses et salariés de l'entreprise, rechargés à chaque docs().

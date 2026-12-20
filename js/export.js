@@ -1,4 +1,4 @@
-// BatiDoc — export pour le comptable (onglet « Mes documents », carte #cx), toutes formules (ce sont les données de l'entreprise).
+// Kazdom — export pour le comptable (onglet « Mes documents », carte #cx), toutes formules (ce sont les données de l'entreprise).
 // Fichiers CSV lisibles par Excel en français : séparateur « ; », virgule décimale, UTF-8 avec BOM.
 // Ventes = factures et avoirs ÉMIS dont la date d'émission est dans la période (avoirs en négatif).
 // Encaissements = paiements reçus dont la date est dans la période.
@@ -49,5 +49,5 @@ $("cx_du").onchange=$("cx_au").onchange=chargerExport;
 $("cx").onclick=function(e){var k=e.target.dataset.cx;if(!k)return;
  if(k=="ouvrir"){$("cx_c").hidden=!$("cx_c").hidden;if(!$("cx_c").hidden)chargerExport();return}
  if(!CX)return;var suf=CX.p[0]+"_"+CX.p[1]+".csv";
- if(k=="ventes")telechargerCsv("batidoc-ventes-"+suf,csv(lignesVentes(CX.ds,CX.su)));
- if(k=="enc")telechargerCsv("batidoc-encaissements-"+suf,csv(lignesEncaissements(CX.ps)))};
+ if(k=="ventes")telechargerCsv("kazdom-ventes-"+suf,csv(lignesVentes(CX.ds,CX.su)));
+ if(k=="enc")telechargerCsv("kazdom-encaissements-"+suf,csv(lignesEncaissements(CX.ps)))};

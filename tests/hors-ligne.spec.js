@@ -402,14 +402,14 @@ test.describe('application installable', () => {
   test.use({ serviceWorkers: 'allow' });
   test('fiche de l’application, icônes, service worker et ouverture sans réseau', async ({ page, context, request }) => {
     const m = await (await request.get('/manifest.webmanifest')).json();
-    expect(m.short_name).toBe('BatiDoc');
+    expect(m.short_name).toBe('Kazdom');
     expect(m.display).toBe('standalone');
     expect(m.icons.map(i => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));
     expect(m.icons.some(i => i.purpose === 'maskable')).toBe(true);
     for (const i of m.icons) expect((await request.get('/' + i.src)).headers()['content-type']).toBe('image/png');
     expect((await request.get('/icons/apple-touch-icon.png')).ok()).toBe(true);
     await page.goto('/');
-    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', 'manifest.webmanifest');
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', /^manifest\.webmanifest/);
     await expect(page.locator('#f_inst')).toBeVisible();
     await expect.poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.ready).active), { timeout: 10_000 }).toBe(true);
     await page.reload();

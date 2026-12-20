@@ -1,4 +1,4 @@
-// BatiDoc — dossier 📁 Salariés de « Mes documents » (choix de l'utilisateur, 19/12/2026) : fiche de chaque salarié (poste,
+// Kazdom — dossier 📁 Salariés de « Mes documents » (choix de l'utilisateur, 19/12/2026) : fiche de chaque salarié (poste,
 // taux horaire BRUT pour le relevé et la paie, coût horaire CHARGÉ pour la marge des chantiers), heures saisies À LA SEMAINE
 // (grille du lundi au dimanche, chantier + heures par jour) et relevé d'heures du mois (imprimable / PDF).
 // Une ligne d'heures = une dépense « main-d'œuvre » du chantier (salarie_id, heures, montant = heures × coût chargé).

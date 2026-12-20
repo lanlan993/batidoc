@@ -6,7 +6,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { CLE, FORMULES, WEBHOOK_URL, cleTarif, stripe } from "./stripe.ts";
 
 const SITE = "https://lanlan993.github.io/batidoc/";
-const ORIGINES: Record<string, string> = { "https://lanlan993.github.io": SITE, "http://localhost:8765": "http://localhost:8765/" };
+const ORIGINES: Record<string, string> = { "https://kazdom.fr": "https://kazdom.fr/", "https://www.kazdom.fr": "https://www.kazdom.fr/", "https://lanlan993.github.io": SITE, "http://localhost:8765": "http://localhost:8765/" };
 
 function reponse(origine: string, corps: unknown, statut = 200) {
   return new Response(JSON.stringify(corps), {
@@ -42,7 +42,7 @@ async function assurerWebhook() {
   const liste = await stripe("GET", "webhook_endpoints", { limit: 100 });
   if (liste.data.some((w: { url: string }) => w.url === WEBHOOK_URL)) return;
   await stripe("POST", "webhook_endpoints", {
-    url: WEBHOOK_URL, api_version: "2024-06-20", description: "BatiDoc : mise à jour des abonnements",
+    url: WEBHOOK_URL, api_version: "2024-06-20", description: "Kazdom : mise à jour des abonnements",
     enabled_events: ["checkout.session.completed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "invoice.paid", "invoice.payment_failed"],
   });
 }
@@ -53,7 +53,7 @@ async function assurerPortail(t: { ids: Record<string, string>; produits: Record
   if (c) return c.id;
   const nv = await stripe("POST", "billing_portal/configurations", {
     metadata: { batidoc: "1" },
-    business_profile: { headline: "BatiDoc : gérer mon abonnement" },
+    business_profile: { headline: "Kazdom : gérer mon abonnement" },
     features: {
       customer_update: { enabled: true, allowed_updates: ["name", "email", "address"] },
       invoice_history: { enabled: true },

@@ -1,4 +1,4 @@
-// BatiDoc — accueil : la présentation reste visible pour tous ; une fois connecté,
+// Kazdom — accueil : la présentation reste visible pour tous ; une fois connecté,
 // un bandeau personnel en haut, sans les tarifs. L'abonnement se gère dans « Mon espace ».
 // « Bien démarrer » (étapes cliquables) est dans ce bandeau, sur l'accueil.
 var amT;
@@ -8,7 +8,7 @@ function remplirAccueil(){
  $("acc_band").hidden=!moi;$("h_note").hidden=moi;$("acc_tarifs").hidden=moi;
  if(!moi)return;
  if(p){$("ab_t").textContent="Bonjour"+(md.nom?" "+md.nom.split(" ")[0]:"");$("ab_s").textContent="Publiez vos travaux et retrouvez les entreprises intéressées.";return}
- if(!E){$("ab_t").textContent="Bonjour";$("ab_s").textContent=ROLE=="retire"?"Vous ne faites plus partie d’une équipe sur BatiDoc.":"Chargement de votre espace…";return}
+ if(!E){$("ab_t").textContent="Bonjour";$("ab_s").textContent=ROLE=="retire"?"Vous ne faites plus partie d’une équipe sur Kazdom.":"Chargement de votre espace…";return}
  $("ab_t").textContent="Bonjour, "+(E.nom||"bienvenue");$("ab_s").textContent=AB?"Vos devis, factures et marchés vous attendent dans votre espace.":"Votre accès est suspendu : rendez-vous dans « Mon espace » pour le rétablir."}
 function bienDemarrer(){var aide=[];if(!$("aide_l"))return;if(!E||estPart()){$("aide_c").hidden=true;return}
  if(ROLE!="membre"&&(!E.siret||!E.assurance_decennale))aide.push(["ent","Complétez la fiche de votre entreprise (SIRET, assurance décennale) : elle apparaît sur vos devis et factures."]);

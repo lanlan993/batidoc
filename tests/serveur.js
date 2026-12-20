@@ -12,4 +12,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
     res.end(data);
   });
-}).listen(port, () => console.log('BatiDoc : http://localhost:' + port));
+}).listen(port, () => console.log('Kazdom : http://localhost:' + port));

@@ -1,4 +1,4 @@
-// BatiDoc — suivi des paiements et relances des factures émises.
+// Kazdom — suivi des paiements et relances des factures émises.
 // Vue `suivi_factures` (base) : net à payer (acompte déjà versé, acomptes déduits, retenue de garantie et avoirs enlevés),
 // payé, reste, échéance, relances. Paiements partiels possibles (table `paiements`) ; facture « payée » quand le reste est à 0.
 // Relances en 3 niveaux (rappel, relance, mise en demeure) envoyées par l'entreprise elle-même (e-mail, WhatsApp, SMS),

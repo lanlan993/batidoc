@@ -1,4 +1,4 @@
-// BatiDoc — devis et factures enregistrés en ligne, émission des factures
+// Kazdom — devis et factures enregistrés en ligne, émission des factures
 save=function(){if(!E)return;clearTimeout(T);T=setTimeout(function(){var o={};P.forEach(function(p){o[COL[p]]=$("e_"+p).value});o.tva_debits=$("e_tvad").checked;if(EF)o.forme_juridique=EF;SB.from("entreprises").update(o).eq("id",E.id).then(function(){})},800)};
 // Numérotation sans trou (règles dans la base) : devis numérotés à l'enregistrement,
 // factures et avoirs numérotés seulement à l'émission (brouillon = numéro interne BR-…, jamais affiché).

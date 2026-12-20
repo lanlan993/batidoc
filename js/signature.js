@@ -1,4 +1,4 @@
-// BatiDoc — signature du devis en ligne (signature électronique simple).
+// Kazdom — signature du devis en ligne (signature électronique simple).
 // Entreprise : dans un devis affiché, « Faire signer en ligne » crée un lien secret (?signer=CODE) à envoyer au client
 // (copier, WhatsApp, SMS, e-mail). Le devis présenté au client est une copie figée de l'aperçu (empreinte SHA-256).
 // Client, sans compte : il lit le devis (cadre isolé, sans script), écrit son nom, coche « bon pour accord », signe au doigt.
@@ -8,7 +8,7 @@ var SIGL=null,SIGCODE=(function(){try{var c=new URLSearchParams(location.search)
 function lienSignature(c){return location.origin+location.pathname+"?signer="+c}
 function dateHeure(d){d=new Date(d);return d.toLocaleDateString("fr-FR")+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 // Bloc imprimé à la place de « Bon pour accord » quand le devis est signé
-function blocSigne(s){return'<div class="sig-ok"><b>Bon pour accord, signé électroniquement</b> le '+esc(dateHeure(s.signe_le))+' par '+esc(s.signataire||"")+(s.signature_image&&/^data:image\/png;base64,/.test(s.signature_image)?'<br><img alt="Signature du client" src="'+esc(s.signature_image)+'">':'')+'<br><small>Signature électronique simple via BatiDoc. Empreinte du devis signé (SHA-256) : '+esc(s.empreinte||"")+'</small></div>'}
+function blocSigne(s){return'<div class="sig-ok"><b>Bon pour accord, signé électroniquement</b> le '+esc(dateHeure(s.signe_le))+' par '+esc(s.signataire||"")+(s.signature_image&&/^data:image\/png;base64,/.test(s.signature_image)?'<br><img alt="Signature du client" src="'+esc(s.signature_image)+'">':'')+'<br><small>Signature électronique simple via Kazdom. Empreinte du devis signé (SHA-256) : '+esc(s.empreinte||"")+'</small></div>'}
 function texteSignature(){var f=DVF||{},c=f.clients||{};return"Bonjour"+(c.nom?" "+c.nom:"")+",\n\nVoici notre devis n° "+f.numero+" ("+eur(+f.total_ttc||0)+" TTC). Vous pouvez le lire et le signer en ligne ici :\n"+lienSignature(SIGL.code)+"\n\nCordialement,\n"+((E&&E.nom)||"")}
 async function signatureDevis(f){var b=$("dv_sig");SIGL=null;b.hidden=true;b.innerHTML="";if(!f||f.type!="devis"||f.accepte_manuel)return;
  var r=await SB.from("signatures_devis").select("id,code,statut,created_at,expire_le,signe_le,signataire,signature_image,motif_refus,particulier,empreinte").eq("document_id",f.id).order("created_at",{ascending:false}).limit(1);

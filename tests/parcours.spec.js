@@ -92,7 +92,7 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
   await page.locator('#d_c [data-u="1"]').setInputFiles(path.join(__dirname, 'fichiers', 'piece.txt'));
   await expect(page.locator('#d_c [data-o]')).toHaveText('Ouvrir « piece.txt »');
   const contenu = await page.evaluate(async () => { const s = await SB.storage.from('dossiers').createSignedUrl(PC[1].fichier_path, 60); return (await fetch(s.data.signedUrl)).text(); });
-  expect(contenu).toContain('Pièce de test BatiDoc');
+  expect(contenu).toContain('Pièce de test Kazdom');
 
   await page.reload();
   await expect(page.locator('#d_st')).toHaveValue('depose');
@@ -116,7 +116,7 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
 test('annonce privée : un particulier publie, une entreprise est intéressée', async ({ browser }) => {
   const P = await (await browser.newContext()).newPage();
   const E = await (await browser.newContext()).newPage();
-  const titre = 'Test BatiDoc ' + Date.now() + ' : terrasse carrelée';
+  const titre = 'Test Kazdom ' + Date.now() + ' : terrasse carrelée';
 
   await inscrire(P, 'part', 'Marie Test');
   await expect(P.locator('#n_m')).toBeHidden(); await expect(P.locator('#n_p')).toBeVisible();
@@ -976,7 +976,7 @@ test('suivi des paiements : paiement partiel, relance, facture payée, carte « 
   await expect(page.locator('#cx_r')).toContainText(/Encaissé sur la période\s*500,00/);
   const fs = require('fs');
   const [v] = await Promise.all([page.waitForEvent('download'), page.click('[data-cx="ventes"]')]);
-  expect(v.suggestedFilename()).toMatch(/^batidoc-ventes-\d{4}-\d{2}-01_\d{4}-\d{2}-\d{2}\.csv$/);
+  expect(v.suggestedFilename()).toMatch(/^kazdom-ventes-\d{4}-\d{2}-01_\d{4}-\d{2}-\d{2}\.csv$/);
   const tv = fs.readFileSync(await v.path(), 'utf8');
   expect(tv.charCodeAt(0)).toBe(0xfeff);
   const lv = tv.slice(1).trim().split('\r\n');

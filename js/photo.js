@@ -1,4 +1,4 @@
-// BatiDoc — dépense depuis la photo d'une facture de fournisseur (dossier « Dépenses » de « Mes documents »).
+// Kazdom — dépense depuis la photo d'une facture de fournisseur (dossier « Dépenses » de « Mes documents »).
 // La photo est réduite dans le navigateur (JPEG, 1600 px au plus), lue SUR LE TÉLÉPHONE par tesseract.js 5.1.1 (jsDelivr,
 // chargé au premier usage, langue française ; aucune image envoyée à un service de lecture), puis gardée dans le bucket privé
 // `justificatifs` (chemin « entreprise/uuid.jpg », colonne `depenses.justificatif`). Les montants proposés sont à vérifier.

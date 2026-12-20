@@ -1,4 +1,4 @@
-// BatiDoc — annonces de travaux (particuliers et entreprises)
+// Kazdom — annonces de travaux (particuliers et entreprises)
 var AN=[];
 function fillAn(){var s_=$("an_c");if(s_.options.length>1)return;s_.innerHTML='<option value="">Je ne sais pas</option>'+cats.slice(1).map(function(c){return'<option>'+esc(c)+'</option>'}).join("");
  var d=new Date(Date.now()+30*864e5);$("an_dl").max=d.toISOString().slice(0,10);$("an_dl").min=new Date().toISOString().slice(0,10)}

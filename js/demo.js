@@ -1,4 +1,4 @@
-// BatiDoc — démonstration sans compte (#demo, 20/12/2026) : l'éditeur de devis avec un exemple déjà rempli.
+// Kazdom — démonstration sans compte (#demo, 20/12/2026) : l'éditeur de devis avec un exemple déjà rempli.
 // Rien n'est enregistré : ni en ligne, ni dans le téléphone (save() et « Enregistrer » sont neutralisés).
 // En quittant la démonstration, l'éditeur est vidé et les informations de « Mon entreprise » du téléphone remises.
 var DEMO=false;

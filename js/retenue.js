@@ -1,4 +1,4 @@
-// BatiDoc — libération de la retenue de garantie (loi n° 71-584 du 16 juillet 1971).
+// Kazdom — libération de la retenue de garantie (loi n° 71-584 du 16 juillet 1971).
 // La retenue (0 à 5 % du TTC des situations et du solde) n'est pas dans le « net à payer » des factures.
 // Dans le devis affiché, cadre « Retenue de garantie » (#rgl, dans « Facturation du devis ») : total retenu, reçu, reste,
 // date de réception des travaux (`documents.date_reception` du devis), libérable un an après ; demande de libération
@@ -9,7 +9,7 @@ function ajouterUnAn(d){if(!d)return null;var x=new Date(String(d).slice(0,10)+"
 function etatRetenue(reste,lib){if(!(reste>0.005))return{c:"ok",t:"✅ Retenue récupérée"};if(!lib)return{c:"att",t:"Indiquez la date de réception des travaux"};
  var n=Math.round((new Date(lib+"T12:00:00")-new Date(aujourdhui()+"T12:00:00"))/864e5);
  return n<=0?{c:"att",t:"🔔 Libérable depuis le "+dFr(lib)}:{c:"att",t:"Libérable le "+dFr(lib)+" (dans "+n+" jour"+(n>1?"s":"")+")"}}
-function texteLiberation(r){var ent=(E&&E.nom)||"",fs=r.fs.filter(function(s){return s.retenue_reste>0.005}).map(function(s){return s.numero}).join(", ");
+function texteLiberation(r){var ent=(E&&E.nom)||"",fs=r.fs.filter(function(s){return s.retenue_reste>0.005}).map(function(s){return s.numero}).sort().join(", ");
  return"Bonjour"+(r.client?" "+r.client:"")+",\n\nObjet : libération de la retenue de garantie — devis n° "+r.devis+"\n\nLes travaux ont été réceptionnés le "+dFr(r.rec)+". Le délai d’un an prévu par la loi n° 71-584 du 16 juillet 1971 "+(r.lib<=aujourdhui()?"est écoulé depuis le ":"prend fin le ")+dFr(r.lib)+".\n\nNous vous remercions de bien vouloir nous régler la retenue de garantie de "+eur(r.reste)+" (facture"+(fs.indexOf(",")>-1?"s":"")+" n° "+fs+")"+(r.lib<=aujourdhui()?".":" à cette date.")+"\n\nCordialement,\n"+ent}
 async function blocRetenue(f){var b=$("rgl");RGL=null;if(!b)return;b.hidden=true;b.innerHTML="";
  var q=await Promise.all([SB.from("suivi_factures").select("id,numero,date_emission,retenue,retenue_payee,retenue_reste,client_nom,client_email,client_tel").eq("devis_origine",f.id).gt("retenue",0).order("date_emission"),

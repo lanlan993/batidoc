@@ -1,4 +1,4 @@
-// BatiDoc — « Nouveau document » : facture, avoir ou avenant RATTACHÉ à un document existant (choix de l'utilisateur, 19/12/2026).
+// Kazdom — « Nouveau document » : facture, avoir ou avenant RATTACHÉ à un document existant (choix de l'utilisateur, 19/12/2026).
 // Facture : un devis ACCEPTÉ ; avoir et avenant : une facture ÉMISE. On ouvre ensuite le document dans « Mes documents »
 // et on reprend le parcours existant (Facturation du devis, Faire un avoir, Créer un avenant).
 var RAT=null;

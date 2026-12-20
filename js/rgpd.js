@@ -1,4 +1,4 @@
-// BatiDoc — « Mon compte et mes données » : copie de mes données et suppression du compte (RGPD).
+// Kazdom — « Mon compte et mes données » : copie de mes données et suppression du compte (RGPD).
 // Carte dans « Mon entreprise » (entreprises, #cpt_e) et dans « Mes annonces » (particuliers, #cpt_p).
 // La suppression passe par la fonction serveur « supprimer-compte » (abonnement Stripe arrêté, fichiers et données effacés).
 function carteCompte(){return'<h2>Mon compte et mes données</h2><p class="note">Compte : <b class="cp-mail"></b></p>'
@@ -20,7 +20,7 @@ async function exporterDonnees(){var u=S&&S.user;if(!u)return;
   q("dossiers_de_reponse",SB.from("dossiers").select("*,dossier_pieces(*)").eq("entreprise_id",id)),q("alertes",SB.from("alertes_marches").select("*").eq("entreprise_id",id)),
   q("marches_suivis",SB.from("marches_suivis").select("*").eq("entreprise_id",id)),q("interets_envoyes",SB.from("marches_interets").select("*").eq("entreprise_id",id)))}
  await Promise.all(t);
- var b=new Blob([JSON.stringify(o,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="batidoc-mes-donnees-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},30000)}
+ var b=new Blob([JSON.stringify(o,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kazdom-mes-donnees-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},30000)}
 async function supprimerCompte(c,msg){
  if(c.querySelector(".cp-ok").value.trim().toUpperCase()!="SUPPRIMER"){msg("Écrivez SUPPRIMER pour confirmer.");return}
  var a=await SB.auth.signInWithPassword({email:S.user.email,password:c.querySelector(".cp-pw").value});if(a.error){msg("Mot de passe incorrect.");return}

@@ -1,7 +1,7 @@
-// BatiDoc — service worker : rend l'application installable et ouvre l'écran même sans réseau.
+// Kazdom — service worker : rend l'application installable et ouvre l'écran même sans réseau.
 // Toujours le réseau d'abord (les mises à jour arrivent tout de suite) ; la copie locale ne sert qu'hors connexion.
 // Ne touche jamais aux données (Supabase, Stripe, autres sites) : seulement les fichiers du site.
-const CACHE = "batidoc-v1";
+const CACHE = "kazdom-v1";
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png"]))); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {

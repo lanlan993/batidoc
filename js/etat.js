@@ -1,5 +1,5 @@
-// BatiDoc — suivi d'un devis : Brouillon → Envoyé → Accepté (choix de l'utilisateur, 19/12/2026).
-// « Envoyé » : automatiquement à l'envoi depuis BatiDoc (e-mail, WhatsApp, lien de signature), ou bouton « Marquer comme envoyé ».
+// Kazdom — suivi d'un devis : Brouillon → Envoyé → Accepté (choix de l'utilisateur, 19/12/2026).
+// « Envoyé » : automatiquement à l'envoi depuis Kazdom (e-mail, WhatsApp, lien de signature), ou bouton « Marquer comme envoyé ».
 // « Accepté » : signature en ligne, ou bouton « Le client a accepté » avec la date (devis signé sur papier, accord écrit).
 // Un devis accepté est verrouillé (devis_signe() en base) ; l'acceptation à la main s'annule tant qu'il n'y a ni facture ni avenant.
 // On ne facture qu'un devis accepté (base : devis_non_accepte).
@@ -12,12 +12,12 @@ async function cadreEtat(f){var b=$("dv_etat");b.hidden=true;b.innerHTML="";if(!
   if(f.accepte_manuel){var q=await SB.from("documents").select("id,statut,facture_auto").or("devis_origine.eq."+f.id+",avenant_de.eq."+f.id);if(DVF!==f)return;
    if(!(q.data||[]).some(function(x){return!(x.facture_auto&&x.statut=="brouillon")}))h+='<button class="btn o sm" type="button" data-et="annul">Annuler l’acceptation</button>'}}
  else{if(e=="ref")h+='<p class="pay-e retard">❌ Refusé par le client.</p>';
-  else if(e=="bro")h+='<p class="note">Pas encore envoyé au client. Il passe en « Envoyé » tout seul si vous l’envoyez depuis BatiDoc (E-mail, WhatsApp, signature en ligne).</p><button class="btn o sm" type="button" data-et="env">Marquer comme envoyé</button>';
+  else if(e=="bro")h+='<p class="note">Pas encore envoyé au client. Il passe en « Envoyé » tout seul si vous l’envoyez depuis Kazdom (E-mail, WhatsApp, signature en ligne).</p><button class="btn o sm" type="button" data-et="env">Marquer comme envoyé</button>';
   else h+='<p class="note">Envoyé au client, en attente de sa réponse.</p>';
   h+='<h3 class="pay-r">Le client a accepté ?</h3><p class="note">Signé sur papier, accord par e-mail ou par courrier : indiquez la date et gardez la preuve. '+(av?"L’avenant":"Le devis")+' sera verrouillé'+(av?".":" et rangé dans « Factures » pour le facturer.")+'</p><label for="et_d">Date d’acceptation</label><input id="et_d" type="date" max="'+aujourdhui()+'" value="'+aujourdhui()+'"><button class="btn o sm" type="button" data-et="ok">Le client a accepté</button>'}
  b.innerHTML=h+'<p class="note" id="et_msg" role="status"></p>';b.hidden=false}
 async function rouvrirDoc(id){await docs();var i=DOCS.findIndex(function(d){return d.id==id});if(i>-1)await voirDoc(i)}
-// Envoi depuis BatiDoc : un devis en brouillon passe en « Envoyé »
+// Envoi depuis Kazdom : un devis en brouillon passe en « Envoyé »
 async function marquerEnvoye(){var f=DVF;if(!f||f.type!="devis"||f.statut!="brouillon")return;var r=await SB.from("documents").update({statut:"envoye"}).eq("id",f.id);if(r.error)return;f.statut="envoye";if(DVF===f)cadreEtat(f);docs()}
 $("dv_etat").onclick=async function(ev){var k=ev.target.dataset.et,f=DVF;if(!k||!f)return;var m=function(t){var x=$("et_msg");if(x)x.textContent=t};
  if(k=="env"){var r=await SB.from("documents").update({statut:"envoye"}).eq("id",f.id);if(r.error){m("Erreur, réessayez.");return}await rouvrirDoc(f.id);return}

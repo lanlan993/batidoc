@@ -1,4 +1,4 @@
-/* BatiDoc — styles */
+/* Kazdom — styles */
 :root{--bg:#faf6ef;--card:#fffdf9;--tx:#2a2a26;--mu:#7a7468;--bd:#e8dfd0;--ac:#1f6b58;--act:#fff;--soft:#e6f0ea;--tc:#c4623a;--hd:rgba(250,246,239,.92);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171512;--card:#211e1a;--tx:#efe9df;--mu:#a79f90;--bd:#382f27;--ac:#4cc2a0;--act:#0f1a16;--soft:#1d2e28;--tc:#e08a63;--hd:rgba(23,21,18,.92)}}

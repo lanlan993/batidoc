@@ -1,4 +1,4 @@
-// BatiDoc — aperçu des devis et factures sur téléphone (choix de l'utilisateur, 19/12/2026) : le document est mis en page
+// Kazdom — aperçu des devis et factures sur téléphone (choix de l'utilisateur, 19/12/2026) : le document est mis en page
 // à la largeur d'une page (A4L px), puis réduit (CSS zoom) pour tenir dans l'écran : même rendu que le PDF, sans mots coupés.
 // « Agrandir » l'ouvre en plein écran à taille réelle (défilement et zoom avec les doigts).
 var A4L=760;

@@ -1,7 +1,7 @@
 {
   "name": "batidoc",
   "private": true,
-  "description": "BatiDoc : devis, factures et marchés pour le BTP aux Antilles-Guyane",
+  "description": "Kazdom : devis, factures et marchés pour le BTP aux Antilles-Guyane",
   "scripts": {
     "test": "playwright test --project=hors-ligne",
     "test:complet": "playwright test",
