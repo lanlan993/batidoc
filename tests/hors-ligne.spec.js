@@ -575,7 +575,7 @@ test('avenant : en-tête, travaux en moins (quantité négative), nouveau montan
   await expect(page.locator('#type_i')).toBeAttached();
 });
 
-test('Mes documents : dossier Devis en groupes Brouillon / Envoyé / Accepté ; Factures par chantier, sans ligne « Devis »', async ({ page }) => {
+test('Mes documents : un seul dossier Chantiers (devis, avenants, factures, avoirs de chaque chantier)', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('docs'); });
@@ -594,13 +594,16 @@ test('Mes documents : dossier Devis en groupes Brouillon / Envoyé / Accepté ; 
       S('d2', { type: 'devis', numero: 'D-2026-002', created_at: '2026-12-02', _fac: true, chantier_id: 'cB', chantiers: { nom: 'Case B' } }),
       S('d1', { type: 'devis', numero: 'D-2026-001', statut: 'accepte', created_at: '2026-12-01', _fac: true, chantier_id: 'cA', chantiers: { nom: 'Villa A' } })];
     ouvrirClasseur('devis'); });
-  await expect(page.locator('#dl_f [data-dlf="devis"]')).toContainText('5 documents');
-  await expect(page.locator('#dl_f [data-dlf="factures"]')).toContainText('5 documents');
+  await expect(page.locator('#dl_f [data-dlf]').first()).toHaveAttribute('data-dlf', 'chantiers');
+  await expect(page.locator('#dl_f [data-dlf="devis"], #dl_f [data-dlf="factures"]')).toHaveCount(0);
+  await expect(page.locator('#dl_f [data-dlf="chantiers"]')).toHaveClass(/on/);
+  await expect(page.locator('#dl_f [data-dlf="chantiers"]')).toContainText('3 chantiers');
   const tx = async () => (await page.locator('#dl .item > span:first-child').allInnerTexts()).map(x => x.split('\n')[0]);
-  // Dossier « Devis » : un sous-dossier par chantier, l'état écrit sur chaque devis
   const sf = async () => (await page.locator('#dl .dl-sf > summary').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim());
-  expect(await sf()).toEqual(['🏗️ Sans chantier Mme A · 3 devis', '🏗️ Case B Mme A · 1 devis', '🏗️ Villa A Mme A · 1 devis']);
-  expect(await tx()).toEqual(['Devis D-2026-005 · refusé', 'Devis D-2026-004 · ⏳ en signature', 'Devis D-2026-003 · brouillon', 'Devis D-2026-002 · brouillon', '🔒 Devis D-2026-001 ✅ accepté']);
+  expect(await sf()).toEqual(['🏗️ Villa A Mme A · 1 devis · 1 avenant · 2 factures', '🏗️ Case B Mme A · 1 devis · 1 facture · 1 avoir', '🏗️ Sans chantier Mme A · 3 devis']);
+  expect(await tx()).toEqual(['🔒 Devis D-2026-001 ✅ accepté', 'Avenant D-2026-001-A1', '🔒 Facture d’acompte F-2026-001', 'Facture (à émettre)',
+    'Devis D-2026-002 · brouillon', '🔒 Facture F-2026-002', '🔒 Avoir A-2026-001',
+    'Devis D-2026-003 · brouillon', 'Devis D-2026-004 · ⏳ en signature', 'Devis D-2026-005 · refusé']);
   // Sous-dossiers fermés par défaut ; ouverts au toucher, et gardés ouverts
   await page.evaluate(() => { localStorage.removeItem('bd_dlo'); listeDocs(); });
   await expect(page.locator('#dl .dl-sf[open]')).toHaveCount(0);
@@ -609,15 +612,9 @@ test('Mes documents : dossier Devis en groupes Brouillon / Envoyé / Accepté ; 
   await page.evaluate(() => listeDocs());
   await expect(page.locator('#dl .dl-sf[open]')).toHaveCount(1);
   await page.evaluate(() => { localStorage.setItem('bd_dlo', 'tous'); listeDocs(); });
-  // Dossier « Factures » : rangé par chantier, sans ligne « Devis » (le devis accepté est devenu une facture)
-  await page.click('#dl_f [data-dlf="factures"]');
-  await expect(page.locator('#dl_f [data-dlf="factures"]')).toHaveClass(/on/);
-  expect(await sf()).toEqual(['🏗️ Villa A Mme A · 3 documents', '🏗️ Case B Mme A · 2 documents']);
-  expect(await tx()).toEqual(['🔒 Facture d’acompte F-2026-001', 'Avenant D-2026-001-A1', 'Facture (à émettre)', '🔒 Facture F-2026-002', '🔒 Avoir A-2026-001']);
-  await page.evaluate(() => { window.VU = []; voirDoc = (i) => VU.push(DOCS[i].numero); });
-  await page.locator('#dl .dl-sf .lnk').first().click();
-  expect(await page.evaluate(() => VU)).toEqual(['D-2026-001']);
-  expect(await page.evaluate(() => sessionStorage.getItem('bd_dlf'))).toBe('factures');
+  // Ancien dossier gardé en mémoire (« devis » / « factures ») : on retombe sur « Chantiers »
+  await page.evaluate(() => ouvrirClasseur('factures'));
+  expect(await page.evaluate(() => sessionStorage.getItem('bd_dlf'))).toBe('chantiers');
   expect(await page.evaluate(() => [etapeDevis({ statut: 'brouillon' }), etapeDevis({ statut: 'brouillon', signatures_devis: [{ statut: 'en_attente' }] }), etapeDevis({ statut: 'envoye' }), etapeDevis({ statut: 'accepte' }), etapeDevis({ statut: 'refuse' })])).toEqual(['bro', 'env', 'env', 'acc', 'ref']);
 });
 
