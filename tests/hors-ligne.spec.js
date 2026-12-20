@@ -420,8 +420,11 @@ test.describe('application installable', () => {
     await expect(page.locator('#acc_pub h1')).toBeVisible();
     await context.setOffline(false);
     // Lien du pied de page : ouvre les explications dans la FAQ
-    await page.click('#f_inst');
-    await expect(page.locator('#faq_app')).toHaveAttribute('open', '');
+    await page.waitForLoadState('networkidle');
+    await expect(async () => {
+      await page.click('#f_inst');
+      await expect(page.locator('#faq_app')).toHaveAttribute('open', '', { timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
     await expect(page.locator('#inst_t')).toContainText('Partager');
     // Accueil, tout en bas : boutons iPhone et Android avec les étapes
     await page.goto('/#accueil');
