@@ -147,22 +147,21 @@ async function ouvrirMoins(plus){plus=plus===true;var c=CUR||{},M=null;
  MOINS=M;MOPLUS=plus;var w=document.createElement("div");w.className="chp";w.id="mo";document.body.appendChild(w);rendreMoins();
  var fin=function(){w.remove();document.removeEventListener("keydown",ech);MOINS=null},ech=function(e){if(e.key=="Escape")fin()};document.addEventListener("keydown",ech);
  w.onclick=function(e){var t=e.target.closest("button,a")||e.target,d=t.dataset;
-  if(d.mom!=null){MOPLUS=d.mom=="plus";rendreMoins();return}
-  if(d.moi!=null){var it=MOINS.all[+d.moi],v=+String(($("moq"+d.moi)||{}).value||"").replace(",",".");if(!(v>0))return;var r=resteMo(MOINS)[it.k];if(!MOPLUS)v=Math.min(v,r);deduireMo(it.lot.nom,it,v,MOPLUS);toastDev((MOPLUS?"Plus-value : ":"Moins-value : ")+it.l);rendreMoins();return}
+  if(d.moi!=null){var it=MOINS.all[+d.moi],pv=d.sg=="+",v=+String(($("moq"+d.moi)||{}).value||"").replace(",",".");if(!(v>0))return;var r=resteMo(MOINS)[it.k];if(!pv)v=Math.min(v,r);if(!(v>0))return;deduireMo(it.lot.nom,it,v,pv);toastDev((pv?"Plus-value : ":"Moins-value : ")+it.l);rendreMoins();return}
   if(d.mol!=null){var lot=MOINS.lots[+d.mol],r2=resteMo(MOINS),n=0;lot.items.forEach(function(it){if(r2[it.k]>0){deduireMo(lot.nom,it,r2[it.k],false);n++}});if(n)toastDev("Lot retiré : "+lot.nom);rendreMoins();return}
-  if(d.mox!=null){fin();ligneLibrePM(MOPLUS);return}
+  if(d.mox!=null){fin();ligneLibrePM(d.mox=="plus");return}
   if(d.mopk!=null){var c=C[+d.mopk];ajoutPV(d.mopl,{l:c[1],u:c[2],p:+c[3],q:1});toastDev("Plus-value : "+c[1]);rendreMoins();return}
   if(d.mof!=null){var jf=ajoutPV(d.mof,{l:"",u:"u",p:0,q:1});fin();focusLigne(jf);return}
   if(d.monl!=null||d.mols!=null){var nm=(d.mols!=null?d.mols:(($("mo_ln")||{}).value||"")).trim();if(!nm){var ln=$("mo_ln");if(ln)ln.focus();return}if(!titrePV("n:"+nm))creerLot(nm);toastDev("Nouveau lot : "+nm);rendreMoins();var q2=w.querySelector('[data-mos="n:'+nm.replace(/"/g,'\\"')+'"]');if(q2)q2.focus();return}
   if(t==w||t.closest(".chp-x"))fin()}}
-function rendreMoins(){var w=$("mo");if(!w||!MOINS)return;var r=resteMo(MOINS),all=[],h="",pl=MOPLUS;
- MOINS.lots.forEach(function(lot,li){var its=lot.items.filter(function(it){return pl||r[it.k]>0});if(!its.length)return;
-  var tl=its.reduce(function(a,it){return rd(a+rd(r[it.k]*it.p))},0);
-  h+='<div class="mo-lot"><div class="mo-lt"><b>'+esc(lot.nom)+'<small>Total du lot au marché : '+eur(tl)+' HT</small></b>'+(pl?'':'<button type="button" class="btn o sm" data-mol="'+li+'">Retirer tout le lot</button>')+'</div>';
-  its.forEach(function(it){var i=all.length,v=pl?1:r[it.k];all.push(it);
-   h+='<div class="mo-it"><div class="mo-d"><span>'+esc(it.l)+'</span><div class="mo-px"><span>Prix unitaire <b>'+eur(it.p)+'</b> HT / '+esc(it.u)+'</span><span>Au marché <b>'+pctF(r[it.k])+' '+esc(it.u)+'</b></span><span>Total <b>'+eur(rd(r[it.k]*it.p))+'</b> HT</span></div></div>'
-    +'<div class="mo-a"><input id="moq'+i+'" data-moq="'+i+'" type="number" min="0"'+(pl?'':' max="'+r[it.k]+'"')+' step="any" value="'+v+'" aria-label="Quantité '+(pl?'à ajouter à ':'à déduire de ')+esc(it.l)+'"><button type="button" class="btn sm" data-moi="'+i+'">'+(pl?'+ Ajouter':'− Déduire')+'</button><small class="mo-m" id="mom'+i+'">'+montantMo(it,v,pl)+'</small></div></div>'});
-  if(pl)h+=zonePV("m:"+lot.nom);
+function rendreMoins(){var w=$("mo");if(!w||!MOINS)return;var r=resteMo(MOINS),all=[],h="",pl=true,sy=(w.querySelector(".mo-b")||{}).scrollTop||0;
+ MOINS.lots.forEach(function(lot,li){var its=lot.items;
+  var tl=its.reduce(function(a,it){return rd(a+rd(r[it.k]*it.p))},0),reste=its.some(function(it){return r[it.k]>0});
+  h+='<div class="mo-lot"><div class="mo-lt"><b>'+esc(lot.nom)+'<small>Total du lot au marché : '+eur(tl)+' HT</small></b>'+(reste?'<button type="button" class="btn o sm" data-mol="'+li+'">Retirer tout le lot</button>':'')+'</div>';
+  its.forEach(function(it){var i=all.length,rk=r[it.k];all.push(it);
+   h+='<div class="mo-it"><div class="mo-d"><span>'+esc(it.l)+'</span><div class="mo-px"><span>Prix unitaire <b>'+eur(it.p)+'</b> HT / '+esc(it.u)+'</span><span>Au marché <b>'+pctF(rk)+' '+esc(it.u)+'</b></span><span>Total <b>'+eur(rd(rk*it.p))+'</b> HT</span></div></div>'
+    +'<div class="mo-a"><input id="moq'+i+'" data-moq="'+i+'" type="number" min="0" step="any" value="1" aria-label="Quantité à déduire ou à ajouter pour '+esc(it.l)+'"><button type="button" class="btn o sm" data-moi="'+i+'" data-sg="-"'+(rk>0?'':' disabled')+'>− Déduire</button><button type="button" class="btn sm" data-moi="'+i+'" data-sg="+">+ Ajouter</button><small class="mo-m" id="mom'+i+'">'+montantMo(it,1)+'</small></div></div>'});
+  h+=zonePV("m:"+lot.nom);
   h+='</div>'});
  MOINS.all=all;
  if(pl){var noms=MOINS.lots.map(function(x){return sansAcc(x.nom)});
@@ -170,13 +169,14 @@ function rendreMoins(){var w=$("mo");if(!w||!MOINS)return;var r=resteMo(MOINS),a
    h+='<div class="mo-lot mo-new"><div class="mo-lt"><b>'+esc(nm)+'<small>Nouveau lot de cet avenant</small></b></div>'+zonePV("n:"+nm)+'</div>'});
   var sg=sugLots().filter(function(n){return noms.indexOf(sansAcc(n))<0});
   h+='<div class="mo-lot mo-nl"><div class="mo-lt"><b>+ Nouveau lot<small>Un lot qui n’était pas dans le devis</small></b></div><div class="lotsb-s">'+sg.map(function(n){return'<button type="button" class="lot-s" data-mols="'+esc(n)+'">'+esc(n)+'</button>'}).join("")+'</div><div class="lot-m"><input id="mo_ln" placeholder="Autre lot (ex. Peinture)" aria-label="Nom du nouveau lot"><button type="button" class="btn sm" data-monl="1">Créer</button></div></div>'}
- w.innerHTML='<div class="chp-b mo-b" role="dialog" aria-modal="true" aria-labelledby="mo_t"><p class="chp-t" id="mo_t">Avenant : plus ou moins-value</p><div class="cx-seg mo-seg" role="tablist"><a href="#" role="tab" data-mom="moins" class="'+(pl?'':'on')+'" aria-selected="'+!pl+'">− Moins-value</a><a href="#" role="tab" data-mom="plus" class="'+(pl?'on':'')+'" aria-selected="'+pl+'">+ Plus-value</a></div><p class="note chp-n">'+(pl?'Travaux en plus : ajoutez une quantité à une prestation du marché (même prix), une nouvelle prestation dans un lot du devis, ou un nouveau lot en bas.':'Travaux en moins : indiquez la quantité à déduire, ou retirez une prestation ou un lot entier.')+'</p>'+(h||'<p class="note">Tout le marché est déjà déduit.</p>')+'<button type="button" class="p-free" data-mox="1">'+(pl?'+ Autre travail en plus (à écrire)':'+ Autre travail en moins (à écrire)')+'</button><button type="button" class="chp-x">Terminé</button></div>';
- w.querySelectorAll("[data-mom]").forEach(function(a){a.onclick=function(ev){ev.preventDefault()}});
- w.oninput=function(e){var dq=e.target.dataset.mos;if(dq!=null){e.target.nextElementSibling.innerHTML=resPV(dq,e.target.value);return}var i=e.target.dataset.moq;if(i==null)return;var v=+String(e.target.value).replace(",",".")||0;$("mom"+i).textContent=montantMo(MOINS.all[+i],v,MOPLUS)}}
-// Montant de la quantité tapée : « soit −28,00 € HT » (moins-value) ou « soit +28,00 € HT » (plus-value)
-function montantMo(it,v,pl){var m=rd((+v||0)*it.p);return"soit "+(pl?"+":"−")+eur(m)+" HT"}
+ var pm=totauxPM();
+ w.innerHTML='<div class="chp-b mo-b" role="dialog" aria-modal="true" aria-labelledby="mo_t"><p class="chp-t" id="mo_t">Avenant : plus et moins-values</p><p class="note chp-n">Dans cette même feuille : « − Déduire » retire des travaux du marché, « + Ajouter » en ajoute au même prix ; nouvelles prestations sous chaque lot, nouveau lot en bas.</p><div class="mo-rec" id="mo_rec"><span>Plus-values <b>+'+eur(pm[0])+' HT</b></span><span>Moins-values <b>'+(pm[1]?'−':'')+eur(-pm[1])+' HT</b></span><span>Cet avenant <b>'+eur(rd(pm[0]+pm[1]))+' HT</b></span></div>'+h+'<div class="mo-x2"><button type="button" class="p-free" data-mox="plus">+ Autre travail en plus (à écrire)</button><button type="button" class="p-free" data-mox="moins">− Autre travail en moins (à écrire)</button></div><button type="button" class="chp-x">Terminé</button></div>';
+ var bx=w.querySelector(".mo-b");if(bx)bx.scrollTop=sy;
+ w.oninput=function(e){var dq=e.target.dataset.mos;if(dq!=null){e.target.nextElementSibling.innerHTML=resPV(dq,e.target.value);return}var i=e.target.dataset.moq;if(i==null)return;var v=+String(e.target.value).replace(",",".")||0;$("mom"+i).textContent=montantMo(MOINS.all[+i],v)}}
+// Montant de la quantité tapée : « soit 28,00 € HT en moins ou en plus » ; totaux de l'avenant (plus-values, moins-values) en HT
+function montantMo(it,v){var m=rd((+v||0)*it.p);return"soit "+eur(m)+" HT en moins ou en plus"}
+function totauxPM(){var a=0,b=0;L.forEach(function(l){if(l.t)return;var m=rd(l.q*l.p);if(m>0)a=rd(a+m);else b=rd(b+m)});return[a,b]}
 $("moins").onclick=function(){ouvrirMoins(false)};
-$("plusv").onclick=function(){ouvrirMoins(true)};
 // Plus-value : prestations NOUVELLES (demande de l'utilisateur, 20/12/2026). Dans chaque lot du marché, recherche dans le catalogue
 // (`[data-mos]`, `resPV`) ou prestation libre (`[data-mof]`) → ligne SANS préfixe dans le lot « Plus-value — <lot> » ; lots nouveaux
 // (absents du devis) : « + Nouveau lot » (`data-mols` / `#mo_ln` + `data-monl`), lot au nom simple, avec la même recherche.

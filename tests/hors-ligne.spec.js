@@ -943,6 +943,14 @@ test('avenant, plus-value : nouvelle prestation dans un lot du devis et nouveau 
   });
   const mo = page.locator('#mo');
   await expect(mo).toContainText('+ Prestation libre dans ce lot');
+  // Une seule feuille : déduire ET ajouter, sans onglets
+  await expect(mo.locator('[data-mom]')).toHaveCount(0);
+  await mo.locator('[data-moi][data-sg="-"]').first().click();
+  await mo.locator('[data-moi][data-sg="+"]').first().click();
+  await expect(mo.locator('.mo-rec')).toContainText(/Plus-values \+14,00\s€ HT/);
+  await expect(mo.locator('.mo-rec')).toContainText(/Moins-values −14,00\s€ HT/);
+  await expect(mo.locator('[data-moi][data-sg="-"]').first()).toBeEnabled();
+  await page.evaluate(() => { L = []; lines(); rendreMoins(); });
   await mo.locator('[data-mos="m:Maçonnerie"]').fill('parpaing 20');
   await mo.locator('[data-mopk]').first().click();
   await expect(mo.locator('.mo-aj')).toContainText('Nouvelles prestations ajoutées');
