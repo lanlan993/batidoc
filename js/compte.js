@@ -50,9 +50,9 @@ $("c_in").onclick=async function(){var r=await SB.auth.signInWithPassword({email
 var CGU_VERSION="2026-12-19";
 $("c_up").onclick=async function(){var nm=$("c_nom").value.trim();if(!nm){msg(WHO=="p"||INV?"Indiquez votre nom.":"Indiquez le nom de votre entreprise.");return}
  if(!$("c_cgu").checked){msg("Cochez la case pour accepter les conditions d’utilisation et la politique de confidentialité.");return}
- var r=await SB.auth.signUp({email:$("c_mail").value.trim(),password:$("c_pw").value,options:{data:INV?{nom:nm,invite:true,cgu:CGU_VERSION}:WHO=="p"?{type:"particulier",nom:nm,cgu:CGU_VERSION}:{cgu:CGU_VERSION,nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}});
+ var r=await SB.auth.signUp({email:$("c_mail").value.trim(),password:$("c_pw").value,options:{emailRedirectTo:location.origin+location.pathname,data:INV?{nom:nm,invite:true,cgu:CGU_VERSION}:WHO=="p"?{type:"particulier",nom:nm,cgu:CGU_VERSION}:{cgu:CGU_VERSION,nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}});
  if(r.error){msg(r.error.message);return}
- if(r.data.session){msg("");location.hash="#espace"}else msg("Un e-mail de confirmation vous a été envoyé. Cliquez sur le lien, puis connectez-vous.")};
+ if(r.data.session){msg("");location.hash="#espace"}else msg("Presque fini\u00a0! Un e-mail de confirmation vient de vous être envoyé par Kazdom (contact@kazdom.fr). Ouvrez-le et touchez «\u00a0Confirmer mon adresse\u00a0» : votre compte s’ouvrira. Pensez à regarder dans les courriers indésirables.")};
 $("c_g").onclick=function(){SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+"#espace"}})};
 $("out").onclick=function(){SB.auth.signOut()};
 var NJ={"1000":"Entrepreneur individuel","5498":"EURL","5499":"SARL","5710":"SAS","5720":"SASU","5599":"SA","6540":"SCI"};

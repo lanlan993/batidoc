@@ -100,6 +100,11 @@ Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après cha
 - Les prix du catalogue sont des estimations.
 - Aucun témoignage ni chiffre inventé sur le site.
 
+## E-mails (20/12/2026)
+- Boîte **contact@kazdom.fr** : OVH Zimbra (offre offerte avec le domaine, organisation « kazdom », configuration DNS recommandée : MX mx0–mx3.mail.ovh.net, SPF, DKIM). Envoi : ssl0.ovh.net, port 465 SSL/TLS, identifiant = adresse complète. Webmail : webmail.mail.ovh.net.
+- Supabase › Authentication › SMTP : SMTP personnalisé activé (expéditeur contact@kazdom.fr, nom « Kazdom »). Mot de passe saisi par l'utilisateur, jamais dans la conversation.
+- Modèle de l'e-mail de confirmation en français : `emails/confirmation.html` (à coller dans Supabase › Authentication › Emails › Templates › Confirm signup ; sujet « Confirmez votre adresse e-mail – Kazdom »). `signUp` envoie `emailRedirectTo` = adresse du site ouvert.
+
 ## Réglages à rétablir avant le lancement
 - Supabase, Authentication : « Confirm email » DÉSACTIVÉ pour les tests. À réactiver avec un SMTP personnalisé (prévu le 20/12/2026 : boîte contact@kazdom.fr chez OVH, SMTP ssl0.ovh.net, mot de passe saisi par l'utilisateur dans Supabase, jamais dans la conversation ; e-mails en français). Les tests de parcours devront alors être adaptés.
 - Activer la protection contre les mots de passe compromis (Supabase, Authentication).
