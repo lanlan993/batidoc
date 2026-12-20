@@ -824,3 +824,21 @@ test('parties numérotées : ajouter une prestation ou une ligne libre directeme
   await expect(page.locator('#sheet')).toContainText('Location de benne');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('grand catalogue : les prestations touchées vont dans la partie choisie', async ({ page }) => {
+  await page.goto('/#demo');
+  await expect(page.locator('#dest_b')).toBeVisible();
+  await expect(page.locator('#dest option')).toHaveText(['1. Démolition', '2. Carrelage et faïence', '3. Plomberie']);
+  await expect(page.locator('#dest')).toHaveValue('7');
+  await page.selectOption('#dest', { label: '1. Démolition' });
+  await page.fill('#q', 'location de benne');
+  await page.locator('#cat .item').first().click();
+  expect(await page.evaluate(() => [L[3].l, L[4].t])).toEqual([expect.stringContaining('Location de benne'), true]);
+  await expect(page.locator('#tdev')).toContainText('1. Démolition');
+  await page.click('#free');
+  expect(await page.evaluate(() => [L[4].l, L[5].t])).toEqual(['Prestation', true]);
+  await page.click('#part');
+  await expect(page.locator('#dest option:checked')).toHaveText('4. Partie 4');
+  await page.locator('#cat .item').first().click();
+  expect(await page.evaluate(() => [L[L.length - 2].t, L[L.length - 1].l])).toEqual([true, expect.stringContaining('Location de benne')]);
+});

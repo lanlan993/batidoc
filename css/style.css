@@ -437,3 +437,9 @@ body.demo #sheet::after,body.demo .a4-in::after{content:"EXEMPLE";position:absol
 .p-res .item{width:100%}
 .p-free{margin-top:8px;background:none;border:0;color:var(--ac);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:4px 0}
 @media (max-width:520px){.line.part .t>input{flex:1 1 calc(100% - 40px)}}
+/* Grand catalogue : choix de la partie où vont les prestations */
+.dest{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--soft);border:1px solid color-mix(in srgb,var(--ac) 30%,transparent)}
+.dest label{margin:0;font-size:14px;font-weight:600;color:var(--ac)}
+.dest select{flex:1 1 180px;margin:0}
+.tdev{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;background:var(--ac);color:var(--act);font-weight:600;font-size:14px;padding:10px 18px;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;max-width:calc(100% - 40px);text-align:center}
+.tdev.on{opacity:1;transform:translate(-50%,0)}
