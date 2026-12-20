@@ -5,11 +5,11 @@ var EQ_MAX=5;
 // Page de connexion ouverte depuis un lien d'invitation
 async function invitationVue(){var b=$("c_inv");if(!b)return;
  $("c_who").hidden=$("c_whol").hidden=!!INV;b.hidden=!INV;
- if(!INV){$("c_nl").textContent=WHO=="p"?"Votre nom (pour créer un compte)":"Nom de l’entreprise (pour créer un compte)";return}
+ if(!INV){$("c_nl").textContent=WHO=="p"?"Votre prénom et nom":"Nom de l’entreprise";return}
  $("c_nl").textContent="Votre prénom et nom";$("c_nom").placeholder="Prénom et nom";$("c_nom").setAttribute("autocomplete","name");
  b.textContent="Invitation en cours de vérification…";
  var r=await SB.rpc("infos_invitation",{p_code:INV}),d=r.data;
- b.textContent=!d?"Ce lien d’invitation est inconnu. Demandez un nouveau lien à votre patron.":!d.valide?"Ce lien d’invitation a expiré ou a déjà servi. Demandez un nouveau lien à votre patron.":"Vous êtes invité à rejoindre l’équipe de « "+d.entreprise+" » sur Kazdom. Créez votre compte ci-dessous (ou connectez-vous si vous en avez déjà un)."}
+ b.textContent=!d?"Ce lien d’invitation est inconnu. Demandez un nouveau lien à votre patron.":!d.valide?"Ce lien d’invitation a expiré ou a déjà servi. Demandez un nouveau lien à votre patron.":"Vous êtes invité à rejoindre l’équipe de « "+d.entreprise+" » sur Kazdom. Créez votre compte ci-dessous, ou touchez « Se connecter » si vous en avez déjà un."}
 function lienInvitation(c){return location.origin+location.pathname+"?invitation="+encodeURIComponent(c)}
 function texteInvitation(c){return"Bonjour, je vous invite à rejoindre l’équipe "+((E&&E.nom)||"")+" sur Kazdom pour nos devis et factures. Créez votre compte avec ce lien (valable 7 jours) : "+lienInvitation(c)}
 function dateCourte(d){return new Date(d).toLocaleDateString("fr-FR")}

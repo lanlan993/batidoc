@@ -5,21 +5,23 @@ function msg(t){$("cmsg").textContent=t}
 function r2(x){return Math.round(x*100)/100}
 var ATXT="",ROLE="",INV="";
 // Lien d'invitation (formule Équipe) : ?invitation=CODE, gardé le temps de la session
-(function(){try{var c=new URLSearchParams(location.search).get("invitation");if(c){sessionStorage.setItem("bd_inv",c);history.replaceState(null,"",location.pathname+"#connexion")}INV=sessionStorage.getItem("bd_inv")||""}catch(e){}})();
+(function(){try{var c=new URLSearchParams(location.search).get("invitation");if(c){sessionStorage.setItem("bd_inv",c);history.replaceState(null,"",location.pathname+"#inscription")}INV=sessionStorage.getItem("bd_inv")||""}catch(e){}})();
 function accueilEtat(){
  if(typeof accueilMoi=="function"&&!$("v-accueil").hidden)accueilMoi();
  var a=!!S,h=$("h_cta"),pn=$("p_note");
- var p=estPart();h.textContent=p?"Voir mes annonces":a?"Accéder à mon espace":"Essayer gratuitement 5 jours";h.setAttribute("href",p?"#annonces":"#espace");$("h_part").setAttribute("href",a?"#annonces":"#particulier");
+ var p=estPart();h.textContent=p?"Voir mes annonces":a?"Accéder à mon espace":"Essayer gratuitement 5 jours";h.setAttribute("href",p?"#annonces":a?"#espace":"#inscription");$("h_part").setAttribute("href",a?"#annonces":"#particulier");
  pn.textContent=p?"Ces formules sont destinées aux entreprises. Pour les particuliers, Kazdom est gratuit.":a?(ATXT||"Vous êtes connecté."):"5 jours d’essai gratuit sur toutes les formules.";
  document.querySelectorAll("[data-pl]").forEach(function(b){
   if(!b.dataset.t)b.dataset.t=b.textContent;
   var abonne=typeof ABO!="undefined"&&ABO&&ABO.stripe_subscription_id&&ABO.statut!="annule";
   if(a&&p){b.textContent="Pour les entreprises";b.setAttribute("aria-disabled","true");b.removeAttribute("href");delete b.dataset.payer;delete b.dataset.portail;b.style.opacity=".55";b.style.pointerEvents="none"}
   else if(a){b.removeAttribute("aria-disabled");b.style.opacity="";b.style.pointerEvents="";b.setAttribute("href","#espace");if(abonne){b.textContent=ABO.formule==b.dataset.f?"Votre formule actuelle":"Changer de formule";delete b.dataset.payer;b.dataset.portail="1"}else{b.textContent="Choisir "+b.dataset.n;b.dataset.payer=b.dataset.f;delete b.dataset.portail}}
-  else{b.textContent=b.dataset.t;b.setAttribute("href","#espace");delete b.dataset.payer;delete b.dataset.portail;b.removeAttribute("aria-disabled");b.style.opacity="";b.style.pointerEvents=""}})}
+  else{b.textContent=b.dataset.t;b.setAttribute("href","#inscription");delete b.dataset.payer;delete b.dataset.portail;b.removeAttribute("aria-disabled");b.style.opacity="";b.style.pointerEvents=""}})}
 function estPart(){return!!S&&((S.user&&S.user.user_metadata)||{}).type=="particulier"}
 route=function(){var h=location.hash,a=!!S,p=estPart(),prot=["#espace","#marches","#dossier","#annonces"];
- if(h=="#particulier"){if(a){location.hash="#annonces";return}WHO="p";setWho();h="#connexion"}
+ if(h=="#particulier"){if(a){location.hash="#annonces";return}WHO="p";setWho();MODE="up";h="#connexion"}
+ else if(h=="#inscription"){if(a){location.hash=p?"#annonces":"#espace";return}MODE="up";h="#connexion"}
+ else if(h=="#connexion")MODE="in";else if(!a)MODE="in";modeCx();
  if(p&&(h=="#espace"||h=="#marches"||h=="#dossier")){location.hash="#annonces";return}
  var e=h=="#espace"&&a,m=h=="#marches"&&a,d=h=="#dossier"&&a,an=h=="#annonces"&&a,c=h=="#connexion"||(prot.indexOf(h)>-1&&!a),fq=h=="#faq";
  $("v-espace").hidden=!e;$("v-marches").hidden=!m;$("v-dossier").hidden=!d;$("v-annonces").hidden=!an;$("v-connexion").hidden=!c;$("v-faq").hidden=!fq;$("v-accueil").hidden=e||m||d||an||c||fq;
@@ -68,7 +70,17 @@ sug($("e_nom"),$("e_sug"),function(f){$("e_nom").value=f.nom;$("e_siret").value=
 var IN={},WHO="e";
 function setWho(){document.querySelectorAll("#c_who [data-w]").forEach(function(b){b.classList.toggle("on",b.dataset.w==WHO)});var p=WHO=="p";
  $("c_nl").textContent=p?"Votre nom (pour créer un compte)":"Nom de l’entreprise (pour créer un compte)";$("c_nom").placeholder=p?"Prénom et nom":"Commencez à écrire le nom…";$("c_nom").setAttribute("autocomplete",p?"name":"organization");$("c_sug").innerHTML="";PK={};
- $("c_foot").textContent=p?"Gratuit pour les particuliers : publiez vos travaux, les entreprises intéressées vous laissent leurs coordonnées.":"5 jours d’essai gratuit, sans engagement.";$("c_g").hidden=p}
+ $("c_nl").textContent=p?"Votre prénom et nom":"Nom de l’entreprise";
+ $("c_foot").textContent=p?"Gratuit pour les particuliers : publiez vos travaux, les entreprises intéressées vous laissent leurs coordonnées.":"5 jours d’essai gratuit, sans engagement, sans carte bancaire.";modeCx()}
+/* Écran de connexion : deux modes, « in » (se connecter) et « up » (créer un compte). Google : bouton masqué tant que la connexion Google n'est pas configurée dans Supabase (GOOGLE=false). */
+var MODE="in",GOOGLE=false;
+function modeCx(){var up=MODE=="up";
+ document.querySelectorAll("#c_mode [data-m]").forEach(function(b){var on=b.dataset.m==(up?"up":"in");b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+ $("c_h").textContent=INV&&up?"Rejoindre l’équipe":up?"Créer votre compte":"Bon retour sur Kazdom";
+ $("c_upb").hidden=$("c_cgul").hidden=$("c_up").hidden=$("c_foot").hidden=!up;$("c_in").hidden=up;
+ $("c_g").hidden=$("c_ou").hidden=!GOOGLE||(up&&(WHO=="p"||!!INV));
+ $("c_pwl").textContent=up?"Mot de passe (6 caractères minimum)":"Mot de passe";$("c_pw").setAttribute("autocomplete",up?"new-password":"current-password");
+ $("c_sw").innerHTML=up?'Déjà un compte ? <a href="#connexion">Se connecter</a>':'Pas encore de compte ? <a href="#inscription">Créer un compte</a>'}
 $("c_who").onclick=function(e){var w=e.target.dataset.w;if(w){WHO=w;setWho()}};
 function telOk(t){return(t||"").replace(/[^\d+]/g,"")}
 function mailOk(m){return/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(m||"")}

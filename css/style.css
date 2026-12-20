@@ -378,3 +378,18 @@ body.demo #es_tabs,body.demo #mq{display:none!important}
 .demo-fin h3{margin:0 0 6px;text-align:center}.demo-fin ul{margin:6px 0 10px;padding-left:20px}.demo-fin .row{justify-content:center}
 body.demo #sheet,body.demo .a4-in{position:relative}
 body.demo #sheet::after,body.demo .a4-in::after{content:"EXEMPLE";position:absolute;top:38%;left:0;right:0;text-align:center;font:700 120px/1 Fraunces,Georgia,serif;color:rgba(196,98,58,.13);transform:rotate(-24deg);pointer-events:none}
+/* Écran de connexion / création de compte */
+.cx{max-width:440px;margin:8px auto 0;padding:26px 22px}
+.cx h2{text-align:center;margin:0 0 16px}
+.cx-seg{display:flex;background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:4px;margin:0 0 18px}
+.cx-seg a{flex:1;text-align:center;padding:10px 6px;border-radius:99px;color:var(--mu);text-decoration:none;font-weight:600;font-size:15px}
+.cx-seg a.on{background:var(--ac);color:var(--act)}
+.cx label{margin-top:14px}.cx #c_upb>label:first-child{margin-top:0}
+.cx #c_who{margin:6px 0 0}.cx #c_who .chip{flex:1;text-align:center}
+.cx .btn.bl{display:block;width:100%;margin-top:20px;text-align:center}
+.cx .cgu{margin-top:16px}
+.cx #cmsg:empty{display:none}
+.cx-ou{text-align:center;margin:12px 0 0}
+.cx-foot{text-align:center;margin-top:10px}
+.cx-sw{text-align:center;margin:14px 0 0;font-size:15px}.cx-sw a{color:var(--ac);font-weight:600}
+.cx-demo{display:block;text-align:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--bd);color:var(--ac);font-weight:600;text-decoration:none;font-size:15px}

@@ -182,9 +182,30 @@ test('« Publier une annonce gratuite » ouvre l’inscription particulier', asy
   await page.goto('/');
   await page.click('#h_part');
   await expect(page.locator('#c_who .on')).toHaveText('Un particulier');
-  await expect(page.locator('#c_nl')).toContainText('Votre nom');
+  await expect(page.locator('#c_nl')).toContainText('Votre prénom et nom');
   await page.click('#c_who [data-w="e"]');
   await expect(page.locator('#c_nl')).toContainText('Nom de l’entreprise');
+});
+
+test('écran de connexion : deux onglets, « Se connecter » et « Créer un compte »', async ({ page }) => {
+  await page.goto('/#connexion');
+  await expect(page.locator('#c_h')).toHaveText('Bon retour sur Kazdom');
+  await expect(page.locator('#c_in')).toBeVisible();
+  for (const id of ['#c_up', '#c_nom', '#c_cgu', '#c_g']) await expect(page.locator(id), id).toBeHidden();
+  await page.click('#c_sw a');
+  await expect(page).toHaveURL(/#inscription$/);
+  await expect(page.locator('#c_h')).toHaveText('Créer votre compte');
+  await expect(page.locator('#c_mode .on')).toHaveText('Créer un compte');
+  for (const id of ['#c_up', '#c_nom', '#c_cgu', '#c_who']) await expect(page.locator(id), id).toBeVisible();
+  await expect(page.locator('#c_in')).toBeHidden();
+  await expect(page.locator('#c_pw')).toHaveAttribute('autocomplete', 'new-password');
+  await page.click('#c_mode [data-m="in"]');
+  await expect(page.locator('#c_in')).toBeVisible();
+  await expect(page.locator('#c_nom')).toBeHidden();
+  // Le bouton « Essayer gratuitement » de l'accueil ouvre directement la création de compte
+  await page.goto('/');
+  await page.click('#h_cta');
+  await expect(page.locator('#c_up')).toBeVisible();
 });
 
 test('le menu tient sur un petit téléphone, connecté ou non', async ({ page }) => {
@@ -297,7 +318,7 @@ test('boutons PDF, e-mail et WhatsApp visibles sur ordinateur comme sur téléph
 test('pages légales, liens du pied de page et case d’acceptation à l’inscription', async ({ page }) => {
   await page.goto('/');
   for (const h of ['mentions', 'confidentialite', 'conditions']) await expect(page.locator(`footer a[href="legal.html#${h}"]`)).toHaveCount(1);
-  await page.goto('/#connexion');
+  await page.goto('/#inscription');
   await page.fill('#c_nom', 'Entreprise Sans Case'); await page.fill('#c_mail', 'x@example.com'); await page.fill('#c_pw', 'abcdefgh');
   await page.click('#c_up');
   await expect(page.locator('#v-connexion')).toContainText('Cochez la case');

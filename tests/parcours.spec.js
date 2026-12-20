@@ -10,7 +10,7 @@ async function inscrire(page, type, nom) {
   const email = `test.batidoc.${type}.${Date.now()}${Math.floor(Math.random() * 1e4)}@example.com`;
   page.on('dialog', d => d.type() === 'prompt' ? d.accept('Test de signalement') : d.accept());
   await page.route(/recherche-entreprises/, r => r.abort());
-  await page.goto(type === 'part' ? '/#particulier' : '/#connexion');
+  await page.goto(type === 'part' ? '/#particulier' : '/#inscription');
   await page.fill('#c_nom', nom); await page.fill('#c_mail', email); await page.fill('#c_pw', MDP);
   await page.check('#c_cgu');
   await page.click('#c_up');
