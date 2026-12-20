@@ -81,6 +81,7 @@ Fonctions : `est_membre(uuid)`, `prochain_numero_devis(uuid)`, `emettre_document
 Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après chaque changement de schéma. Avertissements connus et voulus : `creer_entreprise`, `est_membre`, `interets_mes_annonces`, `supprimer_compte_test`, `prochain_numero_devis`, `emettre_document`, `est_proprietaire`, `numero_prevu` et les fonctions d'invitation sont SECURITY DEFINER appelables par les connectés (chacune filtre sur `auth.uid()`).
 
 ## Décisions prises
+- NOM (20/12/2026) : « BatiDoc » n'est pas libre dans le BTP (site Batidoc.com depuis 2009, enseigne de négoce Batidoc / MyBATIDOC, sociétés BATIDOC). Nom choisi par l'utilisateur : **Batikaz** (« bâti » + « kaz », la maison en créole), EN ATTENTE de sa vérification INPI (data.inpi.fr) et du nom de domaine (batikaz.fr / .com chez OVHcloud ou Gandi). Une fois confirmé : renommer tout le site (textes, titre, manifest, icônes, legal.html, e-mails, Stripe, tests), puis relier le domaine à GitHub Pages.
 - Tarifs mensuels : Essentiel 29,99 €, Pro 49,99 €, Équipe 79,99 €, payés par Stripe (frais environ 2,5 à 3 %).
 - Essai gratuit : 5 jours, accès complet (niveau `equipe`). Après l'essai sans abonnement : accès coupé (`acces_actif`).
 - Particuliers : compte gratuit, contact par « Je suis intéressé » (le téléphone du particulier n'est jamais affiché), annonce visible tout de suite avec signalement, 30 jours.
