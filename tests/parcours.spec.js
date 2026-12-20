@@ -83,7 +83,7 @@ async function facturerDevis(page, prep) {
   return num;
 }
 // « Plus de détails » de la carte Tâches ouvert (les tests remplissent ces champs)
-test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { localStorage.setItem('bd_plus', '1'); localStorage.setItem('bd_reg', '1'); } catch (e) {} }); });
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { localStorage.setItem('bd_plus', '1'); localStorage.setItem('bd_reg', '1'); localStorage.setItem('bd_dlo', 'tous'); } catch (e) {} }); });
 test.afterEach(async () => {
   for (const p of nouveaux.splice(0)) {
     const r = await p.evaluate(async () => (await SB.rpc('supprimer_compte_test')).error?.message || 'ok').catch(e => e.message);
@@ -379,6 +379,7 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await expect(page.locator('#ed')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('#ed_t')).toContainText('Avenant n° 1 — facture F-2026-001');
   await expect(page.locator('#type')).toHaveValue('Devis');
+  await expect(page.locator('#mo')).toBeVisible({ timeout: 15_000 }); await page.click('#mo .chp-x');
   await page.click('#ed_x');
   await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001');
   await rattacher('Avoir', 'F-2026-001');
@@ -710,7 +711,6 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   // Envoyé en signature : le devis passe dans le groupe « Envoyé » du dossier « Devis » (pas encore dans « Factures »)
   await expect(page.locator('#dl_f [data-dlf="devis"]')).toHaveClass(/on/);
   await expect(page.locator('#dl .item', { hasText: 'D-2026-001' })).toContainText('en signature');
-  await expect(page.locator('#dl .dl-g[data-g="env"]')).toContainText('1');
   await expect(page.locator('#dl_f [data-dlf="factures"]')).toContainText('0 document');
   await expect(page.locator('#dv_etat')).toContainText('Envoyé au client');
   // Le client ouvre le lien, sans compte

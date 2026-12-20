@@ -8,7 +8,7 @@ let erreurs;
 test.beforeEach(async ({ page }) => {
   erreurs = [];
   // « Plus de détails » de la carte Tâches ouvert (les tests remplissent ces champs)
-  await page.addInitScript(() => { try { localStorage.setItem('bd_plus', '1'); localStorage.setItem('bd_reg', '1'); } catch (e) {} });
+  await page.addInitScript(() => { try { localStorage.setItem('bd_plus', '1'); localStorage.setItem('bd_reg', '1'); localStorage.setItem('bd_dlo', 'tous'); } catch (e) {} });
   page.on('pageerror', e => erreurs.push(e.message));
   await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/, r => r.fulfill({ path: SUPABASE_JS, contentType: 'text/javascript' }));
   await page.route(/supabase\.co|recherche-entreprises|fonts\.(googleapis|gstatic)/, r => r.abort());
@@ -591,22 +591,31 @@ test('Mes documents : dossier Devis en groupes Brouillon / Envoyé / Accepté ; 
       S('f2', { type: 'facture', numero: 'F-2026-002', statut: 'envoye', type_facture: 'normale', devis_origine: 'd2', created_at: '2026-12-05' }),
       S('f1', { type: 'facture', numero: 'F-2026-001', statut: 'envoye', type_facture: 'acompte', devis_origine: 'd1', created_at: '2026-12-04' }),
       S('d3', { type: 'devis', numero: 'D-2026-003', created_at: '2026-12-03', signatures_devis: [{ statut: 'annule', expire_le: '2099-01-01' }] }),
-      S('d2', { type: 'devis', numero: 'D-2026-002', created_at: '2026-12-02', _fac: true, chantiers: { nom: 'Case B' } }),
-      S('d1', { type: 'devis', numero: 'D-2026-001', statut: 'accepte', created_at: '2026-12-01', _fac: true, chantiers: { nom: 'Villa A' } })];
+      S('d2', { type: 'devis', numero: 'D-2026-002', created_at: '2026-12-02', _fac: true, chantier_id: 'cB', chantiers: { nom: 'Case B' } }),
+      S('d1', { type: 'devis', numero: 'D-2026-001', statut: 'accepte', created_at: '2026-12-01', _fac: true, chantier_id: 'cA', chantiers: { nom: 'Villa A' } })];
     ouvrirClasseur('devis'); });
   await expect(page.locator('#dl_f [data-dlf="devis"]')).toContainText('5 documents');
   await expect(page.locator('#dl_f [data-dlf="factures"]')).toContainText('5 documents');
   const tx = async () => (await page.locator('#dl .item > span:first-child').allInnerTexts()).map(x => x.split('\n')[0]);
-  // Dossier « Devis » : Brouillon, Envoyé, Accepté (+ Refusé)
-  expect((await page.locator('#dl .dl-g').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim())).toEqual(['Brouillon 2', 'Envoyé 1', 'Accepté 1', 'Refusé 1']);
-  expect(await tx()).toEqual(['Devis D-2026-003', 'Devis D-2026-002', 'Devis D-2026-004 · ⏳ en signature', '🔒 Devis D-2026-001 ✅ accepté', 'Devis D-2026-005 · refusé']);
+  // Dossier « Devis » : un sous-dossier par chantier, l'état écrit sur chaque devis
+  const sf = async () => (await page.locator('#dl .dl-sf > summary').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim());
+  expect(await sf()).toEqual(['🏗️ Sans chantier Mme A · 3 devis', '🏗️ Case B Mme A · 1 devis', '🏗️ Villa A Mme A · 1 devis']);
+  expect(await tx()).toEqual(['Devis D-2026-005 · refusé', 'Devis D-2026-004 · ⏳ en signature', 'Devis D-2026-003 · brouillon', 'Devis D-2026-002 · brouillon', '🔒 Devis D-2026-001 ✅ accepté']);
+  // Sous-dossiers fermés par défaut ; ouverts au toucher, et gardés ouverts
+  await page.evaluate(() => { localStorage.removeItem('bd_dlo'); listeDocs(); });
+  await expect(page.locator('#dl .dl-sf[open]')).toHaveCount(0);
+  await page.locator('#dl .dl-sf > summary', { hasText: 'Case B' }).click();
+  await expect(page.locator('#dl .item', { hasText: 'D-2026-002' })).toBeVisible();
+  await page.evaluate(() => listeDocs());
+  await expect(page.locator('#dl .dl-sf[open]')).toHaveCount(1);
+  await page.evaluate(() => { localStorage.setItem('bd_dlo', 'tous'); listeDocs(); });
   // Dossier « Factures » : rangé par chantier, sans ligne « Devis » (le devis accepté est devenu une facture)
   await page.click('#dl_f [data-dlf="factures"]');
   await expect(page.locator('#dl_f [data-dlf="factures"]')).toHaveClass(/on/);
-  expect((await page.locator('#dl .dl-ch').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim())).toEqual(['🏗️ Villa A Mme A voir le devis', '🏗️ Case B Mme A voir le devis']);
+  expect(await sf()).toEqual(['🏗️ Villa A Mme A · 3 documents', '🏗️ Case B Mme A · 2 documents']);
   expect(await tx()).toEqual(['🔒 Facture d’acompte F-2026-001', 'Avenant D-2026-001-A1', 'Facture (à émettre)', '🔒 Facture F-2026-002', '🔒 Avoir A-2026-001']);
   await page.evaluate(() => { window.VU = []; voirDoc = (i) => VU.push(DOCS[i].numero); });
-  await page.locator('#dl .dl-ch .lnk').first().click();
+  await page.locator('#dl .dl-sf .lnk').first().click();
   expect(await page.evaluate(() => VU)).toEqual(['D-2026-001']);
   expect(await page.evaluate(() => sessionStorage.getItem('bd_dlf'))).toBe('factures');
   expect(await page.evaluate(() => [etapeDevis({ statut: 'brouillon' }), etapeDevis({ statut: 'brouillon', signatures_devis: [{ statut: 'en_attente' }] }), etapeDevis({ statut: 'envoye' }), etapeDevis({ statut: 'accepte' }), etapeDevis({ statut: 'refuse' })])).toEqual(['bro', 'env', 'env', 'acc', 'ref']);

@@ -502,3 +502,13 @@ body.av-ed #lines_c,body.av-ed #tot_c{display:none!important}
 .btn.o.mo-rm{border-color:#c0392b!important;color:#c0392b!important}.btn.o.mo-rm:hover{background:color-mix(in srgb,#c0392b 10%,transparent)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.o.mo-rm{border-color:#ff7b6b!important;color:#ff7b6b!important}}:root[data-theme="dark"] .btn.o.mo-rm{border-color:#ff7b6b!important;color:#ff7b6b!important}
 .mo-add .p-free{white-space:nowrap;display:block;margin:10px auto 2px}
+/* Sous-dossiers par chantier dans Devis et Factures (20/12/2026) */
+.dl-sf{border:1px solid var(--bd);border-radius:16px;margin:10px 0;background:var(--card);overflow:hidden}
+.dl-sf>summary{list-style:none;cursor:pointer;margin:0;padding:12px 40px 12px 14px;position:relative;display:flex;flex-direction:column;gap:2px}
+.dl-sf>summary::-webkit-details-marker{display:none}
+.dl-sf>summary::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(90deg);font-size:22px;color:var(--mu);transition:transform .15s}
+.dl-sf:not([open])>summary::after{transform:translateY(-50%)}
+.dl-sf[open]>summary{border-bottom:1px solid var(--bd)}
+.dl-sf .dl-sn{font-weight:700}.dl-sf>summary small{font-size:13px}
+.dl-sf>.item,.dl-sf>.dl-dv{margin:0 12px}.dl-sf>.item:last-child{border-bottom:0}.dl-dv{font-size:13px;margin-top:8px!important}
+.dl-sf>.item{margin:0!important;padding-left:14px!important;padding-right:14px!important;width:auto;box-sizing:border-box}.dl-sf>.dl-dv{margin:8px 14px 0!important}
