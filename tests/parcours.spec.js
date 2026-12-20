@@ -566,6 +566,10 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
     await page.click('[data-sa="creer"]');
     await expect(page.locator('#ed')).toBeVisible();
     await expect(page.locator('#ed_t')).toHaveText('Avenant n° ' + n + ' — facture ' + fac);
+    // La feuille plus / moins-value s'ouvre directement, en-tête figé ; on la ferme pour la suite du test
+    await expect(page.locator('#mo .mo-h')).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('#mo .mo-h')).toHaveCSS('position', 'sticky');
+    await page.click('#mo .chp-x');
     await expect(page.locator('#moins')).toBeVisible();
     await expect(page.locator('#type_i')).toBeHidden();
   };
@@ -760,6 +764,7 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   await voir('Devis D-2026-001');
   await page.click('[data-sv="avenant"]');
   await expect(page.locator('#ed_t')).toHaveText('Avenant n° 1 au devis D-2026-001');
+  await expect(page.locator('#mo')).toBeVisible({ timeout: 15_000 }); await page.click('#mo .chp-x');
   await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '50');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await expect(page.locator('#num')).toHaveValue('D-2026-001-A1');

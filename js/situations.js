@@ -63,7 +63,7 @@ async function avenantsFacture(f){var box=$("dv_avn");SVA=null;box.hidden=true;b
  box.innerHTML=h;box.hidden=false}
 $("dv_avn").onclick=async function(ev){var k=ev.target.dataset.sa;if(!k||!SVA)return;var e=SVA.e,fa=SVA.fac;
  if(k=="creer"){editerSurPlace("Avenant n° "+e.avNext+" — facture "+fa.numero,function(){$("type").value="Devis";$("num").value="";$("notes").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;
-  CUR={type:"devis",avDe:e.f.id,avF:fa.id,avFNum:fa.numero,avN:e.avNext,avNum:e.f.numero,avDate:e.f.created_at,avBase:e.avBase,avPrev:e.avPrev};L=[]});return}
+  CUR={type:"devis",avDe:e.f.id,avF:fa.id,avFNum:fa.numero,avN:e.avNext,avNum:e.f.numero,avDate:e.f.created_at,avBase:e.avBase,avPrev:e.avPrev};L=[]});ouvrirMoins(false,true);return}
  if(k=="facturer"){SV=e;nouvelleFacture("normale",function(s){L=s.pend.map(function(l){return Object.assign({},l)})});await factureDirecte("Facture de l’avenant prête : vérifiez-la, puis touchez « Émettre la facture ».");return}};
 // Prépare la facture SUR PLACE, dans « Mes documents » (mode modification, comme « Modifier ») :
 // brouillon à vérifier, enregistrer puis émettre ; « ← Terminer » revient au document. Choix de l'utilisateur : pas « Nouveau document ».
@@ -104,7 +104,7 @@ $("dv_suivi").onclick=async function(e){var k=e.target.dataset.sv;if(!k||!SV)ret
  if(k=="acompte_ok"&&!(await retirerFactureAuto()))return;
  if(k=="parent"){var ip=DOCS.findIndex(function(d){return d.id==SV.f.avenant_de});if(ip>-1)voirDoc(ip);return}
  if(k=="avenant"){var sa=SV;editerSurPlace("Avenant n° "+sa.avNext+" au devis "+sa.f.numero,function(){var f=sa.f;$("type").value="Devis";$("num").value="";$("notes").value="";$("aco").value=0;$("rg").value="0";$("acd").value="0";LK=false;DATEDOC=null;SIGN=null;
-  CUR={type:"devis",avDe:f.id,avN:sa.avNext,avNum:f.numero,avDate:f.created_at,avBase:sa.avBase,avPrev:sa.avPrev};L=[]});return}
+  CUR={type:"devis",avDe:f.id,avN:sa.avNext,avNum:f.numero,avDate:f.created_at,avBase:sa.avBase,avPrev:sa.avPrev};L=[]});ouvrirMoins(false,true);return}
  if(k=="depuis"){var id=SV.f.avenant_depuis,ix=DOCS.findIndex(function(d){return d.id==id});if(ix>-1)voirDoc(ix);return}
  if(k=="avfin"){nouvelleFacture("normale",function(s){L=s.pend.map(function(l){return Object.assign({},l)})});await factureDirecte("Facture de l’avenant prête : vérifiez-la, puis touchez « Émettre la facture ».");return}
  if(k=="acompte"){$("sv_ac").hidden=false;$("sv_pct").focus();return}
@@ -139,11 +139,11 @@ function deduireMo(lotNom,it,qte,plus){if(!(qte>0))return;var nom=(plus?"Plus-va
  if(j<fin)L[j].q=rd(L[j].q+(plus?qte:-qte));else L.splice(fin,0,{l:(plus?"En plus : ":"En moins : ")+it.l,u:it.u,p:it.p,q:plus?qte:-qte});DEST=L[i];lines()}
 var MOINS=null,MOPLUS=false;
 function ligneLibrePM(plus){ajoutDest({l:plus?"En plus : ":"En moins : ",u:"u",p:0,q:plus?1:-1},function(j){var n=document.querySelector('#lines [data-n="'+j+'"]');if(n){n.focus();var v=n.value.length;n.setSelectionRange(v,v)}})}
-async function ouvrirMoins(plus){plus=plus===true;var c=CUR||{},M=null;
+async function ouvrirMoins(plus,auto){plus=plus===true;var c=CUR||{},M=null;
  try{if(c.avDe&&typeof SB!="undefined"){var q=await Promise.all([SB.from("documents").select("id,numero,lignes_document("+LCOLS+")").eq("id",c.avDe).maybeSingle(),
   SB.from("documents").select("id,avenant_numero,statut,lignes_document("+LCOLS+")").eq("avenant_de",c.avDe).neq("statut","refuse").order("avenant_numero")]);
   if(q[0].data){var avs=(q[1].data||[]).filter(function(a){return a.id!=c.id&&(!c.avN||a.avenant_numero<c.avN)});M=marcheMoins(q[0].data,avs);if(!M.lots.length)M=null}}}catch(x){M=null}
- if(!M){ligneLibrePM(plus);return}
+ if(!M){if(!auto)ligneLibrePM(plus);return}
  MOINS=M;MOPLUS=plus;var w=document.createElement("div");w.className="chp";w.id="mo";document.body.appendChild(w);rendreMoins();
  var fin=function(){w.remove();document.removeEventListener("keydown",ech);MOINS=null},ech=function(e){if(e.key=="Escape")fin()};document.addEventListener("keydown",ech);
  w.onclick=function(e){var t=e.target.closest("button,a")||e.target,d=t.dataset;
@@ -170,7 +170,7 @@ function rendreMoins(){var w=$("mo");if(!w||!MOINS)return;var r=resteMo(MOINS),a
   var sg=sugLots().filter(function(n){return noms.indexOf(sansAcc(n))<0});
   h+='<div class="mo-lot mo-nl"><div class="mo-lt"><b>+ Nouveau lot<small>Un lot qui n’était pas dans le devis</small></b></div><div class="lotsb-s">'+sg.map(function(n){return'<button type="button" class="lot-s" data-mols="'+esc(n)+'">'+esc(n)+'</button>'}).join("")+'</div><div class="lot-m"><input id="mo_ln" placeholder="Autre lot (ex. Peinture)" aria-label="Nom du nouveau lot"><button type="button" class="btn sm" data-monl="1">Créer</button></div></div>'}
  var pm=totauxPM();
- w.innerHTML='<div class="chp-b mo-b" role="dialog" aria-modal="true" aria-labelledby="mo_t"><p class="chp-t" id="mo_t">Avenant : plus et moins-values</p><p class="note chp-n">Dans cette même feuille : « − Déduire » retire des travaux du marché, « + Ajouter » en ajoute au même prix ; nouvelles prestations sous chaque lot, nouveau lot en bas.</p><div class="mo-rec" id="mo_rec"><span>Plus-values <b>+'+eur(pm[0])+' HT</b></span><span>Moins-values <b>'+(pm[1]?'−':'')+eur(-pm[1])+' HT</b></span><span>Cet avenant <b>'+eur(rd(pm[0]+pm[1]))+' HT</b></span></div>'+h+'<div class="mo-x2"><button type="button" class="p-free" data-mox="plus">+ Autre travail en plus (à écrire)</button><button type="button" class="p-free" data-mox="moins">− Autre travail en moins (à écrire)</button></div><button type="button" class="chp-x">Terminé</button></div>';
+ w.innerHTML='<div class="chp-b mo-b" role="dialog" aria-modal="true" aria-labelledby="mo_t"><div class="mo-h"><p class="chp-t" id="mo_t">Avenant : plus et moins-values</p><div class="mo-rec" id="mo_rec"><span>Plus-values <b>+'+eur(pm[0])+' HT</b></span><span>Moins-values <b>'+(pm[1]?'−':'')+eur(-pm[1])+' HT</b></span><span>Cet avenant <b>'+eur(rd(pm[0]+pm[1]))+' HT</b></span></div></div><p class="note chp-n">Dans cette même feuille : « − Déduire » retire des travaux du marché, « + Ajouter » en ajoute au même prix ; nouvelles prestations sous chaque lot, nouveau lot en bas.</p>'+h+'<div class="mo-x2"><button type="button" class="p-free" data-mox="plus">+ Autre travail en plus (à écrire)</button><button type="button" class="p-free" data-mox="moins">− Autre travail en moins (à écrire)</button></div><button type="button" class="chp-x">Terminé</button></div>';
  var bx=w.querySelector(".mo-b");if(bx)bx.scrollTop=sy;
  w.oninput=function(e){var dq=e.target.dataset.mos;if(dq!=null){e.target.nextElementSibling.innerHTML=resPV(dq,e.target.value);return}var i=e.target.dataset.moq;if(i==null)return;var v=+String(e.target.value).replace(",",".")||0;$("mom"+i).textContent=montantMo(MOINS.all[+i],v)}}
 // Montant de la quantité tapée : « soit 28,00 € HT en moins ou en plus » ; totaux de l'avenant (plus-values, moins-values) en HT
