@@ -520,8 +520,8 @@ body.av-ed #lines_c,body.av-ed #tot_c{display:none!important}
 .cho-n{margin-top:4px}.cho-n.err{color:#c0392b;font-weight:600}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cho-n.err{color:#ff7b6b}}:root[data-theme="dark"] .cho-n.err{color:#ff7b6b}
 /* Début et durée des travaux sur la même rangée (demande de l'utilisateur, 21/12/2026) */
-.trav-l{display:flex;gap:8px;align-items:flex-end}.trav-l .t-d{flex:1 1 45%;min-width:0}.trav-l .t-u{flex:1 1 55%;min-width:0}
-.trav-l .trav-du{gap:4px}.trav-l .trav-du input{flex:0 0 2.5em;width:2.5em;padding:0 4px;text-align:center}.trav-l .trav-du select{flex:1 1 auto;padding:0 22px 0 8px;background-position:right 7px center}
+.trav-l{display:flex;gap:8px;align-items:flex-end}.trav-l .t-u{flex:0 1 20em;min-width:0}
+.trav-l .trav-du{gap:4px}.trav-l .trav-du input{flex:0 0 4.5em;width:4.5em;padding:0 4px;text-align:center}.trav-l .trav-du select{flex:1 1 auto;padding:0 22px 0 8px;background-position:right 7px center}
 .trav-l input[type=date]{width:100%;min-width:0;padding:0 6px}
 .trav-l input[type=date]::-webkit-calendar-picker-indicator{margin:0;padding:0;width:14px}
 .trav-l input[type=date]::-webkit-datetime-edit{padding:0}

@@ -235,7 +235,7 @@ test('retour d’un paiement annulé : message affiché, adresse nettoyée', asy
   await expect(page).toHaveURL(/\/#accueil$/);
 });
 
-test('Plus de détails : objet, début et durée en jours / mois / années, déchets repliés, N° et nature cachés sur un devis', async ({ page }) => {
+test('Plus de détails : objet, durée en jours / mois / années, déchets repliés, N° et nature cachés sur un devis', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(300);
@@ -248,19 +248,20 @@ test('Plus de détails : objet, début et durée en jours / mois / années, déc
   await expect(page.locator('#obj_l')).toHaveText('Objet du devis');
   await page.fill('#obj', 'Construction de 80 logements');
   await expect(page.locator('#sheet .objet')).toHaveText('Objet : Construction de 80 logements');
-  // Début (date) et durée (nombre + jours / semaines / mois / années)
+  // Durée seulement (pas de date de début sur un devis) : nombre + jours / semaines / mois / ans
   await expect(page.locator('#trav')).toBeHidden();
-  await page.fill('#trav_d', '2027-01-06'); await page.fill('#trav_n', '2'); await page.selectOption('#trav_u', 'm');
-  await expect(page.locator('#trav')).toHaveValue('début le 06/01/2027, durée 2 mois');
+  await expect(page.locator('#trav_l')).toHaveText('Durée des travaux');
+  await page.fill('#trav_n', '2'); await page.selectOption('#trav_u', 'm');
+  await expect(page.locator('#trav')).toHaveValue('durée 2 mois');
   await page.selectOption('#trav_u', 'a');
-  await expect(page.locator('#trav')).toHaveValue('début le 06/01/2027, durée 2 ans');
+  await expect(page.locator('#trav')).toHaveValue('durée 2 ans');
   await page.fill('#trav_n', '1'); await page.selectOption('#trav_u', 'j');
-  await expect(page.locator('#sheet')).toContainText('Travaux : début le 06/01/2027, durée 1 jour.');
+  await expect(page.locator('#sheet')).toContainText('Travaux : durée 1 jour.');
   // Relu depuis un document enregistré
   await page.evaluate(() => { $('trav').value = 'durée 3 semaines'; tot(); });
-  expect(await page.evaluate(() => [$('trav_d').value, $('trav_n').value, $('trav_u').value])).toEqual(['', '3', 's']);
+  expect(await page.evaluate(() => [$('trav_n').value, $('trav_u').value])).toEqual(['3', 's']);
   // Ancien texte libre : gardé et modifiable
-  await page.evaluate(() => { $('trav').value = 'début sous 3 semaines'; tot(); });
+  await page.evaluate(() => { $('trav').value = 'début le 06/01/2027, durée 2 mois'; tot(); });
   await expect(page.locator('#trav')).toBeVisible();
   // Déchets : repliés derrière un bouton, ouverts au toucher ou s'ils sont remplis
   await page.click('#nw');

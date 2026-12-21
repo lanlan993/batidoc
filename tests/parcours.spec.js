@@ -211,7 +211,7 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await page.fill('#obj', 'Construction de 80 logements');
   await expect(page.locator('#cho_n')).not.toHaveClass(/err/);
   await expect(page.locator('#trav')).toBeHidden();
-  await page.fill('#trav_d', '2027-01-05'); await page.fill('#trav_n', '3'); await page.selectOption('#trav_u', 'j');
+  await page.fill('#trav_n', '3'); await page.selectOption('#trav_u', 'j');
   await expect(page.locator('#dch_q')).toBeHidden();
   await page.click('#dch_o');
   await page.selectOption('#val', '60');
@@ -233,7 +233,7 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#dv_s')).toContainText('Client Visionneuse');
   // Mentions enregistrées avec le document
   await expect(page.locator('#dv_s')).toContainText('3 rue du Test, 97200 Fort-de-France');
-  await expect(page.locator('#dv_s')).toContainText('Travaux : début le 05/01/2027, durée 3 jours.');
+  await expect(page.locator('#dv_s')).toContainText('Travaux : durée 3 jours.');
   await expect(page.locator('#dv_s')).toContainText('Objet : Construction de 80 logements');
   await expect(page.locator('#dv_s')).toContainText('Devis gratuit, valable 60 jours.');
   await expect(page.locator('#dv_s')).toContainText('solde à 15 jours');
