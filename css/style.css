@@ -688,3 +688,9 @@ h3.rt-sh{margin:18px 0 8px;scroll-margin-top:calc(var(--hh,64px) + 110px)}
 #avo_rec{display:none}body.avo-ed #avo_rec{display:block}body.avo-ed #avo_rec.es-off{display:none}
 body.avo-ed #doc_c,body.avo-ed #cat_c,body.avo-ed .p-add,body.avo-ed #reg,body.avo-ed #sit_c,body.avo-ed #cli_vr{display:none!important}
 #avo_rec .sv-l{margin-bottom:8px}
+
+/* Bandeau « Nouvelle version de Kazdom » (mise à jour automatique) */
+.maj{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;top:calc(var(--hh,64px) + 8px);z-index:60;display:flex;align-items:center;gap:10px;background:var(--card);color:var(--tx);border:1px solid var(--ac);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 6px 24px rgba(0,0,0,.22);font-weight:600;font-size:14px;animation:maj-in .25s ease-out}.maj span{white-space:nowrap}.maj{box-sizing:border-box;max-width:calc(100% - 24px)}
+.maj .btn{margin:0;width:auto;white-space:nowrap}.maj .x{flex:0 0 auto}
+@keyframes maj-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.maj{animation:none}}

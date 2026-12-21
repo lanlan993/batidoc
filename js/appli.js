@@ -21,3 +21,14 @@ function aideInstall(os){var a=$("app_aide"),h;
  a.innerHTML=h+'<p class="note" style="margin:8px 0 0">L’icône Kazdom apparaît sur votre écran d’accueil. La première fois, reconnectez-vous dans l’application.</p>';a.hidden=false}
 $("acc_app").addEventListener("click",async function(e){var b=e.target.closest(".app-b");if(b){if(b.dataset.os=="android"&&INSTALL){await installer();return}aideInstall(b.dataset.os);return}if(e.target.dataset.inst)installer()});
 majInstall();
+// MISE À JOUR AUTOMATIQUE (choix de l'utilisateur, 21/12/2026 : ne plus avoir à fermer Safari) : la version chargée est le
+// numéro ?v= des scripts ; au retour sur l'application et toutes les 10 minutes, on relit index.html sans cache ; s'il annonce
+// un autre numéro, bandeau « Nouvelle version de Kazdom » + « Actualiser » (rechargement). Jamais de rechargement imposé :
+// un document en cours de saisie n'est pas perdu.
+var VERSION=(function(){var s=document.querySelector('script[src*="appli.js?v="]');return s?s.getAttribute("src").split("?v=")[1]:""})(),MAJ_DISPO=false;
+async function verifierVersion(){if(!VERSION||MAJ_DISPO||location.protocol=="file:")return false;try{var r=await fetch("index.html?maj="+Date.now(),{cache:"no-store"});if(!r.ok)return false;var t=await r.text(),m=t.match(/appli\.js\?v=([\w.-]+)/);if(m&&m[1]!=VERSION){MAJ_DISPO=true;bandeauMaj();return true}}catch(x){}return false}
+function bandeauMaj(){if($("maj"))return;var b=document.createElement("div");b.id="maj";b.className="maj noprint";b.setAttribute("role","status");b.innerHTML='<span>✨ Nouvelle version</span><button class="btn sm" type="button" id="maj_go">Actualiser</button><button class="x" type="button" id="maj_x" aria-label="Plus tard">×</button>';document.body.appendChild(b);
+ $("maj_go").onclick=function(){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){if(g)g.update()}).catch(function(){});location.reload()};
+ $("maj_x").onclick=function(){b.remove()}}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState=="visible")verifierVersion()});
+setInterval(verifierVersion,10*60*1000);setTimeout(verifierVersion,20*1000);

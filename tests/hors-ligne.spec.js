@@ -1106,3 +1106,21 @@ test('avoir sur le modèle de l’avenant : facture, devis, avoirs précédents,
   const sans = await page.evaluate(() => refAvoir({ origNum: 'F-1' }, { ht: 10, ttc: 10 }));
   expect(sans).not.toContain('Nouveau montant');
 });
+
+test('mise à jour automatique : nouvelle version détectée, bandeau « Actualiser » qui recharge la page', async ({ page }) => {
+  await page.goto('/');
+  // Même version : rien
+  expect(await page.evaluate(() => verifierVersion())).toBe(false);
+  await expect(page.locator('#maj')).toHaveCount(0);
+  // index.html annonce un autre numéro : bandeau
+  await page.route(/index\.html\?maj=/, r => r.fulfill({ contentType: 'text/html', body: '<script src="js/appli.js?v=29991231Z9"></script>' }));
+  expect(await page.evaluate(() => verifierVersion())).toBe(true);
+  await expect(page.locator('#maj')).toBeVisible();
+  await expect(page.locator('#maj')).toContainText('Nouvelle version');
+  // « × » : plus tard
+  await page.click('#maj_x'); await expect(page.locator('#maj')).toHaveCount(0);
+  // « Actualiser » recharge la page
+  await page.evaluate(() => { MAJ_DISPO = false; window.__avant = 1; return verifierVersion(); });
+  await Promise.all([page.waitForEvent('load'), page.click('#maj_go')]);
+  expect(await page.evaluate(() => window.__avant)).toBeUndefined();
+});
