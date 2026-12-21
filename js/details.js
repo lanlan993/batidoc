@@ -73,3 +73,97 @@ $("cha_l").addEventListener("click", function (e) {
   $("cha").value = x.dataset.chn; $("cha_l").hidden = true; $("cha").blur();
   $("cha").dispatchEvent(new Event("input", { bubbles: true }));
 });
+
+// Fiche du chantier (demande de l'utilisateur, 21/12/2026) : une fois connecté, le chantier se choisit
+// dans une liste (chantiers déjà créés + « + Nouveau chantier ») ; la fiche donne le nom, l'adresse
+// (rue, code postal, commune) et le département, qui remplace la case « Territoire » (et règle la TVA).
+var DEPTS = ["Martinique", "Guadeloupe", "Guyane", "Saint-Martin"], CHSIG = "", CHX = null;
+function chEnLigne() { return typeof clientsEnLigne == "function" && clientsEnLigne() && typeof OPS != "undefined" && OPS && !!OPS.ok }
+function lesCh() { return (typeof OPS != "undefined" && OPS && OPS.ch) || [] }
+function trouverCh(nom) { var k = sansAcc(nom); return k ? lesCh().filter(function (c) { return sansAcc(c.nom) == k })[0] || null : null }
+function adrCh(c) { return c ? [c.adresse, ((c.code_postal || "") + " " + (c.commune || "")).trim()].filter(Boolean).join(", ") : "" }
+function chAdr() { var a = adrCh(trouverCh($("cha").value)); return a ? "<br>" + esc(a) : "" }
+function deptCP(cp) { cp = String(cp || ""); return /^97150/.test(cp) ? 3 : /^971/.test(cp) ? 1 : /^972/.test(cp) ? 0 : /^973/.test(cp) ? 2 : -1 }
+function rendreCh() {
+  var on = chEnLigne(), nom = $("cha").value.trim(), c = trouverCh(nom);
+  $("cha_sw").hidden = !on; $("cha").hidden = on; $("terr_w").hidden = on; $("cha_lb").htmlFor = on ? "cha_s" : "cha";
+  if (!on) { $("cha_r").hidden = true; return }
+  var sig = lesCh().map(function (x) { return x.id + x.nom + (x.commune || "") }).join("|") + "#" + (!c && nom ? nom : "");
+  if (sig != CHSIG) {
+    CHSIG = sig;
+    $("cha_s").innerHTML = '<option value="">Choisir un chantier…</option>'
+      + lesCh().map(function (x) { return '<option value="' + x.id + '">' + esc(x.nom) + (x.commune ? " — " + esc(x.commune) : "") + '</option>' }).join("")
+      + (!c && nom ? '<option value="x">' + esc(nom) + ' (sans fiche)</option>' : "")
+      + '<option value="new">+ Nouveau chantier</option>';
+  }
+  var val = c ? c.id : nom ? "x" : "";
+  // « + Nouveau chantier » reste choisi le temps d'ouvrir puis remplir la fiche (l'événement input arrive avant change)
+  if ($("cha_s").value != val && $("cha_s").value != "new") $("cha_s").value = val;
+  var r = $("cha_r");
+  if (!$("cha_nf").hidden) r.hidden = true;
+  else if (c) { var a = adrCh(c); r.innerHTML = (a ? esc(a) + " · " : "") + (c.territoire ? esc(DEPTS[TERR.indexOf(c.territoire)] || "") + " — " : "") + '<a href="#" data-chm="' + c.id + '">modifier la fiche</a>'; r.hidden = false }
+  else if (nom) { r.innerHTML = 'Chantier sans fiche — <a href="#" data-chm="x">créer sa fiche</a>'; r.hidden = false }
+  else r.hidden = true;
+}
+function formCh(c) {
+  var d = c && c.territoire ? TERR.indexOf(c.territoire) : $("terr").selectedIndex;
+  return '<p class="note">' + (c && c.id ? "Fiche du chantier" : "Nouveau chantier") + '</p>'
+    + '<label for="ch_n">Nom du chantier</label><input id="ch_n" maxlength="120" placeholder="Ex. : Villa Durand" value="' + esc((c && c.nom) || "") + '">'
+    + '<label for="ch_a">Adresse du chantier</label><input id="ch_a" maxlength="200" placeholder="N° et rue, lieu-dit" value="' + esc((c && c.adresse) || "") + '">'
+    + '<div class="row"><div><label for="ch_cp">Code postal</label><input id="ch_cp" inputmode="numeric" maxlength="5" placeholder="97200" value="' + esc((c && c.code_postal) || "") + '"></div>'
+    + '<div><label for="ch_v">Commune</label><input id="ch_v" maxlength="80" placeholder="Fort-de-France" value="' + esc((c && c.commune) || "") + '"></div></div>'
+    + '<label for="ch_d">Département</label><select id="ch_d">' + DEPTS.map(function (x, i) { return '<option value="' + i + '"' + (i == d ? " selected" : "") + '>' + x + '</option>' }).join("") + '</select>'
+    + '<p class="note err" id="ch_m" role="alert" hidden></p>'
+    + '<div class="row"><button type="button" class="btn sm" data-chf="ok">Enregistrer</button><button type="button" class="btn o sm" data-chf="annul">Annuler</button></div>';
+}
+function ouvrirFormCh(c) { CHX = c; $("cha_nf").innerHTML = formCh(c); $("cha_nf").hidden = false; $("ch_n").focus() }
+function fermerFormCh() { CHX = null; $("cha_nf").hidden = true; $("cha_nf").innerHTML = ""; $("cha_s").value = ""; rendreCh() }
+function choisirCh(c) {
+  $("cha").value = c ? c.nom : "";
+  if (c && c.territoire && !LK) { $("terr").selectedIndex = TERR.indexOf(c.territoire); $("tva").value = $("terr").value }
+  CHSIG = ""; rendreCh(); $("cha").dispatchEvent(new Event("input", { bubbles: true }));
+}
+async function enregistrerCh() {
+  var m = $("ch_m"), nom = $("ch_n").value.trim(), cp = $("ch_cp").value.trim(), dup = trouverCh(nom);
+  function err(t, f) { m.textContent = t; m.hidden = false; if (f) $(f).focus() }
+  if (!nom) return err("Indiquez le nom du chantier", "ch_n");
+  if (cp && !/^\d{5}$/.test(cp)) return err("Le code postal a 5 chiffres", "ch_cp");
+  if (dup && (!CHX || dup.id != CHX.id)) return err("Ce chantier existe déjà : choisissez-le dans la liste", "ch_n");
+  var o = { nom: nom, adresse: $("ch_a").value.trim() || null, code_postal: cp || null, commune: $("ch_v").value.trim() || null, territoire: TERR[+$("ch_d").value] };
+  var b = $("cha_nf").querySelector('[data-chf="ok"]'); b.disabled = true;
+  var r;
+  if (CHX && CHX.id) r = await SB.from("chantiers").update(o).eq("id", CHX.id).select("id").single();
+  else { var cl = typeof CLIENTS != "undefined" && CLIENTS.filter(function (x) { return x.nom == $("cli").value.trim() })[0]; r = await SB.from("chantiers").insert(Object.assign({ entreprise_id: E.id, client_id: cl ? cl.id : null }, o)).select("id").single() }
+  b.disabled = false;
+  if (r.error) return err("Enregistrement impossible : " + r.error.message);
+  var ancien = CHX && CHX.nom;
+  var q = await SB.from("chantiers").select("id,nom,adresse,code_postal,commune,territoire,client_id,created_at,clients(nom)").eq("entreprise_id", E.id).order("created_at", { ascending: false });
+  if (q.data) OPS.ch = q.data;
+  var c = lesCh().filter(function (x) { return x.id == r.data.id })[0];
+  fermerFormCh();
+  if (!ancien || sansAcc(ancien) == sansAcc($("cha").value) || !$("cha").value.trim()) choisirCh(c);
+}
+// « input » arrive avant « change » (et avant le redessin de la page) : on réagit au premier des deux
+function choixChS() {
+  var v = $("cha_s").value, c = lesCh().filter(function (x) { return x.id == v })[0] || null;
+  if (v == "new") { if ($("cha_nf").hidden || CHX) ouvrirFormCh(null); return }
+  if (v == "x" || (c ? c.nom : "") == $("cha").value.trim() && $("cha_nf").hidden) return;
+  if (!$("cha_nf").hidden) { CHX = null; $("cha_nf").hidden = true; $("cha_nf").innerHTML = "" }
+  choisirCh(c);
+}
+$("cha_s").addEventListener("input", choixChS);
+$("cha_s").addEventListener("change", choixChS);
+$("cha_r").addEventListener("click", function (e) {
+  var a = e.target.closest("[data-chm]"); if (!a) return; e.preventDefault();
+  var c = a.dataset.chm == "x" ? { nom: $("cha").value.trim() } : lesCh().filter(function (x) { return x.id == a.dataset.chm })[0];
+  ouvrirFormCh(c);
+});
+$("cha_nf").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-chf]"); if (!b) return;
+  if (b.dataset.chf == "annul") fermerFormCh(); else enregistrerCh();
+});
+$("cha_nf").addEventListener("input", function (e) { if ($("ch_m")) $("ch_m").hidden = true; if (e.target.id == "ch_cp") { var d = deptCP(e.target.value); if (d > -1 && e.target.value.length == 5) $("ch_d").value = String(d) } e.stopPropagation() });
+$("cha_nf").addEventListener("change", function (e) { e.stopPropagation() });
+(function () { var m = majDetails; majDetails = function (f) { m(f); try { rendreCh() } catch (x) {} } })();
+try { rendreCh() } catch (x) {}
+(function () { var d0 = docs; docs = async function () { var r = await d0.apply(this, arguments); try { CHSIG = ""; rendreCh() } catch (x) {} return r } })();

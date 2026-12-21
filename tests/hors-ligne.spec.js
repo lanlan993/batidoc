@@ -1060,6 +1060,8 @@ test('case Chantier : « Nom du chantier », chantiers déjà créés proposés 
     { type: 'Devis', num: 'D2', cli: 'Mme Durand', cha: 'Résidence Les Palmiers', terr: 0, L: [], ttc: 0 },
     { type: 'Devis', num: 'D3', cli: 'Mme Durand', cha: 'résidence les palmiers', terr: 0, L: [], ttc: 0 }])));
   await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(300);
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
   await expect(page.locator('#cha')).toHaveAttribute('placeholder', 'Nom du chantier');
   await expect(page.locator('#cha_l')).toBeHidden();

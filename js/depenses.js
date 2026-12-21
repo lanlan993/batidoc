@@ -7,7 +7,7 @@ var OPS={ch:[],deps:[],sal:[],ok:false},DPC="",FLASH="";
 function flash(){return esc(FLASH)}
 ["dl","dl_f","es_tabs"].forEach(function(id){$(id).addEventListener("click",function(){FLASH=""},true)});
 async function chargerOps(){if(!S||!E){OPS={ch:[],deps:[],sal:[],ok:false};return}
- var r=await Promise.all([SB.from("chantiers").select("id,nom,created_at,clients(nom)").eq("entreprise_id",E.id).order("created_at",{ascending:false}),
+ var r=await Promise.all([SB.from("chantiers").select("id,nom,adresse,code_postal,commune,territoire,client_id,created_at,clients(nom)").eq("entreprise_id",E.id).order("created_at",{ascending:false}),
   SB.from("depenses").select("id,chantier_id,date_depense,categorie,libelle,heures,montant_ht,salarie_id,justificatif").eq("entreprise_id",E.id).order("date_depense",{ascending:false}).order("created_at",{ascending:false}),
   SB.from("salaries").select("id,nom,poste,taux_brut,cout_horaire,actif").eq("entreprise_id",E.id).order("nom")]);
  OPS={ch:r[0].data||[],deps:r[1].data||[],sal:r[2].data||[],ok:true}}

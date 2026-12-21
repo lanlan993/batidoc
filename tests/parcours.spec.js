@@ -38,7 +38,7 @@ async function inscrire(page, type, nom) {
 // Dossiers de « Mes documents » : « Devis » d'un côté, factures, avoirs et avenants de l'autre.
 // Un devis passe dans « Factures » dès son envoi en signature, sa signature ou sa première facture.
 // Le client se choisit dans la liste (fiche créée d'avance, plus de saisie libre une fois connecté)
-async function choisirCli(page, nom, x) {
+async function choisirCli(page, nom, x, cha) {
   await page.evaluate(async ([n, x]) => {
     if (!CLIENTS.some(c => c.nom == n)) {
       const r = await SB.from('clients').insert(Object.assign({ entreprise_id: E.id, nom: n }, x || {}));
@@ -48,7 +48,23 @@ async function choisirCli(page, nom, x) {
   }, [nom, x || null]);
   await page.selectOption('#cli_s', { label: nom });
   // Choix de l'utilisateur : un devis a toujours un chantier
-  if (!(await page.inputValue('#cha'))) await page.fill('#cha', 'Chantier ' + nom);
+  if (cha || !(await page.inputValue('#cha'))) await chantier(page, cha || 'Chantier ' + nom);
+}
+// Chantier : choisi dans la liste (une fois connecté), créé par sa fiche s'il n'existe pas encore
+async function chantier(page, nom, x) {
+  if (!(await page.locator('#cha_s').isVisible())) { await page.fill('#cha', nom); return; }
+  const id = await page.evaluate(n => { const c = OPS.ch.find(c => c.nom == n); return c ? c.id : ''; }, nom);
+  if (id) { await page.selectOption('#cha_s', id); }
+  else {
+    await page.selectOption('#cha_s', 'new');
+    await page.fill('#ch_n', nom);
+    if (x && x.adresse) await page.fill('#ch_a', x.adresse);
+    if (x && x.cp) await page.fill('#ch_cp', x.cp);
+    if (x && x.commune) await page.fill('#ch_v', x.commune);
+    await page.click('#cha_nf [data-chf="ok"]');
+    await expect(page.locator('#cha_nf')).toBeHidden({ timeout: 15_000 });
+  }
+  await expect(page.locator('#cha')).toHaveValue(nom);
 }
 async function dossier(page, k) { if (k == 'devis' || k == 'factures') k = 'chantiers'; await page.click('#es_tabs [data-es="docs"]'); await page.click('#dl_f [data-dlf="' + k + '"]'); }
 // Choix de l'utilisateur : on ne facture qu'un devis accepté (signature en ligne ou « Le client a accepté »)
@@ -203,12 +219,12 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await choisirCli(page, 'Client Visionneuse', { adresse: '3 rue du Test, 97200 Fort-de-France' });
   // Objet du devis, début (date) et durée (nombre + unité) ; déchets ouverts par leur bouton
   // Sans chantier : enregistrement refusé, même avec un objet
-  await page.fill('#cha', ''); await page.fill('#obj', 'Construction de 80 logements');
+  await page.selectOption('#cha_s', ''); await page.fill('#obj', 'Construction de 80 logements');
   await expect(page.locator('#mq')).toContainText('chantier');
   await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Indiquez le chantier du devis');
   await expect(page.locator('#cho_n')).toHaveClass(/err/);
-  await page.fill('#cha', 'Résidence Test');
+  await chantier(page, 'Résidence Test');
   await expect(page.locator('#cho_n')).not.toHaveClass(/err/);
   await expect(page.locator('#trav')).toBeHidden();
   await page.fill('#trav_n', '3'); await page.selectOption('#trav_u', 'j');
@@ -444,7 +460,7 @@ test('facturation d’un devis : acompte, situation avec retenue de garantie, so
   const emettre = async () => { await page.click('#em'); await expect(page.locator('#em')).toContainText('Confirmer'); await page.click('#em'); };
   const voir = async (num) => { await (await trouver(page, num)).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); await expect(page.locator('#dv_t')).toContainText(num); };
   // Devis : 1 000 € + 500 € HT, TVA 8,5 %
-  await choisirCli(page, 'Client Chantier'); await page.fill('#cha', 'Villa Test');
+  await choisirCli(page, 'Client Chantier', null, 'Villa Test');
   await page.click('#part'); await page.fill('[data-n="0"]', 'Gros œuvre');
   await page.click('#free'); await page.fill('[data-p="1"]', '1000');
   await page.click('#free'); await page.fill('[data-p="2"]', '500');
@@ -603,7 +619,7 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
     await expect(page.locator('#type_i')).toBeHidden();
   };
   // Devis 1 000 € HT : plus de bouton d'avenant dans le devis
-  await choisirCli(page, 'Client Avenant'); await page.fill('#cha', 'Villa Avenant');
+  await choisirCli(page, 'Client Avenant', null, 'Villa Avenant');
   await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '1000');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await voir('Devis D-2026-001');
@@ -853,7 +869,7 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   test.setTimeout(180_000);
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   // Devis 2 000 € HT puis situation de 1 500 € HT sur le même chantier
-  await choisirCli(page, 'Client Rentable'); await page.fill('#cha', 'Villa Rentable');
+  await choisirCli(page, 'Client Rentable', null, 'Villa Rentable');
   await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '2000');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await (await trouver(page, 'D-2026-001')).locator('[data-o]').click();
@@ -955,7 +971,7 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
 test('dépense depuis la photo d’une facture de fournisseur (dossier Dépenses) : lecture, photo gardée, suppression', async ({ page }) => {
   test.setTimeout(240_000);
   await inscrire(page, 'ent', 'Entreprise Test Claude');
-  await choisirCli(page, 'Client Photo'); await page.fill('#cha', 'Villa Photo');
+  await choisirCli(page, 'Client Photo', null, 'Villa Photo');
   await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '2000');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await dossier(page, 'depenses');
@@ -1133,7 +1149,7 @@ test('dossier Clients : ajout, modification, choix dans un devis, suppression se
   await page.click('[data-cl="annul"]');
   await expect(page.locator('#es_tabs [data-es="doc"]')).toHaveClass(/on/);
   await page.selectOption('#cli_s', { label: 'Mme Joseph' });
-  await page.fill('#cha', 'Villa Joseph');
+  await chantier(page, 'Villa Joseph');
   await unLot(page); await page.locator('#cat .item').first().click();
   await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
@@ -1296,13 +1312,38 @@ test('dupliquer un devis ; rappels « À faire » : devis sans réponse, facture
   await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001', { timeout: 15_000 });
   await expect(page.locator('#rap')).toBeHidden();
   await expect(page.locator('#es_tabs [data-es="docs"] .bdg')).toBeHidden();
-  // Case Chantier : les chantiers déjà créés sont proposés
+  // Case Chantier : liste des chantiers déjà créés + « Nouveau chantier » (nom, adresse, code postal, commune, département)
   await page.click('#es_tabs [data-es="doc"]'); await page.click('#nw');
-  await expect(page.locator('#cha')).toHaveAttribute('placeholder', 'Nom du chantier');
-  await page.click('#cha');
-  await expect(page.locator('#cha_l')).toBeVisible();
-  await expect(page.locator('#cha_l')).toContainText('Chantier Client Original');
-  await page.locator('#cha_l [data-chn="Chantier Client Original"]').click();
+  await expect(page.locator('#cha')).toBeHidden();
+  await expect(page.locator('#terr_w')).toBeHidden();
+  await expect(page.locator('#cha_s option')).toContainText(['Choisir un chantier…', 'Chantier Client Original', '+ Nouveau chantier']);
+  await page.selectOption('#cha_s', { label: 'Chantier Client Original' });
   await expect(page.locator('#cha')).toHaveValue('Chantier Client Original');
-  await expect(page.locator('#cha_l')).toBeHidden();
+  await expect(page.locator('#cha_r')).toContainText('modifier la fiche');
+  await page.selectOption('#cha_s', 'new');
+  await page.click('#cha_nf [data-chf="ok"]');
+  await expect(page.locator('#ch_m')).toHaveText('Indiquez le nom du chantier');
+  await page.fill('#ch_n', 'chantier client original');
+  await page.click('#cha_nf [data-chf="ok"]');
+  await expect(page.locator('#ch_m')).toContainText('existe déjà');
+  await page.fill('#ch_n', 'Villa Bellevue'); await page.fill('#ch_a', '12 rue des Flamboyants');
+  await page.fill('#ch_cp', '97300'); await expect(page.locator('#ch_d')).toHaveValue('2');
+  await page.fill('#ch_cp', '97233'); await expect(page.locator('#ch_d')).toHaveValue('0');
+  await page.fill('#ch_v', 'Schœlcher');
+  await page.click('#cha_nf [data-chf="ok"]');
+  await expect(page.locator('#cha_nf')).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator('#cha')).toHaveValue('Villa Bellevue');
+  await expect(page.locator('#cha_s option:checked')).toHaveText('Villa Bellevue — Schœlcher');
+  await expect(page.locator('#cha_r')).toContainText('12 rue des Flamboyants, 97233 Schœlcher · Martinique');
+  expect(await page.evaluate(() => [$('terr').selectedIndex, $('tva').value])).toEqual([0, '8.5']);
+  await expect(page.locator('#sheet')).toContainText('Villa Bellevue12 rue des Flamboyants, 97233 Schœlcher');
+  // modifier la fiche : passe en Guyane, TVA à 0
+  await page.click('#cha_r [data-chm]');
+  await expect(page.locator('#ch_n')).toHaveValue('Villa Bellevue');
+  await page.fill('#ch_cp', '97300'); await page.fill('#ch_v', 'Cayenne');
+  await page.click('#cha_nf [data-chf="ok"]');
+  await expect(page.locator('#cha_r')).toContainText('97300 Cayenne · Guyane', { timeout: 15_000 });
+  expect(await page.evaluate(() => [$('terr').selectedIndex, $('tva').value])).toEqual([2, '0']);
+  const db = await page.evaluate(async () => (await SB.from('chantiers').select('adresse,code_postal,commune,territoire').eq('nom', 'Villa Bellevue').single()).data);
+  expect(db).toEqual({ adresse: '12 rue des Flamboyants', code_postal: '97300', commune: 'Cayenne', territoire: 'guyane' });
 });

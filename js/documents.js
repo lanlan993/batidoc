@@ -63,7 +63,7 @@ $("sv").onclick=async function(){
  if(!E||!AB){svR("Abonnement requis");return false}
  if(t=="avoir"&&!(CUR&&CUR.orig)){svR("Un avoir se fait depuis une facture émise");return false}
  if(t=="facture"&&!(CUR&&CUR.dev)){svR("Une facture se fait depuis un devis");return false}
- if(t=="devis"&&!(CUR&&CUR.avDe)&&!$("cha").value.trim()){svR("Indiquez le chantier du devis");$("cho_n").classList.add("err");$("cha").focus();return false}
+ if(t=="devis"&&!(CUR&&CUR.avDe)&&!$("cha").value.trim()){svR("Indiquez le chantier du devis");$("cho_n").classList.add("err");($("cha_sw").hidden?$("cha"):$("cha_s")).focus();return false}
  if(CUR&&CUR.type!=t)CUR=null;
  b.textContent="Enregistrement…";
  var cn=$("cli").value.trim(),ch=$("cha").value.trim(),cid=cn?await ens("clients",cn):null,ca=$("cadr").value.trim(),sd=$("csiren").value.replace(/\D/g,""),sn=sd.length==14?sd.slice(0,9):sd.length==9?sd:null,cu=Object.assign(ca?{adresse:ca}:{},sn?{siren:sn}:{}),_a=(cid&&Object.keys(cu).length)?await SB.from("clients").update(cu).eq("id",cid):null,hid=ch?await ens("chantiers",ch,{client_id:cid,territoire:TERR[$("terr").selectedIndex]}):null;
