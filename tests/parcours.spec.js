@@ -881,23 +881,15 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   await expect(page.locator('#dv_t')).toHaveText('Situation n° 1 (à émettre)', { timeout: 15_000 });
   await page.click('#dv_em'); await expect(page.locator('#dv_em')).toContainText('Confirmer'); await page.click('#dv_em');
   await expect(page.locator('#dv_t')).toHaveText('Situation n° 1 F-2026-001', { timeout: 15_000 });
-  // Onglet « Synthèse des opérations » : des chiffres, rien à remplir
+  // Onglet « Synthèse des opérations » : des chiffres, rien à remplir. Deux vues : « Par chantier » (au départ) et « Globale »
   await page.click('#es_tabs [data-es="cha"]');
   const rt = page.locator('#rt');
   await expect(rt.locator('h2')).toHaveText('Synthèse des opérations');
-  const sy = page.locator('#sy');
-  await expect(sy).toContainText(/Chantiers en cours\s*1/);
-  await expect(sy).toContainText(/Facturé HT\s*1\s500,00\s€\s*1 facture émise/);
-  await expect(sy).toContainText(/Encaissé TTC\s*0,00/);
-  await expect(sy).toContainText('Trésorerie'); await expect(sy).toContainText('TVA à mettre de côté');
-  await expect(sy).toContainText(/Heures des salariés\s*0 h/);
-  await expect(rt.locator('.sy-m')).toHaveCount(6);
+  await expect(rt.locator('[data-rt-vue="ch"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#sy')).toHaveCount(0);
   await expect(rt.locator('[data-rt]')).toContainText('⚠️ Aucune dépense saisie');
-  // L'avertissement passe à la ligne au lieu de déborder ; encaissé en vert, dépenses en orange ; l'export comptable est ici
+  // L'avertissement passe à la ligne au lieu de déborder
   expect(await page.evaluate(() => { const w = document.querySelector('#rt .rt-wn').getBoundingClientRect(), it = document.querySelector('#rt [data-rt]').getBoundingClientRect(); return w.right <= it.right + 1 && document.documentElement.scrollWidth <= innerWidth; })).toBe(true);
-  await expect(sy.locator('.sy-t', { hasText: 'Encaissé TTC' })).toHaveClass(/sy-ok/);
-  await expect(sy.locator('.sy-t', { hasText: 'Dépenses HT' })).toHaveClass(/sy-dp/);
-  await expect(page.locator('#cx')).toBeVisible();
   // « Chantiers en cours » : un bouton ouvre et ferme la liste (choix gardé)
   const sec = rt.locator('[data-rt-sec="enc"]');
   await expect(sec).toHaveAttribute('aria-expanded', 'true');
@@ -906,11 +898,27 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   await expect(rt.locator('[data-rt]')).toBeHidden();
   await expect(sec).toHaveAttribute('aria-expanded', 'false');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bd_rto')).enc)).toBe(false);
-  await rt.locator('[data-sy-go="liste"]').click();
-  await expect(rt.locator('[data-rt]')).toBeVisible();
-  await expect(sec).toHaveAttribute('aria-expanded', 'true');
+  // Vue globale : période, tuiles, graphique ; l'export comptable est sous la synthèse
+  await rt.locator('[data-rt-vue="glob"]').click();
+  await expect(rt.locator('[data-rt-vue="glob"]')).toHaveAttribute('aria-selected', 'true');
+  const sy = page.locator('#sy');
+  await expect(sy).toContainText(/Chantiers en cours\s*1/);
+  await expect(sy).toContainText(/Facturé HT\s*1\s500,00\s€\s*1 facture émise/);
+  await expect(sy).toContainText(/Encaissé TTC\s*0,00/);
+  await expect(sy).toContainText('Trésorerie'); await expect(sy).toContainText('TVA à mettre de côté');
+  await expect(sy).toContainText(/Heures des salariés\s*0 h/);
+  await expect(rt.locator('.sy-m')).toHaveCount(6);
+  await expect(sy.locator('.sy-t', { hasText: 'Encaissé TTC' })).toHaveClass(/sy-ok/);
+  await expect(sy.locator('.sy-t', { hasText: 'Dépenses HT' })).toHaveClass(/sy-dp/);
   await expect(sy).toContainText('Reste à encaisser');
   await expect(sy).toContainText(/Dépenses HT\s*0,00/);
+  await expect(page.locator('#cx')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('bd_rtv'))).toBe('glob');
+  // « Chantiers en cours › Voir » ramène à la vue par chantier, liste ouverte
+  await rt.locator('[data-sy-go="liste"]').click();
+  await expect(rt.locator('[data-rt-vue="ch"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(rt.locator('[data-rt]')).toBeVisible();
+  await expect(sec).toHaveAttribute('aria-expanded', 'true');
   await expect(rt.locator('input')).toHaveCount(0);
   await expect(rt.locator('[data-rt]')).toContainText(/Devis\s2\s000,00.*facturé\s1\s500,00.*Encaissé\s0,00/s);
   await expect(rt.locator('[data-rt] .rt-pl').first()).toHaveText('Facturé 75\u00a0%');
@@ -918,6 +926,11 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   await expect(rt.locator('h2')).toHaveText('Villa Rentable');
   await expect(rt).toContainText(/Devis HT\s*2\s000,00/);
   await expect(rt).toContainText(/Facturé HT\s*1\s500,00/);
+  // Synthèse du chantier : ses tuiles et son graphique
+  await expect(page.locator('#sy_c')).toContainText(/Facturé HT\s*1\s500,00\s€\s*75\u00a0% du devis/);
+  await expect(page.locator('#sy_c')).toContainText(/Encaissé TTC\s*0,00/);
+  await expect(page.locator('#sy_c')).toContainText('Reste à encaisser TTC');
+  await expect(rt.locator('.sy-m')).toHaveCount(6);
   await expect(rt.locator('input')).toHaveCount(0);
   // « Ajouter une dépense » mène au dossier Dépenses de « Mes documents », chantier déjà choisi
   await page.click('[data-rt-dep]');
@@ -977,14 +990,19 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   await page.click('[data-sl="annul"]');
   await page.click('#es_tabs [data-es="cha"]');
   await page.click('[data-rt-x]');
+  await expect(rt.locator('[data-rt-vue="ch"]')).toHaveAttribute('aria-selected', 'true');
+  await rt.locator('[data-rt-vue="glob"]').click();
   await expect(sy).toContainText(/Dépenses HT\s*570,00/);
   await expect(sy).toContainText(/Résultat HT\s*930,00/);
   await expect(sy).toContainText(/Heures des salariés\s*9 h\s*coût 270,00/);
+  await rt.locator('[data-rt-vue="ch"]').click();
   await expect(rt.locator('[data-rt]')).not.toContainText('Aucune dépense saisie');
   await rt.locator('[data-rt]').click();
   await expect(rt).toContainText('Heures sur ce chantier : Jean Test 9 h');
   await expect(rt.locator('.rt-mg')).toContainText(/Marge \(facturé − dépenses\)\s*930,00\s€\s*\(62 %\)/);
   await expect(rt.locator('.sv-f')).toContainText(/Main-d’œuvre · 270,00/);
+  await expect(page.locator('#sy_c')).toContainText(/Dépenses HT\s*570,00\s€\s*28\u00a0% du devis/);
+  await expect(page.locator('#sy_c')).toContainText(/Heures des salariés\s*9 h\s*coût 270,00/);
   // Salarié retiré : plus dans la liste, ses heures restent sur le chantier
   await dossier(page, 'salaries');
   await page.click('[data-sl="off"]');

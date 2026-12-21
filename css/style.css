@@ -644,3 +644,8 @@ h3.rt-sh{margin:18px 0 8px;scroll-margin-top:calc(var(--hh,64px) + 110px)}
 /* Mes documents : un dossier ouvert cache les autres (21/12/2026) */
 .dos-r.un{grid-template-columns:1fr}.dos-r.un .dos{flex-direction:row;justify-content:center;gap:10px}.dos-r.un .dos small{margin-left:4px}
 .dl-ret{justify-self:center}
+/* Synthèse : onglets « Par chantier » / « Globale » (21/12/2026) */
+.rt-vue{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border:1px solid var(--bd);border-radius:14px;background:var(--bg);margin:6px 0 14px}
+.rt-vue button{border:0;border-radius:10px;padding:10px 6px;font:inherit;font-weight:600;background:none;color:var(--mu);cursor:pointer;transition:background .2s,color .2s}
+.rt-vue button[aria-selected="true"]{background:var(--ac);color:var(--act)}
+.sy-t.rt-mg b small{font-family:system-ui,sans-serif;font-size:13px;color:var(--mu);font-weight:400}
