@@ -886,11 +886,16 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   const sy = page.locator('#sy');
   await expect(sy).toContainText(/Chantiers en cours\s*1/);
   await expect(sy).toContainText(/Facturé HT\s*1\s500,00\s€\s*1 facture émise/);
-  await expect(sy).toContainText(/Encaissé\s*0,00/);
+  await expect(sy).toContainText(/Encaissé TTC\s*0,00/);
+  await expect(sy).toContainText('Trésorerie'); await expect(sy).toContainText('TVA à mettre de côté');
+  await expect(sy).toContainText(/Heures des salariés\s*0 h/);
+  await expect(rt.locator('.sy-m')).toHaveCount(6);
+  await expect(rt.locator('[data-rt]')).toContainText('⚠️ Aucune dépense saisie');
   await expect(sy).toContainText('Reste à encaisser');
   await expect(sy).toContainText(/Dépenses HT\s*0,00/);
   await expect(rt.locator('input')).toHaveCount(0);
-  await expect(rt.locator('[data-rt]')).toContainText(/Devis\s2\s000,00.*Facturé\s1\s500,00.*encaissé\s0,00/s);
+  await expect(rt.locator('[data-rt]')).toContainText(/Devis\s2\s000,00.*facturé\s1\s500,00.*Encaissé\s0,00/s);
+  await expect(rt.locator('[data-rt] .rt-pl').first()).toHaveText('Facturé 75\u00a0%');
   await rt.locator('[data-rt]').click();
   await expect(rt.locator('h2')).toHaveText('Villa Rentable');
   await expect(rt).toContainText(/Devis HT\s*2\s000,00/);
@@ -956,6 +961,8 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   await page.click('[data-rt-x]');
   await expect(sy).toContainText(/Dépenses HT\s*570,00/);
   await expect(sy).toContainText(/Résultat HT\s*930,00/);
+  await expect(sy).toContainText(/Heures des salariés\s*9 h\s*coût 270,00/);
+  await expect(rt.locator('[data-rt]')).not.toContainText('Aucune dépense saisie');
   await rt.locator('[data-rt]').click();
   await expect(rt).toContainText('Heures sur ce chantier : Jean Test 9 h');
   await expect(rt.locator('.rt-mg')).toContainText(/Marge \(facturé − dépenses\)\s*930,00\s€\s*\(62 %\)/);

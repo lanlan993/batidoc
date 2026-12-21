@@ -26,13 +26,21 @@ function margeTxt(b){return'<span class="rt-nw"><b class="'+(b.marge<0?"rt-neg":
 function periodeSynthese(k){return k=="tout"?["0000-01-01","9999-12-31"]:periodeExport(k)}
 // Montant HT d'une facture ou d'un avoir émis (acompte déduit retiré au prorata HT/TTC, avoir en négatif), comme bilanChantier
 function htEmis(d){var ht=+d.total_ht||0,ttc=+d.total_ttc||0,ded=+d.acompte_deduit||0;return d.type=="avoir"?-ht:rd(ht-(ded&&ttc?rd(ded*ht/ttc):0))}
-function syntheseChiffres(R,du,au){var o={fact:0,enc:0,dep:0,reste:0,nbF:0,cours:0,term:0},dc={};R.docs.forEach(function(d){dc[d.id]=d});
- R.docs.forEach(function(d){if((d.type=="facture"||d.type=="avoir")&&d.statut!="brouillon"&&d.date_emission&&d.date_emission>=du&&d.date_emission<=au){o.fact=rd(o.fact+htEmis(d));if(d.type=="facture")o.nbF++}});
- R.paie.forEach(function(p){if(p.date_paiement>=du&&p.date_paiement<=au)o.enc=rd(o.enc+(+p.montant||0))});
- R.deps.forEach(function(x){if(x.date_depense>=du&&x.date_depense<=au)o.dep=rd(o.dep+(+x.montant_ht||0))});
- R.suivi.forEach(function(s){o.reste=rd(o.reste+Math.max(0,+s.reste||0))});
+function syntheseChiffres(R,du,au){var o={fact:0,enc:0,dep:0,reste:0,nbF:0,cours:0,term:0,tva:0,h:0,coutH:0,retN:0,retM:0,attN:0,attM:0,envN:0,accN:0},dc={},auj=aujourdhui();R.docs.forEach(function(d){dc[d.id]=d});
+ R.docs.forEach(function(d){if((d.type=="facture"||d.type=="avoir")&&d.statut!="brouillon"&&d.date_emission&&d.date_emission>=du&&d.date_emission<=au){o.fact=rd(o.fact+htEmis(d));if(d.type=="facture")o.nbF++}
+  // devis (hors avenants) : en attente de réponse aujourd'hui ; acceptés parmi ceux envoyés pendant la période
+  if(d.type=="devis"&&!d.avenant_de){if(d.statut=="envoye"){o.attN++;o.attM=rd(o.attM+(+d.total_ht||0))}
+   var j=String(d.created_at||"").slice(0,10);if(j>=du&&j<=au&&/^(envoye|accepte|refuse)$/.test(d.statut)){o.envN++;if(d.statut=="accepte")o.accN++}}});
+ // TVA comprise dans les paiements reçus (au prorata TVA / TTC de la facture payée) : à mettre de côté pour la déclaration
+ R.paie.forEach(function(p){if(p.date_paiement>=du&&p.date_paiement<=au){var m=+p.montant||0,f=dc[p.document_id];o.enc=rd(o.enc+m);if(f&&+f.total_ttc>0)o.tva=rd(o.tva+m*Math.max(0,(+f.total_ttc)-(+f.total_ht||0))/(+f.total_ttc))}});
+ R.deps.forEach(function(x){if(x.date_depense>=du&&x.date_depense<=au){o.dep=rd(o.dep+(+x.montant_ht||0));if(+x.heures){o.h=rd(o.h+(+x.heures));o.coutH=rd(o.coutH+(+x.montant_ht||0))}}});
+ R.suivi.forEach(function(s){var r=Math.max(0,+s.reste||0);o.reste=rd(o.reste+r);if(r>0&&s.echeance&&s.echeance<auj){o.retN++;o.retM=rd(o.retM+r)}});
  R.ch.forEach(function(c){etatChantier(c.id).fini?o.term++:o.cours++});
- o.res=rd(o.fact-o.dep);return o}
+ o.res=rd(o.fact-o.dep);o.tres=rd(o.enc-o.dep);return o}
+// Période d'avant, pour comparer (rien pour « depuis le début »)
+function periodePrec(k){var n=new Date();if(k=="mois")return periodeExport("mois",new Date(n.getFullYear(),n.getMonth()-1,1));if(k=="mois_p")return periodeExport("mois",new Date(n.getFullYear(),n.getMonth()-2,1));if(k=="an")return periodeExport("an",new Date(n.getFullYear()-1,5,1));return null}
+var RTPREC={mois:"mois dernier",mois_p:"mois d’avant",an:"an dernier"};
+function compare(a,b){if(!RTPREC[RTP])return"";if(!b)return a?"rien le "+RTPREC[RTP]:"";var v=Math.round((a-b)/Math.abs(b)*100);return(v>0?"▲ +":v<0?"▼ −":"= ")+Math.abs(v)+"\u00a0% vs "+RTPREC[RTP]}
 function encChantier(id){var ids={};RT.docs.forEach(function(d){if(d.chantier_id==id)ids[d.id]=1});var t=0;RT.paie.forEach(function(p){if(ids[p.document_id])t=rd(t+(+p.montant||0))});return t}
 // Chantier terminé = tout le devis est facturé
 function etatChantier(id){var x=donneesChantier(id),b=bilanChantier(x.ds,x.deps);b.enc=encChantier(id);b.fini=b.prevu>0&&b.fact>=b.prevu-0.01;return b}
@@ -40,30 +48,50 @@ async function rentabilite(){var box=$("rt");if(!box)return;
  if(!S||!E){box.innerHTML='<h2>Synthèse des opérations</h2><p class="note">Connectez-vous pour voir vos chiffres.</p>';return}
  if(!niveauPro()){box.innerHTML='<h2>Synthèse des opérations</h2><p class="note">Voyez d’un coup d’œil vos chantiers en cours, ce que vous avez facturé, encaissé et dépensé, et la marge de chaque chantier. Inclus dans les formules Pro et Équipe.</p><button class="btn sm" type="button" data-es-go="abo">Voir les formules</button>';return}
  var r=await Promise.all([SB.from("chantiers").select("id,nom,created_at,clients(nom)").eq("entreprise_id",E.id).order("created_at",{ascending:false}),
-  SB.from("documents").select("id,type,statut,chantier_id,total_ht,total_ttc,acompte_deduit,date_emission").eq("entreprise_id",E.id),
+  SB.from("documents").select("id,type,statut,chantier_id,total_ht,total_ttc,acompte_deduit,date_emission,created_at,avenant_de").eq("entreprise_id",E.id),
   SB.from("depenses").select("id,chantier_id,date_depense,categorie,libelle,heures,montant_ht,salarie_id,justificatif").eq("entreprise_id",E.id).order("date_depense",{ascending:false}).order("created_at",{ascending:false}),
   SB.from("salaries").select("id,nom,cout_horaire,actif").eq("entreprise_id",E.id).order("nom"),
   SB.from("paiements").select("document_id,montant,date_paiement,objet").eq("entreprise_id",E.id),
-  SB.from("suivi_factures").select("id,reste").eq("entreprise_id",E.id)]);
+  SB.from("suivi_factures").select("id,reste,echeance").eq("entreprise_id",E.id)]);
  RT={ch:r[0].data||[],docs:r[1].data||[],deps:r[2].data||[],sal:r[3].data||[],paie:r[4].data||[],suivi:r[5].data||[]};
  if(RTC&&!RT.ch.some(function(c){return c.id==RTC}))RTC=null;
  if(RTC)detailChantier();else listeChantiers()}
 function donneesChantier(id){return{ds:RT.docs.filter(function(d){return d.chantier_id==id}),deps:RT.deps.filter(function(x){return x.chantier_id==id})}}
-function tuile(lib,val,cls,sous){return'<div class="sy-t'+(cls?" "+cls:"")+'"><small>'+lib+'</small><b>'+val+'</b>'+(sous?'<small>'+sous+'</small>':'')+'</div>'}
-function ligneChantier(c){var b=etatChantier(c.id);return'<button class="item" type="button" data-rt="'+c.id+'"><span>'+esc(c.nom)+'<br><small>'+esc(c.clients&&c.clients.nom||"Sans client")+'<br>Devis\u00a0'+eur(b.prevu)+'<br>Facturé\u00a0'+eur(b.fact)+' · encaissé\u00a0'+eur(b.enc)+'<br>Dépenses\u00a0'+eur(b.dep)+'</small></span><span class="rt-m"><small>'+(b.reelle?"Marge":"Marge prévue")+'</small><br>'+margeTxt(b)+'</span></button>'}
-function listeChantiers(){var box=$("rt"),p=periodeSynthese(RTP),o=syntheseChiffres(RT,p[0],p[1]);
+// Tuile de chiffre ; avec « go », c'est un bouton qui mène à la liste concernée
+function tuile(lib,val,cls,sous,go,cmp){var t=go?"button":"div";return'<'+t+(go?' type="button" data-sy-go="'+go+'"':'')+' class="sy-t'+(cls?" "+cls:"")+'"><small>'+lib+'</small><b>'+val+'</b>'+(sous?'<small>'+sous+'</small>':'')+(cmp?'<small class="sy-c">'+cmp+'</small>':'')+(go?'<small class="sy-v">Voir ›</small>':'')+'</'+t+'>'}
+function barre(lib,v,tot){var p=tot>0?Math.round(v/tot*100):0;return'<span class="rt-pb"><span class="rt-pl">'+lib+' '+p+'\u00a0%</span><span class="rt-bar sm" role="img" aria-label="'+lib+' : '+p+' %"><i style="width:'+Math.min(100,p)+'%"></i></span></span>'}
+function ligneChantier(c){var b=etatChantier(c.id),sansDep=!b.dep&&(b.fact||b.prevu);
+ return'<button class="item rt-it" type="button" data-rt="'+c.id+'"><span class="rt-c"><span class="rt-n">'+esc(c.nom)+'</span><small>'+esc(c.clients&&c.clients.nom||"Sans client")+'<br>Devis\u00a0'+eur(b.prevu)+' · facturé\u00a0'+eur(b.fact)+'<br>Encaissé\u00a0'+eur(b.enc)+' · dépenses\u00a0'+eur(b.dep)+'</small>'
+  +(b.prevu?barre("Facturé",b.fact,b.prevu):'')+(b.fact?barre("Encaissé",b.enc,b.fact):'')+'</span>'
+  +'<span class="rt-m"><small>'+(b.reelle?"Marge":"Marge prévue")+'</small><br>'+(sansDep?'<span class="rt-wn">⚠️ Aucune dépense saisie</span>':margeTxt(b))+'</span></button>'}
+// Graphique des 6 derniers mois : facturé HT, encaissé, dépenses HT (barres groupées, un seul axe en euros)
+var SYS=[["fact","Facturé HT"],["enc","Encaissé"],["dep","Dépenses HT"]];
+function moisSynthese(){var n=new Date(),r=[];for(var i=5;i>=0;i--){var d=new Date(n.getFullYear(),n.getMonth()-i,1),p=periodeExport("mois",d),o=syntheseChiffres(RT,p[0],p[1]);r.push({l:d.toLocaleDateString("fr-FR",{month:"short"}),L:d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),c:d.toLocaleDateString("fr-FR",{month:"short",year:"numeric"}),fact:o.fact,enc:o.enc,dep:o.dep})}return r}
+function grapheSynthese(){var M=moisSynthese(),max=0;M.forEach(function(m){SYS.forEach(function(k){max=Math.max(max,m[k[0]])})});
+ var h='<h3>Les 6 derniers mois</h3><div class="sy-lg">'+SYS.map(function(k,i){return'<span><i class="sy-s'+(i+1)+'"></i>'+k[1]+'</span>'}).join("")+'</div>';
+ if(!max)return h+'<p class="note">Rien de facturé, encaissé ni dépensé sur les 6 derniers mois.</p>';
+ h+='<div class="sy-g" role="group" aria-label="Facturé, encaissé et dépenses des 6 derniers mois">'+M.map(function(m,j){return'<button type="button" class="sy-m" data-sy-m="'+j+'" aria-label="'+esc(m.L)+' : '+SYS.map(function(k){return k[1]+' '+eur(m[k[0]])}).join(", ")+'"><span class="sy-bs">'+SYS.map(function(k,i){var v=m[k[0]];return'<i class="sy-s'+(i+1)+'" style="height:'+(v>0?Math.max(2,Math.round(v/max*100)):0)+'%"></i>'}).join("")+'</span><small>'+esc(m.l)+'</small></button>'}).join("")+'</div>'
+  +'<p class="note sy-d" id="sy_d" aria-live="polite">Touchez un mois pour voir ses chiffres.</p>'
+  +'<details class="sy-tb"><summary>Voir les chiffres</summary><table><thead><tr><th>Mois</th>'+SYS.map(function(k){return'<th>'+k[1]+'</th>'}).join("")+'</tr></thead><tbody>'+M.map(function(m){return'<tr><td>'+esc(m.c)+'</td>'+SYS.map(function(k){return'<td>'+eur(m[k[0]])+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></details>';
+ RT.mois=M;return h}
+function listeChantiers(){var box=$("rt"),p=periodeSynthese(RTP),o=syntheseChiffres(RT,p[0],p[1]),pp=periodePrec(RTP),q=pp?syntheseChiffres(RT,pp[0],pp[1]):null;
  var h='<h2>Synthèse des opérations</h2><label for="rt_per">Période</label><select id="rt_per">'+Object.keys(RTPER).map(function(k){return'<option value="'+k+'"'+(k==RTP?" selected":"")+'>'+RTPER[k]+'</option>'}).join("")+'</select>'
-  +'<div class="sy" id="sy">'+tuile("Chantiers en cours",String(o.cours),"",o.term?o.term+" terminé"+(o.term>1?"s":""):"")
-  +tuile("Facturé HT",eur(o.fact),"",o.nbF+" facture"+(o.nbF>1?"s":"")+" émise"+(o.nbF>1?"s":""))
-  +tuile("Encaissé",eur(o.enc),"sy-ok","paiements reçus")
-  +tuile("Reste à encaisser",eur(o.reste),o.reste?"sy-av":"","à ce jour")
-  +tuile("Dépenses HT",eur(o.dep),"","matériaux, heures…")
-  +tuile("Résultat HT",eur(o.res),o.res<0?"sy-neg":"sy-ok","facturé − dépenses")+'</div>';
- if(!RT.ch.length){box.innerHTML=h+'<p class="note">Aucun chantier pour l’instant. Un chantier est créé quand vous remplissez « Chantier » dans un devis.</p>';return}
+  +'<div class="sy" id="sy">'+tuile("Chantiers en cours",String(o.cours),"",o.term?o.term+" terminé"+(o.term>1?"s":""):"","liste")
+  +tuile("Facturé HT",eur(o.fact),"",o.nbF+" facture"+(o.nbF>1?"s":"")+" émise"+(o.nbF>1?"s":""),"",q&&compare(o.fact,q.fact))
+  +tuile("Encaissé TTC",eur(o.enc),"sy-ok","paiements reçus","",q&&compare(o.enc,q.enc))
+  +tuile("Reste à encaisser TTC",eur(o.reste),o.reste?"sy-av":"",o.retN?'<span class="sy-r">⚠️ dont '+o.retN+' facture'+(o.retN>1?"s":"")+' en retard : '+eur(o.retM)+'</span>':"à ce jour, aucune en retard","paie")
+  +tuile("Dépenses HT",eur(o.dep),"","matériaux, heures…","dep",q&&compare(o.dep,q.dep))
+  +tuile("Résultat HT",eur(o.res),o.res<0?"sy-neg":"sy-ok","facturé − dépenses")
+  +tuile("Trésorerie",eur(o.tres),o.tres<0?"sy-neg":"sy-ok","encaissé − dépenses : l’argent vraiment rentré")
+  +tuile("TVA à mettre de côté",eur(o.tva),"","TVA des paiements reçus (estimation)")
+  +tuile("Devis en attente",String(o.attN),"",(o.attN?eur(o.attM)+" HT · ":"")+(o.envN?"acceptés : "+pct(o.accN,o.envN)+"\u00a0% ("+o.accN+" sur "+o.envN+")":"aucun devis envoyé sur la période"),"devis")
+  +tuile("Heures des salariés",hFr(o.h),"",o.h?"coût "+eur(o.coutH):"aucune heure saisie","sal")+'</div>';
+ h+=grapheSynthese();
+ if(!RT.ch.length){box.innerHTML=h+'<p class="note">Aucun chantier pour l’instant. Un chantier est créé quand vous remplissez « Chantier » dans un devis.</p>';return}
  var enC=RT.ch.filter(function(c){return!etatChantier(c.id).fini}),fin=RT.ch.filter(function(c){return etatChantier(c.id).fini});
- h+='<h3>Chantiers en cours</h3>'+(enC.length?'<div class="rt-l">'+enC.map(ligneChantier).join("")+'</div>':'<p class="note">Aucun chantier en cours.</p>');
- if(fin.length)h+='<h3>Chantiers terminés (entièrement facturés)</h3><div class="rt-l">'+fin.map(ligneChantier).join("")+'</div>';
- h+='<p class="note">Chiffres des chantiers depuis le début. Pour ajouter une dépense ou des heures : « Mes documents », dossiers « Dépenses » et « Salariés ».</p>';
+ h+='<h3 id="rt_enc">Chantiers en cours</h3>'+(enC.length?'<div class="rt-l">'+enC.map(ligneChantier).join("")+'</div>':'<p class="note">Aucun chantier en cours.</p>');
+ if(fin.length)h+='<h3>Chantiers terminés</h3><p class="note">Entièrement facturés.</p><div class="rt-l">'+fin.map(ligneChantier).join("")+'</div>';
+ h+='<p class="note">Chiffres des chantiers depuis le début. Pour ajouter une dépense ou des heures : « Mes documents », dossiers « Dépenses » et « Salariés ».</p>';
  box.innerHTML=h}
 function detailChantier(){var c=RT.ch.find(function(x){return x.id==RTC}),x=donneesChantier(RTC),b=etatChantier(RTC),box=$("rt");
  var conso=b.prevu?Math.round(b.dep/b.prevu*100):0;
@@ -78,6 +106,10 @@ function detailChantier(){var c=RT.ch.find(function(x){return x.id==RTC}),x=donn
  box.innerHTML=h}
 document.addEventListener("change",function(e){if(e.target.id=="rt_per"){RTP=e.target.value;listeChantiers()}});
 $("rt").onclick=function(e){var t=e.target.closest("button");if(!t)return;var d=t.dataset;
+ if(d.syM!=null){var m=RT.mois[+d.syM];document.querySelectorAll("#rt .sy-m").forEach(function(x){x.classList.toggle("on",x==t)});$("sy_d").innerHTML="<b>"+esc(m.L)+"</b> : "+SYS.map(function(k,i){return'<span class="sy-k"><i class="sy-s'+(i+1)+'"></i>'+k[1]+" "+eur(m[k[0]])+"</span>"}).join(" ");return}
+ if(d.syGo){var g=d.syGo;if(g=="liste"){var l=$("rt_enc");if(l)l.scrollIntoView({block:"start"});return}
+  ongletEspace("docs");if(g=="dep"){DPC="";ouvrirClasseur("depenses")}else if(g=="sal")ouvrirClasseur("salaries");else if(g=="devis")ouvrirClasseur("chantiers");
+  var z=g=="paie"?$("paie"):$("dl_f");if(z)z.scrollIntoView({block:"start"});return}
  if(d.rt){RTC=d.rt;detailChantier();$("rt").scrollIntoView({block:"start"});return}
  if(d.rtX){RTC=null;listeChantiers();return}
  if(d.rtDep){DPC=d.rtDep;ongletEspace("docs");ouvrirClasseur("depenses");var dl=$("dl_f");if(dl)dl.scrollIntoView({block:"start"})}};

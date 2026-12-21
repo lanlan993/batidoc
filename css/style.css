@@ -551,3 +551,36 @@ body.av-ed #lines_c,body.av-ed #tot_c{display:none!important}
 .cl-k label:has(input:checked){border-color:var(--ac);background:var(--ac);color:var(--act)}
 .cl-k input{position:absolute;opacity:0;pointer-events:none}
 .cl-f #cl_ok{text-align:left;margin:6px 0 0}
+/* Synthèse refaite (21/12/2026) : tuiles touchables, comparaison, graphique 6 mois, barres d'avancement */
+button.sy-t{font:inherit;color:inherit;cursor:pointer;width:100%;-webkit-appearance:none;appearance:none}
+button.sy-t:active{background:var(--soft)}
+.sy-t .sy-c{color:var(--mu);font-size:11.5px;margin-top:2px}
+.sy-t .sy-v{color:var(--ac);font-weight:600;margin-top:2px}
+.sy-r{color:#c0392b;font-weight:600}
+.sy-lg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:13px;margin:0 0 8px}
+.sy-lg span,.sy-k{display:inline-flex;align-items:center;gap:6px}
+.sy-lg i,.sy-k i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.sy-k{margin-right:10px;white-space:nowrap}
+.sy-s1{background:#257de0}.sy-s2{background:#f47230}.sy-s3{background:#00b894}
+.sy-g{display:flex;gap:4px;height:170px;margin:4px 0}
+.sy-m{flex:1;display:flex;flex-direction:column;background:none;border:0;border-radius:10px;padding:6px 2px 4px;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.sy-m.on,.sy-m:hover{background:var(--soft)}
+.sy-bs{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;border-bottom:1px solid var(--bd)}
+.sy-bs i{width:28%;max-width:14px;border-radius:4px 4px 0 0;display:block}
+.sy-m small{font-size:11.5px;color:var(--mu);text-align:center;margin-top:4px}
+.sy-d{text-align:center!important;min-height:2.6em}
+.sy-tb{margin:4px 0 14px}.sy-tb summary{cursor:pointer;color:var(--ac);font-weight:600;text-align:center}
+.sy-tb table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.sy-tb th,.sy-tb td{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:right}.sy-tb th:first-child,.sy-tb td:first-child{text-align:left}
+.sy-tb th{color:var(--mu);font-weight:600}
+.rt-c{flex:1;min-width:0;display:flex;flex-direction:column}
+.rt-c small{line-height:1.5}
+.rt-pb{display:block;margin-top:6px}.rt-pl{font-size:12px;color:var(--mu)}
+.rt-bar.sm{height:6px;margin:3px 0 0;max-width:220px}
+.rt-wn{color:var(--tc);font-weight:600;font-size:13px;display:inline-block;max-width:120px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sy-s1{background:#338ced}:root:not([data-theme="light"]) .sy-s2{background:#e76624}:root:not([data-theme="light"]) .sy-s3{background:#00a888}:root:not([data-theme="light"]) .sy-r{color:#ff7b6b}}
+:root[data-theme="dark"] .sy-s1{background:#338ced}:root[data-theme="dark"] .sy-s2{background:#e76624}:root[data-theme="dark"] .sy-s3{background:#00a888}:root[data-theme="dark"] .sy-r{color:#ff7b6b}
+.rt-bar.sm{display:block}
+.sy-t .sy-v{margin-top:auto;padding-top:4px}
+.sy-tb td:first-child{white-space:nowrap}
+.sy-tb th{font-size:12px}

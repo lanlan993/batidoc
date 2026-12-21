@@ -751,18 +751,23 @@ test('photo de facture : lecture du fournisseur, de la date, du numéro et des m
 test('synthèse des opérations : chiffres de la période, semaine du lundi au dimanche', async ({ page }) => {
   await page.goto('/');
   const r = await page.evaluate(() => {
-    const R = { ch: [{ id: 'c1' }, { id: 'c2' }], sal: [], suivi: [{ reste: 500 }, { reste: 0 }],
-      docs: [{ id: 'd1', chantier_id: 'c1', type: 'devis', statut: 'accepte', total_ht: 1000 }, { id: 'f1', chantier_id: 'c1', type: 'facture', statut: 'envoye', total_ht: 1000, total_ttc: 1085, acompte_deduit: 0, date_emission: '2026-12-10' },
+    const R = { ch: [{ id: 'c1' }, { id: 'c2' }], sal: [], suivi: [{ reste: 500, echeance: '2026-01-01' }, { reste: 0, echeance: '2026-01-01' }],
+      docs: [{ id: 'd1', chantier_id: 'c1', type: 'devis', statut: 'accepte', total_ht: 1000, created_at: '2026-12-02T10:00:00Z' },
+        { id: 'd3', chantier_id: 'c1', type: 'devis', statut: 'envoye', total_ht: 300, created_at: '2026-12-05T10:00:00Z' }, { id: 'v1', chantier_id: 'c1', type: 'devis', statut: 'envoye', avenant_de: 'd1', total_ht: 50, created_at: '2026-12-06T10:00:00Z' }, { id: 'f1', chantier_id: 'c1', type: 'facture', statut: 'envoye', total_ht: 1000, total_ttc: 1085, acompte_deduit: 0, date_emission: '2026-12-10' },
         { id: 'd2', chantier_id: 'c2', type: 'devis', statut: 'accepte', total_ht: 2000 }, { id: 'f2', chantier_id: 'c2', type: 'facture', statut: 'brouillon', total_ht: 900, total_ttc: 900, date_emission: null },
         { id: 'a1', chantier_id: 'c2', type: 'avoir', statut: 'envoye', total_ht: 100, total_ttc: 108.5, date_emission: '2026-11-30' }],
       paie: [{ document_id: 'f1', montant: 585, date_paiement: '2026-12-12' }],
-      deps: [{ chantier_id: 'c1', montant_ht: 200, date_depense: '2026-12-01', categorie: 'materiaux' }, { chantier_id: 'c2', montant_ht: 50, date_depense: '2026-11-01', categorie: 'autre' }] };
+      deps: [{ chantier_id: 'c1', montant_ht: 200, date_depense: '2026-12-01', categorie: 'materiaux' }, { chantier_id: 'c1', montant_ht: 240, heures: 8, salarie_id: 's1', date_depense: '2026-12-03', categorie: 'main_oeuvre' }, { chantier_id: 'c2', montant_ht: 50, date_depense: '2026-11-01', categorie: 'autre' }] };
     RT = R;
-    return { dec: syntheseChiffres(R, '2026-12-01', '2026-12-31'), tout: syntheseChiffres(R, '0000-01-01', '9999-12-31'),
+    RTP = 'mois';
+    return { cmp: [compare(110, 100), compare(50, 100), compare(5, 0), compare(0, 0)], prec: periodePrec('an'), dec: syntheseChiffres(R, '2026-12-01', '2026-12-31'), tout: syntheseChiffres(R, '0000-01-01', '9999-12-31'),
       lundi: lundiDe('2026-12-19'), dim: lundiDe('2026-12-20'), suite: jPlus('2026-12-28', 6), fin: finMois('2026-02') };
   });
-  expect(r.dec).toMatchObject({ fact: 1000, nbF: 1, enc: 585, dep: 200, reste: 500, res: 800, cours: 1, term: 1 });
-  expect(r.tout).toMatchObject({ fact: 900, dep: 250, res: 650 });
+  expect(r.dec).toMatchObject({ fact: 1000, nbF: 1, enc: 585, dep: 440, reste: 500, res: 560, cours: 1, term: 1,
+    tva: 45.83, tres: 145, h: 8, coutH: 240, retN: 1, retM: 500, attN: 1, attM: 300, envN: 2, accN: 1 });
+  expect(r.tout).toMatchObject({ fact: 900, dep: 490, res: 410 });
+  expect(r.cmp).toEqual(['▲ +10\u00a0% vs mois dernier', '▼ −50\u00a0% vs mois dernier', 'rien le mois dernier', '']);
+  expect(r.prec[0].slice(5)).toBe('01-01');
   expect([r.lundi, r.dim, r.suite, r.fin]).toEqual(['2026-12-14', '2026-12-14', '2027-01-03', '2026-02-28']);
 });
 
