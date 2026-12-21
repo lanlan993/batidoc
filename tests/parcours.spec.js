@@ -419,16 +419,26 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await expect(page.locator('#ed')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('#type')).toHaveValue('Avoir');
   await expect(page.locator('#sheet')).toContainText('Avoir sur la facture n° F-2026-001');
+  // Comme un avenant : seulement le rappel de la facture, les lignes reprises et les totaux
+  await expect(page.locator('#avo_rec')).toBeVisible();
+  await expect(page.locator('#avo_t')).toHaveText('Rappel de la facture F-2026-001');
+  await expect(page.locator('#lines .p-q').first()).toBeHidden();
+  await expect(page.locator('#avo_rec')).toContainText(/Client\s*Client/);
+  await expect(page.locator('#doc_c')).toBeHidden(); await expect(page.locator('#cat_c')).toBeHidden(); await expect(page.locator('#reg')).toBeHidden();
+  await expect(page.locator('#lines_c')).toBeVisible(); await expect(page.locator('#tot_c')).toBeVisible();
+  expect(await page.locator('#lines .line:not(.part)').count()).toBeGreaterThan(0);
   // Plus que la facture : refusé
-  await page.locator('#cat .item').first().click();
+  await page.click('[data-avo="libre"]');
+  await page.locator('#lines [data-p]').last().fill('99999');
   await emettre();
   await expect(page.locator('#em')).toHaveText('Montant supérieur au reste de la facture', { timeout: 15_000 });
-  await page.locator('#lines .line:not(.part) [data-d]').first().click();
+  await page.locator('#lines .line:not(.part) [data-d]').last().click();
   await expect(page.locator('#em')).not.toHaveText('Montant supérieur au reste de la facture', { timeout: 5_000 });
   await emettre();
   await expect(page.locator('#ed')).toBeHidden({ timeout: 15_000 });
   await expect(page.locator('#dv_t')).toHaveText('Avoir A-2026-001');
   await expect(page.locator('#dv_s')).toContainText('AVOIR A-2026-001');
+  await expect(page.locator('body')).not.toHaveClass(/avo-ed/);
   await expect(page.locator('#dv_s')).toContainText('Avoir sur la facture n° F-2026-001');
   await expect(page.locator('#dv_s')).toContainText('-');
   // Dossier « Chantiers » : 2 devis, 2 factures et l'avoir

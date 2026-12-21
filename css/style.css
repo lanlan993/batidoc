@@ -683,3 +683,8 @@ h3.rt-sh{margin:18px 0 8px;scroll-margin-top:calc(var(--hh,64px) + 110px)}
 /* Dossier « À encaisser » : alertes sous le total */
 .dos small .dos-al{display:block;font-style:normal;color:var(--tc);font-weight:600}
 #paie{margin-top:6px}
+
+/* Avoir : seulement le rappel de la facture, les lignes et les totaux (comme un avenant) */
+#avo_rec{display:none}body.avo-ed #avo_rec{display:block}body.avo-ed #avo_rec.es-off{display:none}
+body.avo-ed #doc_c,body.avo-ed #cat_c,body.avo-ed .p-add,body.avo-ed #reg,body.avo-ed #sit_c,body.avo-ed #cli_vr{display:none!important}
+#avo_rec .sv-l{margin-bottom:8px}
