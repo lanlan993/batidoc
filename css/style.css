@@ -526,3 +526,6 @@ body.av-ed #lines_c,body.av-ed #tot_c{display:none!important}
 .trav-l input[type=date]::-webkit-calendar-picker-indicator{margin:0;padding:0;width:14px}
 .trav-l input[type=date]::-webkit-datetime-edit{padding:0}
 @media(max-width:500px){.trav-l input[type=date]::-webkit-calendar-picker-indicator{display:none}}
+/* Déchets : « Pas de déchets » à côté du bouton, « Replier » (21/12/2026) */
+.dch-r{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.dch-r .dch-s{margin:0}.dch-r .dch-o{margin:0}
+.dech .dch-x{display:block;margin:12px auto 2px}

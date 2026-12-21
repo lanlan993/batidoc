@@ -3,9 +3,10 @@
 //    Le texte enregistré reste `periode_travaux` (#trav), écrit ainsi : « début le 06/01/2027, durée 2 mois ».
 //    Un ancien texte libre qui ne se relit pas reste affiché dans #trav (modifiable) ; sur une facture, #trav reste libre
 //    (« Date d'exécution des travaux »).
-// 2. Déchets de chantier : repliés derrière le bouton « ♻️ Remplir les déchets de chantier » (#dch_o) ; ouverts dès qu'une
-//    case est remplie ou cochée. `DCHO` = ouvert à la main (remis à faux par « Nouveau document » et chargerDoc).
-var DCHO = false;
+// 2. Déchets de chantier : case « Pas de déchets » (#dch_sans) toujours visible à côté du bouton « ♻️ Remplir ▾ » / « ▴ Replier »
+//    (#dch_o) ; « ▴ Replier les déchets » (#dch_x) en bas. `DCHO` : null = ouvert seulement si une case est remplie,
+//    vrai / faux = choix à la main (remis à null par « Nouveau document » et chargerDoc).
+var DCHO = null;
 var TRAV_U = { j: ["jour", "jours"], s: ["semaine", "semaines"], m: ["mois", "mois"], a: ["an", "ans"] };
 function texteTravaux() {
   var d = $("trav_d").value, n = $("trav_n").value.trim(), u = TRAV_U[$("trav_u").value] || TRAV_U.m, x = [];
@@ -25,12 +26,18 @@ function majDetails(f) {
   if (t.trim() != texteTravaux() && lu) { $("trav_d").value = lu.d; $("trav_n").value = lu.n; $("trav_u").value = lu.u }
   $("trav_w").hidden = !!f;
   $("trav").hidden = !f && !!lu;
-  // Déchets
-  var rempli = $("dch_sans").checked || ["dch_q", "dch_tri", "dch_col", "dch_cout"].some(function (i) { return $(i).value.trim() !== "" });
-  var o = DCHO || rempli;
-  $("dch_in").hidden = !o; $("dch_o").hidden = o; $("dch_o").setAttribute("aria-expanded", String(o));
+  // Déchets : « Pas de déchets » coché = rien à déplier ; sinon ouvert à la main (DCHO vrai), replié à la main (faux),
+  // ou tout seul s'il y a déjà quelque chose d'écrit (DCHO null)
+  var sans = $("dch_sans").checked;
+  var rempli = ["dch_q", "dch_tri", "dch_col", "dch_cout"].some(function (i) { return $(i).value.trim() !== "" });
+  var o = !sans && (DCHO === null ? rempli : DCHO);
+  $("dch_in").hidden = !o; $("dch_o").hidden = sans; $("dch_o").setAttribute("aria-expanded", String(o));
+  $("dch_o").textContent = o ? "▴ Replier" : "♻️ Remplir ▾";
 }
 ["trav_d", "trav_n", "trav_u"].forEach(function (i) {
   ["input", "change"].forEach(function (n) { $(i).addEventListener(n, function () { $("trav").value = texteTravaux() }) });
 });
-$("dch_o").onclick = function () { DCHO = true; majDetails(/^Facture/.test($("type").value)); $("dch_q").focus() };
+function basculerDechets(o) { DCHO = o; majDetails(/^Facture/.test($("type").value)); if (o) $("dch_q").focus(); else $("dech_c").scrollIntoView({ block: "nearest" }) }
+$("dch_o").onclick = function () { basculerDechets($("dch_in").hidden) };
+$("dch_x").onclick = function () { basculerDechets(false) };
+try { majDetails(/^Facture/.test($("type").value)) } catch (x) {}

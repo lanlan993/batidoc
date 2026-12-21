@@ -27,7 +27,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261221L3">
+<link rel="stylesheet" href="css/style.css?v=20261221L4">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Kaz<i>dom</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -157,13 +157,12 @@
 </div>
 <div class="rat" id="rat" hidden></div>
 <p class="note ib-t" id="type_i">Facture, avoir ou avenant : choisissez-le dans « Type », puis le devis ou la facture auquel le rattacher.</p>
-<div class="row"><div><label for="cli">Client</label><div id="cli_sw" hidden><select id="cli_s" aria-label="Choisir un client"></select></div><input id="cli" placeholder="Nom du client"><p class="note cli-r" id="cli_r" hidden></p><div class="cli-nf" id="cli_nf" hidden></div><p class="note ok" id="cli_m" role="status" hidden></p></div><div><label>Chantier</label><input id="cha" placeholder="Adresse du chantier"></div></div><label for="obj" id="obj_l">Objet du devis</label><input id="obj" maxlength="300" placeholder="Ex. : construction de 80 logements"><p class="note cho-n" id="cho_n">Chantier ou objet obligatoire : il sert à ranger le devis avec ses factures dans « Mes documents ».</p><details class="plus" id="plus"><summary>Plus de détails <small>adresse, délais, déchets, notes…</small></summary><div hidden><label for="num">N°</label><input id="num" readonly placeholder="Attribué à l’enregistrement" title="Numéro attribué automatiquement, sans trou"></div><div id="cli_x"><label for="cadr">Adresse du client</label><input id="cadr" placeholder="Adresse du client (obligatoire sur une facture)"><label for="csiren">SIREN du client (si c’est une entreprise)</label><input id="csiren" inputmode="numeric" maxlength="20" placeholder="9 chiffres, ou son SIRET"></div><label for="trav" id="trav_l">Début et durée des travaux</label><div class="trav-w" id="trav_w"><div class="trav-l"><div class="t-d"><label for="trav_d">Début</label><input id="trav_d" type="date"></div><div class="t-u"><label for="trav_n">Durée</label><div class="trav-du"><input id="trav_n" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex. : 2"><select id="trav_u" aria-label="Unité de la durée"><option value="j">jours</option><option value="s">semaines</option><option value="m" selected>mois</option><option value="a">ans</option></select></div></div></div></div><input id="trav" placeholder="Ex. : début le 6 janvier, durée 2 semaines"><div class="row"><div><label for="delai">Délai de paiement</label><select id="delai"><option value="0">À réception</option><option value="15">15 jours</option><option value="30" selected>30 jours</option><option value="45">45 jours</option><option value="60">60 jours</option></select></div><div id="val_c"><label for="val">Devis valable</label><select id="val"><option value="15">15 jours</option><option value="30" selected>30 jours</option><option value="60">60 jours</option><option value="90">90 jours</option></select></div></div><fieldset class="dech" id="dech_c"><legend>Déchets de chantier (obligatoire sur un devis)</legend>
-<button class="btn o sm dch-o" id="dch_o" type="button" aria-expanded="false" aria-controls="dch_in">♻️ Remplir les déchets</button><div id="dch_in" hidden>
-<label class="cgu"><input type="checkbox" id="dch_sans"> <span>Ces travaux ne produisent pas de déchets</span></label>
+<div class="row"><div><label for="cli">Client</label><div id="cli_sw" hidden><select id="cli_s" aria-label="Choisir un client"></select></div><input id="cli" placeholder="Nom du client"><p class="note cli-r" id="cli_r" hidden></p><div class="cli-nf" id="cli_nf" hidden></div><p class="note ok" id="cli_m" role="status" hidden></p></div><div><label>Chantier</label><input id="cha" placeholder="Adresse du chantier"></div></div><label for="obj" id="obj_l">Objet du devis</label><input id="obj" maxlength="300" placeholder="Ex. : construction de 80 logements"><p class="note cho-n" id="cho_n">Chantier ou objet obligatoire : il sert à ranger le devis avec ses factures dans « Mes documents ».</p><details class="plus" id="plus"><summary>Plus de détails <small>adresse, délais, déchets, notes…</small></summary><div hidden><label for="num">N°</label><input id="num" readonly placeholder="Attribué à l’enregistrement" title="Numéro attribué automatiquement, sans trou"></div><div id="cli_x"><label for="cadr">Adresse du client</label><input id="cadr" placeholder="Adresse du client (obligatoire sur une facture)"><label for="csiren">SIREN du client (si c’est une entreprise)</label><input id="csiren" inputmode="numeric" maxlength="20" placeholder="9 chiffres, ou son SIRET"></div><label for="trav" id="trav_l">Début et durée des travaux</label><div class="trav-w" id="trav_w"><div class="trav-l"><div class="t-d"><label for="trav_d">Début</label><input id="trav_d" type="date"></div><div class="t-u"><label for="trav_n">Durée</label><div class="trav-du"><input id="trav_n" type="number" min="0" step="1" inputmode="numeric" placeholder="2"><select id="trav_u" aria-label="Unité de la durée"><option value="j">jours</option><option value="s">semaines</option><option value="m" selected>mois</option><option value="a">ans</option></select></div></div></div></div><input id="trav" placeholder="Ex. : début le 6 janvier, durée 2 semaines"><div class="row"><div><label for="delai">Délai de paiement</label><select id="delai"><option value="0">À réception</option><option value="15">15 jours</option><option value="30" selected>30 jours</option><option value="45">45 jours</option><option value="60">60 jours</option></select></div><div id="val_c"><label for="val">Devis valable</label><select id="val"><option value="15">15 jours</option><option value="30" selected>30 jours</option><option value="60">60 jours</option><option value="90">90 jours</option></select></div></div><fieldset class="dech" id="dech_c"><legend>Déchets de chantier (obligatoire sur un devis)</legend>
+<div class="dch-r"><label class="cgu dch-s"><input type="checkbox" id="dch_sans"> <span>Pas de déchets</span></label><button class="btn o sm dch-o" id="dch_o" type="button" aria-expanded="false" aria-controls="dch_in">♻️ Remplir ▾</button></div><div id="dch_in" hidden>
 <div id="dech_f"><div class="row"><div><label for="dch_q">Quantité estimée</label><input id="dch_q" placeholder="Ex. : 2 m³ ou 1,5 tonne"></div><div><label for="dch_cout">Coût estimé de gestion et d’enlèvement (€ HT)</label><input id="dch_cout" type="number" min="0" step="10" inputmode="decimal"></div></div>
 <label for="dch_tri">Tri prévu sur le chantier</label><input id="dch_tri" placeholder="Ex. : gravats, bois et métaux triés séparément">
 <label for="dch_col">Point(s) de collecte : nom, adresse, type d’installation</label><input id="dch_col" placeholder="Vide : point de collecte habituel de « Mon entreprise »">
-<button class="btn o sm" id="dch_add" type="button">Ajouter la ligne « déchets » au devis</button></div></div></fieldset>
+<button class="btn o sm" id="dch_add" type="button">Ajouter la ligne « déchets » au devis</button></div><button class="btn o sm dch-x" id="dch_x" type="button">▴ Replier les déchets</button></div></fieldset>
 <div id="nat_c"><label for="nat">Nature de l’opération</label><p class="note">Mention obligatoire des factures électroniques. Pour des travaux : laissez « Prestation de services ».</p><select id="nat"><option value="services">Prestation de services (travaux, fournitures posées comprises)</option><option value="biens">Livraison de biens (vente de matériaux seuls)</option><option value="mixte">Les deux (travaux et vente de matériaux)</option></select></div>
 <label for="notes">Autres conditions et notes</label><input id="notes" placeholder="Ex. : fourniture des matériaux comprise"></details></div>
 
@@ -192,37 +191,37 @@
 <button class="bulle noprint" data-es="doc" id="go" type="button" aria-label="Voir le rendu du document"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><b id="bt"></b></button></main></section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/catalogue.js?v=20261221L3"></script>
-<script src="js/devis.js?v=20261221L3"></script>
-<script src="js/compte.js?v=20261221L3"></script>
-<script src="js/abonnement.js?v=20261221L3"></script>
-<script src="js/accueil.js?v=20261221L3"></script>
-<script src="js/documents.js?v=20261221L3"></script>
-<script src="js/clients.js?v=20261221L3"></script>
-<script src="js/depenses.js?v=20261221L3"></script>
-<script src="js/salaries.js?v=20261221L3"></script>
-<script src="js/situations.js?v=20261221L3"></script>
-<script src="js/marches.js?v=20261221L3"></script>
-<script src="js/annonces.js?v=20261221L3"></script>
-<script src="js/dossiers.js?v=20261221L3"></script>
-<script src="js/espace.js?v=20261221L3"></script>
-<script src="js/facturx.js?v=20261221L3"></script>
-<script src="js/partage.js?v=20261221L3"></script>
-<script src="js/equipe.js?v=20261221L3"></script>
-<script src="js/rgpd.js?v=20261221L3"></script>
-<script src="js/appli.js?v=20261221L3"></script>
-<script src="js/signature.js?v=20261221L3"></script><script src="js/etat.js?v=20261221L3"></script>
-<script src="js/paiements.js?v=20261221L3"></script>
-<script src="js/rappels.js?v=20261221L3"></script>
-<script src="js/retenue.js?v=20261221L3"></script>
-<script src="js/export.js?v=20261221L3"></script>
-<script src="js/chantiers.js?v=20261221L3"></script>
-<script src="js/photo.js?v=20261221L3"></script>
-<script src="js/logo.js?v=20261221L3"></script>
-<script src="js/apercu.js?v=20261221L3"></script>
-<script src="js/rattacher.js?v=20261221L3"></script>
-<script src="js/demo.js?v=20261221L3"></script>
-<script src="js/details.js?v=20261221L3"></script>
-<script src="js/demarrage.js?v=20261221L3"></script>
+<script src="js/catalogue.js?v=20261221L4"></script>
+<script src="js/devis.js?v=20261221L4"></script>
+<script src="js/compte.js?v=20261221L4"></script>
+<script src="js/abonnement.js?v=20261221L4"></script>
+<script src="js/accueil.js?v=20261221L4"></script>
+<script src="js/documents.js?v=20261221L4"></script>
+<script src="js/clients.js?v=20261221L4"></script>
+<script src="js/depenses.js?v=20261221L4"></script>
+<script src="js/salaries.js?v=20261221L4"></script>
+<script src="js/situations.js?v=20261221L4"></script>
+<script src="js/marches.js?v=20261221L4"></script>
+<script src="js/annonces.js?v=20261221L4"></script>
+<script src="js/dossiers.js?v=20261221L4"></script>
+<script src="js/espace.js?v=20261221L4"></script>
+<script src="js/facturx.js?v=20261221L4"></script>
+<script src="js/partage.js?v=20261221L4"></script>
+<script src="js/equipe.js?v=20261221L4"></script>
+<script src="js/rgpd.js?v=20261221L4"></script>
+<script src="js/appli.js?v=20261221L4"></script>
+<script src="js/signature.js?v=20261221L4"></script><script src="js/etat.js?v=20261221L4"></script>
+<script src="js/paiements.js?v=20261221L4"></script>
+<script src="js/rappels.js?v=20261221L4"></script>
+<script src="js/retenue.js?v=20261221L4"></script>
+<script src="js/export.js?v=20261221L4"></script>
+<script src="js/chantiers.js?v=20261221L4"></script>
+<script src="js/photo.js?v=20261221L4"></script>
+<script src="js/logo.js?v=20261221L4"></script>
+<script src="js/apercu.js?v=20261221L4"></script>
+<script src="js/rattacher.js?v=20261221L4"></script>
+<script src="js/demo.js?v=20261221L4"></script>
+<script src="js/details.js?v=20261221L4"></script>
+<script src="js/demarrage.js?v=20261221L4"></script>
 </body>
 </html>

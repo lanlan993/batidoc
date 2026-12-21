@@ -267,11 +267,26 @@ test('Plus de détails : objet, début et durée en jours / mois / années, déc
   await expect(page.locator('#obj')).toHaveValue('');
   await expect(page.locator('#dch_q')).toBeHidden();
   await page.click('#dch_o');
-  await expect(page.locator('#dch_q')).toBeVisible(); await expect(page.locator('#dch_o')).toBeHidden();
+  await expect(page.locator('#dch_q')).toBeVisible(); await expect(page.locator('#dch_o')).toHaveText('▴ Replier');
+  // Replier : par le bouton du haut ou celui du bas
+  await page.click('#dch_x');
+  await expect(page.locator('#dch_q')).toBeHidden(); await expect(page.locator('#dch_o')).toHaveText('♻️ Remplir ▾');
+  await page.click('#dch_o'); await page.click('#dch_o');
+  await expect(page.locator('#dch_q')).toBeHidden();
+  // « Pas de déchets » se coche sans rien déplier
+  await expect(page.locator('#dch_sans')).toBeVisible();
+  await page.check('#dch_sans');
+  await expect(page.locator('#dch_o')).toBeHidden();
+  await expect(page.locator('#sheet')).toContainText('ne génèrent pas de déchets');
+  await page.uncheck('#dch_sans');
   await page.click('#nw');
   await expect(page.locator('#dch_q')).toBeHidden();
   await page.evaluate(() => { $('dch_q').value = '2 m³'; tot(); });
   await expect(page.locator('#dch_q')).toBeVisible();
+  // Rempli puis replié à la main : reste replié
+  await page.click('#dch_o');
+  await page.evaluate(() => tot());
+  await expect(page.locator('#dch_q')).toBeHidden();
   // Facture : date d'exécution en texte libre, nature de l'opération visible et expliquée, objet de la facture
   await page.evaluate(() => { $('type').value = 'Facture'; tot(); });
   await expect(page.locator('#trav')).toBeVisible(); await expect(page.locator('#trav_w')).toBeHidden();
