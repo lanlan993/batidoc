@@ -638,3 +638,5 @@ h3.rt-sh{margin:18px 0 8px;scroll-margin-top:calc(var(--hh,64px) + 110px)}
 .rt-l .item.rt-it.rt-fini{border-left-color:var(--mu)}
 .rt-e{color:var(--ac)}.rt-dp{color:var(--tc)}
 .rt-bar i.rt-b-fa,.rt-bar i.rt-b-ok{background:var(--ac)}
+/* Tuiles : bande grise à gauche comme « Chantiers terminés » (demande de l'utilisateur, 21/12/2026) */
+.sy-t{border-left:5px solid var(--mu)}
