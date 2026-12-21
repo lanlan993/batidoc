@@ -659,6 +659,14 @@ test('Mes documents : un seul dossier Chantiers (devis, avenants, factures, avoi
   await expect(page.locator('#dl_f [data-dlf="devis"], #dl_f [data-dlf="factures"]')).toHaveCount(0);
   await expect(page.locator('#dl_f [data-dlf="chantiers"]')).toHaveClass(/on/);
   await expect(page.locator('#dl_f [data-dlf="chantiers"]')).toContainText('4 chantiers');
+  // Un dossier ouvert cache les autres ; « ← Tous les dossiers » les remontre
+  await expect(page.locator('#dl_f [data-dlf="clients"]')).toBeHidden();
+  await page.click('#dl_f [data-dlr]');
+  await expect(page.locator('#dl_f [data-dlf="clients"]')).toBeVisible();
+  await expect(page.locator('#dl .item')).toHaveCount(0);
+  await expect(page.locator('#dl_f [data-dlr]')).toHaveCount(0);
+  await page.click('#dl_f [data-dlf="chantiers"]');
+  await expect(page.locator('#dl_f [data-dlf="clients"]')).toBeHidden();
   const tx = async () => (await page.locator('#dl .item > span:first-child').allInnerTexts()).map(x => x.split('\n')[0]);
   const sf = async () => (await page.locator('#dl .dl-sf > summary').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim());
   expect(await sf()).toEqual(['🏗️ Villa A Mme A · 1 devis · 1 avenant · 2 factures', '🏗️ Case B Mme A · 1 devis · 1 facture · 1 avoir', '🏗️ Rénovation cuisine Mme A · 1 devis', '🏗️ Sans chantier Mme A · 2 devis']);

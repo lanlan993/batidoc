@@ -66,7 +66,9 @@ async function chantier(page, nom, x) {
   }
   await expect(page.locator('#cha')).toHaveValue(nom);
 }
-async function dossier(page, k) { if (k == 'devis' || k == 'factures') k = 'chantiers'; await page.click('#es_tabs [data-es="docs"]'); await page.click('#dl_f [data-dlf="' + k + '"]'); }
+async function dossier(page, k) { if (k == 'devis' || k == 'factures') k = 'chantiers'; await page.click('#es_tabs [data-es="docs"]');
+  // Un dossier ouvert cache les autres : revenir à « Tous les dossiers » si besoin
+  const t = page.locator('#dl_f [data-dlf="' + k + '"]'); if (!(await t.isVisible())) await page.click('#dl_f [data-dlr]'); await t.click(); }
 // Choix de l'utilisateur : on ne facture qu'un devis accepté (signature en ligne ou « Le client a accepté »)
 // Choix de l'utilisateur : le devis accepté devient aussitôt une facture (préparée par la base, affichée tout de suite).
 // facture = true : on reste sur la facture ; sinon on revient au devis.
@@ -927,7 +929,7 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   await expect(page.locator('#dl .rt-d .item')).toHaveCount(1);
   await expect(page.locator('#dl_f [data-dlf="depenses"]')).toContainText('1 dépense');
   // Dossier Salariés : fiche avec poste, taux brut et coût chargé
-  await page.click('#dl_f [data-dlf="salaries"]');
+  await dossier(page, 'salaries');
   await expect(page.locator('#dl')).toContainText('Aucun salarié');
   await page.click('[data-sl="new"]');
   await page.fill('#sl_nom', 'Jean Test'); await page.fill('#sl_poste', 'Maçon'); await page.fill('#sl_brut', '13.5'); await page.fill('#sl_cout', '30');
@@ -1120,7 +1122,7 @@ test('dossier Clients : ajout, modification, choix dans un devis, suppression se
   await expect(page.locator('#es_tabs [data-es="doc"]')).toHaveClass(/on/);
   await expect(page.locator('#cli_s')).toHaveValue('');
   await page.click('#es_tabs [data-es="docs"]');
-  await page.click('#dl_f [data-dlf="clients"]');
+  await dossier(page, 'clients');
   await expect(page.locator('#dl_f [data-dlf="clients"]')).toContainText('0 client');
   await expect(page.locator('#dl')).toContainText('Aucun client pour l’instant');
   await page.click('[data-cl="new"]');
@@ -1200,19 +1202,19 @@ test('dossier Clients : ajout, modification, choix dans un devis, suppression se
   await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
   await page.click('#es_tabs [data-es="docs"]');
-  await page.click('#dl_f [data-dlf="clients"]');
+  await dossier(page, 'clients');
   const jo = page.locator('#dl .item.cl', { hasText: 'Mme Joseph' });
   await expect(jo).toContainText('1 document');
   await expect(jo.locator('[data-cl="del"]')).toHaveCount(0);
   // un document ouvert : le client est retrouvé dans la liste
-  await page.click('#dl_f [data-dlf="chantiers"]');
+  await dossier(page, 'chantiers');
   await page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-o]').click();
   await expect(page.locator('#dv_t')).toContainText('D-2026-001');
   await page.click('#dv_mod');
   await expect(page.locator('#cli_s option:checked')).toHaveText('Mme Joseph');
   await page.click('#ed_x');
   // supprimer un client sans document (avec confirmation)
-  await page.click('#dl_f [data-dlf="clients"]');
+  await dossier(page, 'clients');
   const bs = page.locator('#dl .item.cl', { hasText: 'SARL Bâti Sud' }).locator('[data-cl="del"]');
   await bs.click();
   await expect(bs).toHaveText('Confirmer la suppression');
@@ -1231,7 +1233,7 @@ test('logo de l’entreprise : enregistré en ligne, gardé après rechargement,
   await page.click('#es_tabs [data-es="doc"]');
   await choisirCli(page, 'Client Logo'); await unLot(page); await page.click('#free'); await page.click('#sv');
   await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
-  await page.click('#es_tabs [data-es="docs"]');
+  await dossier(page, 'chantiers');
   await page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-o]').click();
   await expect(page.locator('#dv_s img.logo')).toHaveCount(1);
 });
@@ -1312,7 +1314,14 @@ test('dupliquer un devis ; rappels « À faire » : devis sans réponse, facture
   await choisirCli(page, 'Client Original'); await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '200');
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await dossier(page, 'devis');
-  await page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-o]').click();
+  // Dossier ouvert : les autres dossiers sont cachés
+  await expect(page.locator('#dl_f [data-dlf="clients"]')).toBeHidden();
+  await expect(page.locator('#dl_f [data-dlr]')).toBeVisible();
+  // « Voir » ouvre le document, le même bouton (« Fermer ») le referme
+  const vo = page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-o]');
+  await vo.click(); await expect(page.locator('#dv')).toBeVisible(); await expect(vo).toHaveText('Fermer');
+  await vo.click(); await expect(page.locator('#dv')).toBeHidden(); await expect(vo).toHaveText('Voir');
+  await vo.click(); await expect(page.locator('#dv')).toBeVisible();
   // Dupliquer : copie ajustée sur place, enregistrée comme un nouveau devis ; l'original ne change pas
   await page.click('#dv_dup');
   await expect(page.locator('#ed')).toBeVisible();
