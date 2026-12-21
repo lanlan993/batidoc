@@ -635,17 +635,17 @@ test('Mes documents : un seul dossier Chantiers (devis, avenants, factures, avoi
       S('av', { type: 'avoir', numero: 'A-2026-001', statut: 'envoye', facture_origine: 'f2', created_at: '2026-12-06' }),
       S('f2', { type: 'facture', numero: 'F-2026-002', statut: 'envoye', type_facture: 'normale', devis_origine: 'd2', created_at: '2026-12-05' }),
       S('f1', { type: 'facture', numero: 'F-2026-001', statut: 'envoye', type_facture: 'acompte', devis_origine: 'd1', created_at: '2026-12-04' }),
-      S('d3', { type: 'devis', numero: 'D-2026-003', created_at: '2026-12-03', signatures_devis: [{ statut: 'annule', expire_le: '2099-01-01' }] }),
+      S('d3', { type: 'devis', numero: 'D-2026-003', created_at: '2026-12-03', objet: 'Rénovation cuisine', signatures_devis: [{ statut: 'annule', expire_le: '2099-01-01' }] }),
       S('d2', { type: 'devis', numero: 'D-2026-002', created_at: '2026-12-02', _fac: true, chantier_id: 'cB', chantiers: { nom: 'Case B' } }),
       S('d1', { type: 'devis', numero: 'D-2026-001', statut: 'accepte', created_at: '2026-12-01', _fac: true, chantier_id: 'cA', chantiers: { nom: 'Villa A' } })];
     ouvrirClasseur('devis'); });
   await expect(page.locator('#dl_f [data-dlf]').first()).toHaveAttribute('data-dlf', 'chantiers');
   await expect(page.locator('#dl_f [data-dlf="devis"], #dl_f [data-dlf="factures"]')).toHaveCount(0);
   await expect(page.locator('#dl_f [data-dlf="chantiers"]')).toHaveClass(/on/);
-  await expect(page.locator('#dl_f [data-dlf="chantiers"]')).toContainText('3 chantiers');
+  await expect(page.locator('#dl_f [data-dlf="chantiers"]')).toContainText('4 chantiers');
   const tx = async () => (await page.locator('#dl .item > span:first-child').allInnerTexts()).map(x => x.split('\n')[0]);
   const sf = async () => (await page.locator('#dl .dl-sf > summary').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim());
-  expect(await sf()).toEqual(['🏗️ Villa A Mme A · 1 devis · 1 avenant · 2 factures', '🏗️ Case B Mme A · 1 devis · 1 facture · 1 avoir', '🏗️ Sans chantier Mme A · 3 devis']);
+  expect(await sf()).toEqual(['🏗️ Villa A Mme A · 1 devis · 1 avenant · 2 factures', '🏗️ Case B Mme A · 1 devis · 1 facture · 1 avoir', '🏗️ Rénovation cuisine Mme A · 1 devis', '🏗️ Sans chantier Mme A · 2 devis']);
   expect(await tx()).toEqual(['🔒 Devis D-2026-001 ✅ accepté', 'Avenant D-2026-001-A1', '🔒 Facture d’acompte F-2026-001', 'Facture (à émettre)',
     'Devis D-2026-002 · brouillon', '🔒 Facture F-2026-002', '🔒 Avoir A-2026-001',
     'Devis D-2026-003 · brouillon', 'Devis D-2026-004 · ⏳ en signature', 'Devis D-2026-005 · refusé']);

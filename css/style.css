@@ -517,3 +517,5 @@ body.av-ed #lines_c,body.av-ed #tot_c{display:none!important}
 .trav-du>div{flex:1;min-width:0}.trav-du input[type=date]{width:100%}
 .dech .dch-o{display:block;margin:6px auto 4px}
 .sh~.objet,.objet{margin:8px 0}
+.cho-n{margin-top:4px}.cho-n.err{color:#c0392b;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cho-n.err{color:#ff7b6b}}:root[data-theme="dark"] .cho-n.err{color:#ff7b6b}

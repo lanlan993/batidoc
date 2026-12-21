@@ -29,8 +29,8 @@ function ligneDoc(d,i,sub){var em=(d.statut!="brouillon"&&d.type!="devis")||(d.t
 // `bd_dlo` = « tous » les ouvre tous (tests). Chantiers rangés du plus récemment actif au plus ancien.
 function groupesChantiers(){var pos={},grp={},ordre=[];DOCS.forEach(function(d,i){pos[d.id]=i});
  var racine=function(d){if(devisSeul(d))return d.id;var o=d.avenant_de||d.devis_origine;if(!o&&d.facture_origine&&pos[d.facture_origine]!=null){var fo=DOCS[pos[d.facture_origine]];o=fo.devis_origine||fo.avenant_de}return o||null};
- DOCS.forEach(function(d,i){var r=racine(d),dv=r&&pos[r]!=null?DOCS[pos[r]]:null,k=(dv&&dv.chantier_id)||d.chantier_id||"_";
-  if(!grp[k]){grp[k]={k:k,l:[],p:dv||d,der:""};ordre.push(k)}var G=grp[k];G.l.push(i);if(dv&&!G.p.chantiers)G.p=dv;if(String(d.created_at||"")>G.der)G.der=String(d.created_at||"")});
+ DOCS.forEach(function(d,i){var r=racine(d),dv=r&&pos[r]!=null?DOCS[pos[r]]:null,ob=((dv&&dv.objet)||d.objet||"").trim(),k=(dv&&dv.chantier_id)||d.chantier_id||(ob?"obj:"+ob.toLowerCase():"_");
+  if(!grp[k]){grp[k]={k:k,l:[],p:dv||d,der:"",ob:ob};ordre.push(k)}var G=grp[k];G.l.push(i);if(dv&&!G.p.chantiers)G.p=dv;if(String(d.created_at||"")>G.der)G.der=String(d.created_at||"")});
  return ordre.map(function(k){return grp[k]}).sort(function(a,b){return(a.k=="_")-(b.k=="_")||b.der.localeCompare(a.der)})}
 function rangDoc(d){return devisSeul(d)?0:d.type=="devis"?1:d.type=="facture"?2:3}
 function listeDocs(){if(DLF!="chantiers"&&!CLASSEURS_EXT[DLF])DLF="chantiers";var GS=groupesChantiers();
@@ -42,7 +42,7 @@ function listeDocs(){if(DLF!="chantiers"&&!CLASSEURS_EXT[DLF])DLF="chantiers";va
   G.l.forEach(function(j){nb[rangDoc(DOCS[j])]++});
   G.l.sort(function(a,b){return rangDoc(DOCS[a])-rangDoc(DOCS[b])||String(DOCS[a].created_at||"").localeCompare(String(DOCS[b].created_at||""))||b-a});
   var cpt=nb.map(function(n,r){return n?n+" "+["devis","avenant","facture","avoir"][r]+(n>1&&r?"s":""):""}).filter(Boolean).join(" · ");
-  h+='<details class="dl-sf" data-sf="'+esc(cle)+'"'+(o?' open':'')+'><summary class="dl-g dl-ch"><span class="dl-sn">🏗️ '+esc(G.k=="_"?"Sans chantier":ch||"Chantier sans nom")+'</span><small>'+esc((p.clients&&p.clients.nom)||"Sans client")+' · '+cpt+'</small></summary>'
+  h+='<details class="dl-sf" data-sf="'+esc(cle)+'"'+(o?' open':'')+'><summary class="dl-g dl-ch"><span class="dl-sn">🏗️ '+(G.k=="_"?"Sans chantier":esc(ch||G.ob||"Chantier sans nom"))+'</span><small>'+esc((p.clients&&p.clients.nom)||"Sans client")+' · '+cpt+'</small></summary>'
    +G.l.map(function(j){return ligneDoc(DOCS[j],j,false)}).join("")+'</details>'});
  $("dl").innerHTML=h||'<div class="empty">Aucun document pour l’instant</div>';if(typeof pastillesPaiement=="function"&&typeof SUIVI=="object"&&SUIVI)pastillesPaiement()}
 $("dl_f").onclick=function(e){var b=e.target.closest("[data-dlf]");if(b)ouvrirClasseur(b.dataset.dlf)};
@@ -50,7 +50,7 @@ function sousOuverts(){try{return JSON.parse(sessionStorage.getItem("bd_dlo")||"
 $("dl").addEventListener("click",function(e){var sm=e.target.closest(".dl-sf>summary");if(!sm)return;var t=sm.parentNode,o=sousOuverts();if(!t.open)o[t.dataset.sf]=1;else delete o[t.dataset.sf];try{sessionStorage.setItem("bd_dlo",JSON.stringify(o))}catch(x){}});
 docs=async function(){
  if(!E){$("dl").innerHTML="";$("dl_f").innerHTML="";return}
- var r=await SB.from("documents").select("id,type,numero,statut,total_ttc,type_facture,situation_numero,avenant_numero,avenant_de,avenant_depuis,devis_origine,facture_origine,facture_auto,created_at,envoye_le,chantier_id,clients(nom),chantiers(nom),signatures_devis(statut,expire_le)").eq("entreprise_id",E.id).order("created_at",{ascending:false}).limit(300);
+ var r=await SB.from("documents").select("id,type,numero,statut,total_ttc,type_facture,situation_numero,avenant_numero,avenant_de,avenant_depuis,devis_origine,facture_origine,facture_auto,created_at,objet,envoye_le,chantier_id,clients(nom),chantiers(nom),signatures_devis(statut,expire_le)").eq("entreprise_id",E.id).order("created_at",{ascending:false}).limit(300);
  DOCS=r.data||[];var fac={};DOCS.forEach(function(d){if(d.type=="facture"&&d.devis_origine)fac[d.devis_origine]=1});DOCS.forEach(function(d){d._fac=!!fac[d.id]});
  if(typeof bienDemarrer=="function")bienDemarrer();
  DVX=DOCS.findIndex(function(d){return d.id==DVI});if(DVX>-1&&!CLASSEURS_EXT[DLF]&&!dans(DOCS[DVX],DLF)){DLF=dossierDe(DOCS[DVX]);sessionStorage.setItem("bd_dlf",DLF)}
@@ -63,6 +63,7 @@ $("sv").onclick=async function(){
  if(!E||!AB){svR("Abonnement requis");return false}
  if(t=="avoir"&&!(CUR&&CUR.orig)){svR("Un avoir se fait depuis une facture émise");return false}
  if(t=="facture"&&!(CUR&&CUR.dev)){svR("Une facture se fait depuis un devis");return false}
+ if(t=="devis"&&!(CUR&&CUR.avDe)&&!$("cha").value.trim()&&!$("obj").value.trim()){svR("Indiquez le chantier ou l’objet du devis");$("cho_n").classList.add("err");$("cha").focus();return false}
  if(CUR&&CUR.type!=t)CUR=null;
  b.textContent="Enregistrement…";
  var cn=$("cli").value.trim(),ch=$("cha").value.trim(),cid=cn?await ens("clients",cn):null,ca=$("cadr").value.trim(),sd=$("csiren").value.replace(/\D/g,""),sn=sd.length==14?sd.slice(0,9):sd.length==9?sd:null,cu=Object.assign(ca?{adresse:ca}:{},sn?{siren:sn}:{}),_a=(cid&&Object.keys(cu).length)?await SB.from("clients").update(cu).eq("id",cid):null,hid=ch?await ens("chantiers",ch,{client_id:cid,territoire:TERR[$("terr").selectedIndex]}):null;
