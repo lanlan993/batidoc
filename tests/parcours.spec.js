@@ -1100,22 +1100,41 @@ test('dossier Clients : ajout, modification, choix dans un devis, suppression se
   await page.click('[data-cl="new"]');
   await page.click('[data-cl="ok"]');
   await expect(page.locator('#cl_e')).toHaveText('Indiquez le nom du client.');
+  // particulier par défaut : pas de SIREN
+  await expect(page.locator('.cl-k input:checked')).toHaveValue('particulier');
+  await expect(page.locator('#cl_s')).toBeHidden();
   await page.fill('#cl_n', 'Mme Joseph'); await page.fill('#cl_a', '5 rue des Flamboyants, 97200 Fort-de-France');
-  await page.fill('#cl_s', '123');
-  await page.click('[data-cl="ok"]');
-  await expect(page.locator('#cl_e')).toContainText('9 chiffres');
-  await page.fill('#cl_s', '123 456 789 00012'); await page.fill('#cl_t', '0696 00 00 00');
+  await page.fill('#cl_t', '0696 00 00 00');
   await page.click('[data-cl="ok"]');
   await expect(page.locator('#dl .item.cl')).toHaveCount(1);
   await expect(page.locator('#dl_f [data-dlf="clients"]')).toContainText('1 client');
   await page.click('[data-cl="new"]'); await page.fill('#cl_n', 'mme joseph'); await page.click('[data-cl="ok"]');
   await expect(page.locator('#cl_e')).toHaveText('Un client porte déjà ce nom.');
-  await page.fill('#cl_n', 'SARL Bâti Sud'); await page.click('[data-cl="ok"]');
+  // entreprise : son nom propose les entreprises de l'annuaire public (réponse simulée), qui remplissent la fiche
+  await page.route(/recherche-entreprises/, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { results: [{ nom_complet: 'SARL Bâti Sud', nature_juridique: '5499',
+    siege: { siret: '98765432100015', adresse: 'ZI LES MANGLES 97232 LE LAMENTIN', code_postal: '97232', libelle_commune: 'LE LAMENTIN' } }] } }));
+  await page.click('.cl-k label:has-text("Entreprise")');
+  await expect(page.locator('#cl_nl')).toHaveText('Nom de l’entreprise *');
+  await expect(page.locator('#cl_s')).toBeVisible();
+  await page.fill('#cl_s', '123'); await page.click('[data-cl="ok"]');
+  await expect(page.locator('#cl_e')).toContainText('9 chiffres');
+  await page.fill('#cl_n', 'bati sud');
+  await expect(page.locator('#cl_sug [data-cls]')).toHaveCount(1);
+  await expect(page.locator('#cl_sug')).toContainText('SIRET 98765432100015 · 97232 LE LAMENTIN');
+  await page.click('#cl_sug [data-cls]');
+  await expect(page.locator('#cl_n')).toHaveValue('SARL Bâti Sud');
+  await expect(page.locator('#cl_a')).toHaveValue('ZI LES MANGLES 97232 LE LAMENTIN');
+  await expect(page.locator('#cl_s')).toHaveValue('98765432100015');
+  await expect(page.locator('#cl_ok')).toContainText('Ajoutez son téléphone et son e-mail');
+  await expect(page.locator('#cl_t')).toBeFocused();
+  await page.fill('#cl_m', 'contact@batisud.example'); await page.click('[data-cl="ok"]');
   await expect(page.locator('#dl .item.cl')).toHaveCount(2);
   // modifier
   await page.locator('#dl .item.cl', { hasText: 'SARL Bâti Sud' }).locator('[data-cl="mod"]').click();
   await page.fill('#cl_a', 'ZI Les Mangles, 97232 Le Lamentin'); await page.click('[data-cl="ok"]');
   await expect(page.locator('#dl .item.cl', { hasText: 'SARL Bâti Sud' })).toContainText('ZI Les Mangles');
+  await expect(page.locator('#dl .item.cl', { hasText: 'SARL Bâti Sud' })).toContainText('🏢');
+  await expect(page.locator('#dl .item.cl', { hasText: 'Mme Joseph' })).toContainText('👤');
   // faire un devis pour ce client : choisi dans la liste, adresse et SIREN repris, champs cachés
   await page.locator('#dl .item.cl', { hasText: 'Mme Joseph' }).locator('[data-cl="devis"]').click();
   await expect(page.locator('#es_tabs [data-es="doc"]')).toHaveClass(/on/);
@@ -1123,12 +1142,13 @@ test('dossier Clients : ajout, modification, choix dans un devis, suppression se
   await expect(page.locator('#cli')).toBeHidden();
   await expect(page.locator('#cadr')).toBeHidden();
   await expect(page.locator('#cli_r')).toContainText('5 rue des Flamboyants');
-  await expect(page.locator('#cli_r')).toContainText('SIREN 123456789');
   await expect(page.locator('#sheet')).toContainText('Mme Joseph');
   await expect(page.locator('#sheet')).toContainText('5 rue des Flamboyants');
   // changer de client dans la liste, puis revenir à « nouveau client »
   await page.selectOption('#cli_s', { label: 'SARL Bâti Sud' });
   await expect(page.locator('#cli_r')).toContainText('ZI Les Mangles');
+  await expect(page.locator('#cli_r')).toContainText('SIREN 987654321');
+  expect(await page.evaluate(() => CLIENTS.map(c => [c.nom, c.categorie, c.siren]))).toEqual([['Mme Joseph', 'particulier', null], ['SARL Bâti Sud', 'entreprise', '987654321']]);
   await page.selectOption('#cli_s', '');
   await expect(page.locator('#cli')).toBeHidden();
   await expect(page.locator('#cli')).toHaveValue('');
