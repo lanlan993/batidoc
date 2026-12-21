@@ -3,6 +3,14 @@
 // chargé au premier usage, langue française ; aucune image envoyée à un service de lecture), puis gardée dans le bucket privé
 // `justificatifs` (chemin « entreprise/uuid.jpg », colonne `depenses.justificatif`). Les montants proposés sont à vérifier.
 var TESS="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",PHOTO=null;
+// Import d'une facture en PDF (21/12/2026) : la 1re page est dessinée en image dans le navigateur par pdf.js (jsDelivr, chargé au
+// premier usage), puis traitée comme une photo (lecture sur l'appareil, image JPEG gardée avec la dépense).
+var PDFJS="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
+function chargerPdfJs(){return new Promise(function(ok,ko){if(window.pdfjsLib)return ok();var s=document.createElement("script");s.src=PDFJS+"pdf.min.js";s.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js";ok()};s.onerror=function(){ko(new Error("chargement"))};document.head.appendChild(s)})}
+async function pdfEnImage(f){await chargerPdfJs();var doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,pg=await doc.getPage(1),v0=pg.getViewport({scale:1}),k=Math.min(3,1600/Math.max(v0.width,v0.height)),v=pg.getViewport({scale:k}),c=document.createElement("canvas");
+ c.width=Math.round(v.width);c.height=Math.round(v.height);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;
+ return await new Promise(function(ok,ko){c.toBlob(function(b){b?ok(b):ko(new Error("image"))},"image/jpeg",0.85)})}
+function estPdf(f){return f&&(f.type=="application/pdf"||/\.pdf$/i.test(f.name||""))}
 function chargerTesseract(){return new Promise(function(ok,ko){if(window.Tesseract)return ok();var s=document.createElement("script");s.src=TESS;s.onload=function(){ok()};s.onerror=function(){ko(new Error("chargement"))};document.head.appendChild(s)})}
 function reduirePhoto(f,max){return new Promise(function(ok,ko){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var k=Math.min(1,(max||1600)/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):ko(new Error("image"))},"image/jpeg",0.75)};im.onerror=function(){URL.revokeObjectURL(u);ko(new Error("image"))};im.src=u})}
 // « 1 234,56 », « 1.234,56 », « 1234.56 » → 1234.56
@@ -21,8 +29,9 @@ function lireFacture(txt){var ls=String(txt||"").split(/\r?\n/).map(function(l){
  for(var i=0;i<Math.min(6,ls.length);i++){var x=ls[i];if((x.match(/[a-zà-ÿ]/gi)||[]).length>=3&&x.length<=60&&!/facture|date|page|client|devis|tél|tel\b|@|www|siret/i.test(x)){o.fournisseur=x.replace(/[^\wÀ-ÿ&'’ .\-]/g,"").trim();break}}
  return o}
 function photoMsg(t){var m=$("rt_phm");if(m)m.textContent=t}
-function retirerPhoto(){if(PHOTO&&PHOTO.url)URL.revokeObjectURL(PHOTO.url);PHOTO=null;var v=$("rt_phv");if(v)v.hidden=true;var f=$("rt_ph");if(f)f.value=""}
-async function photoChoisie(f){if(!f)return;retirerPhoto();photoMsg("Préparation de la photo…");
+function retirerPhoto(){if(PHOTO&&PHOTO.url)URL.revokeObjectURL(PHOTO.url);PHOTO=null;var v=$("rt_phv");if(v)v.hidden=true;["rt_ph","rt_phf"].forEach(function(i){var f=$(i);if(f)f.value=""})}
+async function photoChoisie(f){if(!f)return;retirerPhoto();photoMsg(estPdf(f)?"Ouverture du PDF…":"Préparation de la photo…");
+ if(estPdf(f)){try{f=await pdfEnImage(f)}catch(e){photoMsg("Ce PDF ne peut pas être ouvert. Faites plutôt une photo ou une capture d’écran de la facture.");return}}
  try{var b=await reduirePhoto(f,1600)}catch(e){photoMsg("Cette image ne peut pas être lue. Prenez une autre photo.");return}
  PHOTO={blob:b,url:URL.createObjectURL(b)};$("rt_phi").src=PHOTO.url;$("rt_phv").hidden=false;
  photoMsg("Lecture de la facture… (la première fois, cela peut prendre une minute)");
@@ -34,9 +43,9 @@ function remplirDepuisFacture(o){var ok=[];
  if(o.date&&o.date<=aujourdhui()){$("rt_date").value=o.date;ok.push("date")}
  var lib=[o.fournisseur,o.numero?"facture "+o.numero:""].filter(Boolean).join(" — ");if(lib&&!$("rt_lib").value.trim()){$("rt_lib").value=lib.slice(0,200);ok.push("fournisseur")}
  photoMsg(ok.length?"Lu sur la photo : "+ok.join(", ")+". Vérifiez avant d’ajouter"+(o.ttcSeul?" : seul le total TTC a été trouvé, indiquez le montant HT.":"."):"Montant non trouvé sur la photo : saisissez-le. La photo sera gardée avec la dépense.")}
-document.addEventListener("change",function(e){if(e.target.id=="rt_ph")photoChoisie(e.target.files&&e.target.files[0])});
+document.addEventListener("change",function(e){if(e.target.id=="rt_ph"||e.target.id=="rt_phf")photoChoisie(e.target.files&&e.target.files[0])});
 document.addEventListener("click",async function(e){var t=e.target.closest&&e.target.closest("button");if(!t||!t.closest("#rt,#dl"))return;var d=t.dataset;
- if(d.ph){$("rt_ph").click();return}
+ if(d.ph){$(d.ph=="f"?"rt_phf":"rt_ph").click();return}
  if(d.phX!=null){retirerPhoto();photoMsg("");return}
  if(d.phVoir){var r=await SB.storage.from("justificatifs").createSignedUrl(d.phVoir,300);if(r.data&&r.data.signedUrl)ouvrirLien(r.data.signedUrl,true);else alert("La photo n’a pas pu être ouverte.")}});
 // Envoi de la photo avant l'ajout de la dépense : renvoie le chemin, ou null s'il n'y a pas de photo

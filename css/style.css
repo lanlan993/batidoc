@@ -668,3 +668,6 @@ h3.rt-sh{margin:18px 0 8px;scroll-margin-top:calc(var(--hh,64px) + 110px)}
 .rt-mo>summary.rt-moh b:last-child::after{content:" ›";color:var(--mu);display:inline-block;margin-left:6px;transition:transform .2s}
 .rt-mo[open]>summary.rt-moh b:last-child::after{transform:rotate(90deg)}
 .rt-mo>summary.rt-moh:active{background:var(--soft)}
+/* Justificatif : scanner ou importer (photo ou PDF) (21/12/2026) */
+.rt-phl{margin:0 0 6px!important;text-align:center}
+.rt-phb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.rt-phb .btn{flex:1 1 0;max-width:220px}

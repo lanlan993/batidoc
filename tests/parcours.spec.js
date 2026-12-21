@@ -1035,11 +1035,25 @@ test('dépense depuis la photo d’une facture de fournisseur (dossier Dépenses
   await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await dossier(page, 'depenses');
   const dl = page.locator('#dl');
-  await expect(dl.locator('[data-ph]')).toBeVisible();
+  await expect(dl.locator('[data-ph="1"]')).toBeVisible();
   // Image d'une facture de fournisseur
   const p2 = await page.context().newPage();
   await p2.setContent('<body style="font:22px Arial;padding:30px;background:#fff;color:#000;width:700px"><b style="font-size:30px">MATERIAUX DES ILES</b><br>ZI de la Jambette, 97232 Le Lamentin<br><br>Facture N° FA-2026-0412<br>Date : 05/12/2026<br><br><table style="font:22px Arial;width:100%"><tr><td>Ciment 35 kg</td><td>10</td><td>89,00</td></tr><tr><td>Parpaings</td><td>200</td><td>250,00</td></tr></table><br>Total HT 339,00<br>TVA 8,5 % 28,82<br>Total TTC 367,82</body>');
-  const img = await p2.screenshot({ type: 'png' }); await p2.close();
+  const img = await p2.screenshot({ type: 'png' }); const pdf = await p2.pdf({ width: '800px', height: '1000px', printBackground: true }); await p2.close();
+  // Deux façons : « Scanner » (appareil photo) ou « Importer » (photo de la galerie ou facture en PDF)
+  await expect(dl.locator('[data-ph="1"]')).toHaveText(/Scanner/);
+  await expect(dl.locator('[data-ph="f"]')).toHaveText(/Importer/);
+  expect(await page.getAttribute('#rt_ph', 'capture')).toBe('environment');
+  expect(await page.getAttribute('#rt_phf', 'capture')).toBeNull();
+  expect(await page.getAttribute('#rt_phf', 'accept')).toContain('application/pdf');
+  // Facture en PDF : la 1re page est lue comme une photo
+  await page.setInputFiles('#rt_phf', { name: 'facture.pdf', mimeType: 'application/pdf', buffer: pdf });
+  await expect(page.locator('#rt_phv')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('#rt_phm')).toContainText('Lu sur la photo', { timeout: 180_000 });
+  await expect(page.locator('#rt_m')).toHaveValue('339');
+  await page.click('[data-ph-x]');
+  await page.fill('#rt_m', ''); await page.fill('#rt_lib', '');
+  await expect(page.locator('#rt_phv')).toBeHidden();
   await page.setInputFiles('#rt_ph', { name: 'facture.png', mimeType: 'image/png', buffer: img });
   await expect(page.locator('#rt_phv')).toBeVisible();
   await expect(page.locator('#rt_phm')).toContainText('Lu sur la photo', { timeout: 180_000 });
