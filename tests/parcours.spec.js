@@ -199,7 +199,12 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   // « Voir » un document enregistré : il s'affiche sans quitter « Mes documents »
   await page.click('#es_tabs [data-es="doc"]');
   await choisirCli(page, 'Client Visionneuse', { adresse: '3 rue du Test, 97200 Fort-de-France' });
-  await page.fill('#trav', 'début le 5 janvier, durée 3 jours');
+  // Objet du devis, début (date) et durée (nombre + unité) ; déchets ouverts par leur bouton
+  await page.fill('#obj', 'Construction de 80 logements');
+  await expect(page.locator('#trav')).toBeHidden();
+  await page.fill('#trav_d', '2027-01-05'); await page.fill('#trav_n', '3'); await page.selectOption('#trav_u', 'j');
+  await expect(page.locator('#dch_q')).toBeHidden();
+  await page.click('#dch_o');
   await page.selectOption('#val', '60');
   await page.selectOption('#delai', '15');
   await page.fill('#dch_q', '1 m³'); await page.fill('#dch_tri', 'gravats séparés');
@@ -219,7 +224,8 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#dv_s')).toContainText('Client Visionneuse');
   // Mentions enregistrées avec le document
   await expect(page.locator('#dv_s')).toContainText('3 rue du Test, 97200 Fort-de-France');
-  await expect(page.locator('#dv_s')).toContainText('Travaux : début le 5 janvier, durée 3 jours.');
+  await expect(page.locator('#dv_s')).toContainText('Travaux : début le 05/01/2027, durée 3 jours.');
+  await expect(page.locator('#dv_s')).toContainText('Objet : Construction de 80 logements');
   await expect(page.locator('#dv_s')).toContainText('Devis gratuit, valable 60 jours.');
   await expect(page.locator('#dv_s')).toContainText('solde à 15 jours');
   await expect(page.locator('#dv_s')).toContainText(/quantité estimée 1 m³ ; tri prévu : gravats séparés ; point\(s\) de collecte : Déchetterie Test, Le Lamentin ; coût estimé de la gestion et de l’enlèvement : 80,00\s€ HT\./);

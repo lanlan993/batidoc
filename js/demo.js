@@ -9,7 +9,7 @@ function lancerDemo(){DEMO=true;document.body.classList.add("demo");$("demo_b").
  P.forEach(function(p){$("e_"+p).value=""});$("e_nom").value="Votre entreprise";$("e_adr").value="Fort-de-France, Martinique";LOGO="";
  $("type").value="Devis";$("terr").selectedIndex=0;$("tva").value="8.5";$("rem").value="0";$("aco").value="30";
  $("cli").value="M. et Mme Exemple";$("cadr").value="Quartier Exemple, 97232 Le Lamentin";$("cha").value="Rénovation de la salle de bain";
- $("trav").value="début sous 3 semaines, durée 5 jours";
+ $("trav").value="durée 5 jours";$("obj").value="Rénovation complète de la salle de bain";
  $("dch_q").value="1 m³";$("dch_tri").value="gravats et ancien carrelage séparés";$("dch_col").value="Déchetterie la plus proche du chantier";$("dch_cout").value="45";
  L=[demoPartie("Démolition"),demoLigne("Dépose de carrelage",12),demoLigne("Évacuation de gravats en benne",1),
   demoPartie("Carrelage et faïence"),demoLigne("Étanchéité sous carrelage (SPEC)",10),demoLigne("Pose de carrelage au sol",6),demoLigne("Pose de faïence murale",14),

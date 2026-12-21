@@ -512,3 +512,8 @@ body.av-ed #lines_c,body.av-ed #tot_c{display:none!important}
 .dl-sf .dl-sn{font-weight:700}.dl-sf>summary small{font-size:13px}
 .dl-sf>.item,.dl-sf>.dl-dv{margin:0 12px}.dl-sf>.item:last-child{border-bottom:0}.dl-dv{font-size:13px;margin-top:8px!important}
 .dl-sf>.item{margin:0!important;padding-left:14px!important;padding-right:14px!important;width:auto;box-sizing:border-box}.dl-sf>.dl-dv{margin:8px 14px 0!important}
+/* Plus de détails (21/12/2026) : début + durée des travaux, déchets repliés, objet */
+.trav-du{display:flex;gap:6px}.trav-du input{flex:1 1 40%;min-width:0}.trav-du select{flex:1 1 60%;min-width:0}
+.trav-du>div{flex:1;min-width:0}.trav-du input[type=date]{width:100%}
+.dech .dch-o{display:block;margin:6px auto 4px}
+.sh~.objet,.objet{margin:8px 0}

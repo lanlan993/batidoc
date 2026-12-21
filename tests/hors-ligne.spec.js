@@ -235,6 +235,51 @@ test('retour d’un paiement annulé : message affiché, adresse nettoyée', asy
   await expect(page).toHaveURL(/\/#accueil$/);
 });
 
+test('Plus de détails : objet, début et durée en jours / mois / années, déchets repliés, N° et nature cachés sur un devis', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); $('plus').open = true; });
+  await page.click('#nw');
+  // N° et nature de l'opération cachés sur un devis
+  await expect(page.locator('#num')).toBeHidden();
+  await expect(page.locator('#nat')).toBeHidden();
+  // Objet du devis : dans « Tâches » et sur le document
+  await expect(page.locator('#obj_l')).toHaveText('Objet du devis');
+  await page.fill('#obj', 'Construction de 80 logements');
+  await expect(page.locator('#sheet .objet')).toHaveText('Objet : Construction de 80 logements');
+  // Début (date) et durée (nombre + jours / semaines / mois / années)
+  await expect(page.locator('#trav')).toBeHidden();
+  await page.fill('#trav_d', '2027-01-06'); await page.fill('#trav_n', '2'); await page.selectOption('#trav_u', 'm');
+  await expect(page.locator('#trav')).toHaveValue('début le 06/01/2027, durée 2 mois');
+  await page.selectOption('#trav_u', 'a');
+  await expect(page.locator('#trav')).toHaveValue('début le 06/01/2027, durée 2 ans');
+  await page.fill('#trav_n', '1'); await page.selectOption('#trav_u', 'j');
+  await expect(page.locator('#sheet')).toContainText('Travaux : début le 06/01/2027, durée 1 jour.');
+  // Relu depuis un document enregistré
+  await page.evaluate(() => { $('trav').value = 'durée 3 semaines'; tot(); });
+  expect(await page.evaluate(() => [$('trav_d').value, $('trav_n').value, $('trav_u').value])).toEqual(['', '3', 's']);
+  // Ancien texte libre : gardé et modifiable
+  await page.evaluate(() => { $('trav').value = 'début sous 3 semaines'; tot(); });
+  await expect(page.locator('#trav')).toBeVisible();
+  // Déchets : repliés derrière un bouton, ouverts au toucher ou s'ils sont remplis
+  await page.click('#nw');
+  await expect(page.locator('#obj')).toHaveValue('');
+  await expect(page.locator('#dch_q')).toBeHidden();
+  await page.click('#dch_o');
+  await expect(page.locator('#dch_q')).toBeVisible(); await expect(page.locator('#dch_o')).toBeHidden();
+  await page.click('#nw');
+  await expect(page.locator('#dch_q')).toBeHidden();
+  await page.evaluate(() => { $('dch_q').value = '2 m³'; tot(); });
+  await expect(page.locator('#dch_q')).toBeVisible();
+  // Facture : date d'exécution en texte libre, nature de l'opération visible et expliquée, objet de la facture
+  await page.evaluate(() => { $('type').value = 'Facture'; tot(); });
+  await expect(page.locator('#trav')).toBeVisible(); await expect(page.locator('#trav_w')).toBeHidden();
+  await expect(page.locator('#nat')).toBeVisible();
+  await expect(page.locator('#nat_c')).toContainText('Mention obligatoire des factures électroniques');
+  await expect(page.locator('#obj_l')).toHaveText('Objet de la facture');
+});
+
 test('mentions obligatoires : devis et facture, mentions manquantes signalées', async ({ page }) => {
   await page.goto('/');
   // Devis sans SIRET ni assurance : mentions manquantes signalées, pas imprimées
