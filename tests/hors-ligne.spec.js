@@ -760,13 +760,15 @@ test('synthèse des opérations : chiffres de la période, semaine du lundi au d
       deps: [{ chantier_id: 'c1', montant_ht: 200, date_depense: '2026-12-01', categorie: 'materiaux' }, { chantier_id: 'c1', montant_ht: 240, heures: 8, salarie_id: 's1', date_depense: '2026-12-03', categorie: 'main_oeuvre' }, { chantier_id: 'c2', montant_ht: 50, date_depense: '2026-11-01', categorie: 'autre' }] };
     RT = R;
     RTP = 'mois';
-    return { cmp: [compare(110, 100), compare(50, 100), compare(5, 0), compare(0, 0)], prec: periodePrec('an'), dec: syntheseChiffres(R, '2026-12-01', '2026-12-31'), tout: syntheseChiffres(R, '0000-01-01', '9999-12-31'),
+    return { cmp: [compare(110, 100), compare(50, 100), compare(5, 0), compare(0, 0)], cc: [compareC(110, 100).c, compareC(110, 100, 1).c, compareC(50, 100).c, compareC(50, 100, 1).c, compareC(5, 0, 1).c], prec: periodePrec('an'), dec: syntheseChiffres(R, '2026-12-01', '2026-12-31'), tout: syntheseChiffres(R, '0000-01-01', '9999-12-31'),
       lundi: lundiDe('2026-12-19'), dim: lundiDe('2026-12-20'), suite: jPlus('2026-12-28', 6), fin: finMois('2026-02') };
   });
   expect(r.dec).toMatchObject({ fact: 1000, nbF: 1, enc: 585, dep: 440, reste: 500, res: 560, cours: 1, term: 1,
     tva: 45.83, tres: 145, h: 8, coutH: 240, retN: 1, retM: 500, attN: 1, attM: 300, envN: 2, accN: 1 });
   expect(r.tout).toMatchObject({ fact: 900, dep: 490, res: 410 });
   expect(r.cmp).toEqual(['▲ +10\u00a0% vs mois dernier', '▼ −50\u00a0% vs mois dernier', 'rien le mois dernier', '']);
+  // Hausse du facturé = vert, hausse des dépenses = rouge (et l'inverse pour une baisse)
+  expect(r.cc).toEqual(['sy-bon', 'sy-mal', 'sy-mal', 'sy-bon', 'sy-mal']);
   expect(r.prec[0].slice(5)).toBe('01-01');
   expect([r.lundi, r.dim, r.suite, r.fin]).toEqual(['2026-12-14', '2026-12-14', '2027-01-03', '2026-02-28']);
 });

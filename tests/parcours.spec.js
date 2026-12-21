@@ -891,6 +891,11 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   await expect(sy).toContainText(/Heures des salariés\s*0 h/);
   await expect(rt.locator('.sy-m')).toHaveCount(6);
   await expect(rt.locator('[data-rt]')).toContainText('⚠️ Aucune dépense saisie');
+  // L'avertissement passe à la ligne au lieu de déborder ; encaissé en vert, dépenses en orange ; l'export comptable est ici
+  expect(await page.evaluate(() => { const w = document.querySelector('#rt .rt-wn').getBoundingClientRect(), it = document.querySelector('#rt [data-rt]').getBoundingClientRect(); return w.right <= it.right + 1 && document.documentElement.scrollWidth <= innerWidth; })).toBe(true);
+  await expect(sy.locator('.sy-t', { hasText: 'Encaissé TTC' })).toHaveClass(/sy-ok/);
+  await expect(sy.locator('.sy-t', { hasText: 'Dépenses HT' })).toHaveClass(/sy-dp/);
+  await expect(page.locator('#cx')).toBeVisible();
   await expect(sy).toContainText('Reste à encaisser');
   await expect(sy).toContainText(/Dépenses HT\s*0,00/);
   await expect(rt.locator('input')).toHaveCount(0);
@@ -1063,6 +1068,9 @@ test('suivi des paiements : paiement partiel, relance, facture payée, carte « 
   await expect(page.locator('#dv_pay')).toContainText(/Reste à payer\s*585,00/);
   expect(await page.evaluate(async () => (await SB.from('documents').select('statut').eq('id', DVI).single()).data.statut)).toBe('envoye');
   // Export pour le comptable : résumé du mois et fichiers CSV
+  await page.click('#es_tabs [data-es="cha"]');
+  await expect(page.locator('#cx')).toBeVisible();
+  await expect(page.locator('#dl')).toBeHidden();
   await page.click('[data-cx="ouvrir"]');
   await expect(page.locator('#cx_r')).toContainText(/Factures émises\s*1/);
   await expect(page.locator('#cx_r')).toContainText(/Chiffre d’affaires HT\s*1\s000,00/);

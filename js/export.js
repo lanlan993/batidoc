@@ -1,4 +1,4 @@
-// Kazdom — export pour le comptable (onglet « Mes documents », carte #cx), toutes formules (ce sont les données de l'entreprise).
+// Kazdom — export pour le comptable (onglet « Synthèse », carte #cx sous la synthèse), toutes formules (ce sont les données de l'entreprise).
 // Fichiers CSV lisibles par Excel en français : séparateur « ; », virgule décimale, UTF-8 avec BOM.
 // Ventes = factures et avoirs ÉMIS dont la date d'émission est dans la période (avoirs en négatif).
 // Encaissements = paiements reçus dont la date est dans la période.
