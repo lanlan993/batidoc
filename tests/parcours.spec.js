@@ -47,8 +47,8 @@ async function choisirCli(page, nom, x) {
     }
   }, [nom, x || null]);
   await page.selectOption('#cli_s', { label: nom });
-  // Choix de l'utilisateur : un devis a toujours un chantier ou un objet
-  if (!(await page.inputValue('#cha')) && !(await page.inputValue('#obj'))) await page.fill('#obj', 'Travaux pour ' + nom);
+  // Choix de l'utilisateur : un devis a toujours un chantier
+  if (!(await page.inputValue('#cha'))) await page.fill('#cha', 'Chantier ' + nom);
 }
 async function dossier(page, k) { if (k == 'devis' || k == 'factures') k = 'chantiers'; await page.click('#es_tabs [data-es="docs"]'); await page.click('#dl_f [data-dlf="' + k + '"]'); }
 // Choix de l'utilisateur : on ne facture qu'un devis accepté (signature en ligne ou « Le client a accepté »)
@@ -202,13 +202,13 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await page.click('#es_tabs [data-es="doc"]');
   await choisirCli(page, 'Client Visionneuse', { adresse: '3 rue du Test, 97200 Fort-de-France' });
   // Objet du devis, début (date) et durée (nombre + unité) ; déchets ouverts par leur bouton
-  // Sans chantier ni objet : enregistrement refusé
-  await page.fill('#obj', '');
-  await expect(page.locator('#mq')).toContainText('chantier ou objet du devis');
+  // Sans chantier : enregistrement refusé, même avec un objet
+  await page.fill('#cha', ''); await page.fill('#obj', 'Construction de 80 logements');
+  await expect(page.locator('#mq')).toContainText('chantier');
   await page.click('#sv');
-  await expect(page.locator('#sv')).toHaveText('Indiquez le chantier ou l’objet du devis');
+  await expect(page.locator('#sv')).toHaveText('Indiquez le chantier du devis');
   await expect(page.locator('#cho_n')).toHaveClass(/err/);
-  await page.fill('#obj', 'Construction de 80 logements');
+  await page.fill('#cha', 'Résidence Test');
   await expect(page.locator('#cho_n')).not.toHaveClass(/err/);
   await expect(page.locator('#trav')).toBeHidden();
   await page.fill('#trav_n', '3'); await page.selectOption('#trav_u', 'j');

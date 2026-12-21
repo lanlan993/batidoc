@@ -522,3 +522,10 @@ body.av-ed #lines_c,body.av-ed #tot_c{display:none!important}
 .dech .dch-x{display:block;margin:12px auto 2px}
 .dch-r{margin-bottom:8px}
 .dech #dch_add{display:block;margin:12px auto 0}
+/* Titre de lot compact (demande de l'utilisateur, 21/12/2026 : « trop gros ») : tout sur une ligne, sous-total discret */
+.line.part{padding:8px 10px 6px}
+.line.part .t{flex-wrap:nowrap!important;gap:6px;margin-bottom:2px}
+.line.part .t>input{flex:1 1 auto!important;min-width:0;font-size:16px!important;height:38px;min-height:38px;padding:0 6px}
+.line.part .p-num{min-width:24px;height:24px;font-size:13px}
+.line.part .t .mv,.line.part .t .x{height:30px!important;min-width:30px!important;width:30px;margin-left:0!important;font-size:14px}
+.line.part small{margin:0;font-size:12.5px}
