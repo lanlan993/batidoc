@@ -556,7 +556,7 @@ button.sy-t{font:inherit;color:inherit;cursor:pointer;width:100%;-webkit-appeara
 button.sy-t:active{background:var(--soft)}
 .sy-t .sy-c{color:var(--mu);font-size:11.5px;margin-top:2px}
 .sy-t .sy-v{color:var(--ac);font-weight:600;margin-top:2px}
-.sy-r{color:#c0392b;font-weight:600}
+.sy-r{color:var(--tc);font-weight:600}
 .sy-lg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:13px;margin:0 0 8px}
 .sy-lg span,.sy-k{display:inline-flex;align-items:center;gap:6px}
 .sy-lg i,.sy-k i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
@@ -578,8 +578,8 @@ button.sy-t:active{background:var(--soft)}
 .rt-pb{display:block;margin-top:6px}.rt-pl{font-size:12px;color:var(--mu)}
 .rt-bar.sm{height:6px;margin:3px 0 0;max-width:220px}
 .rt-wn{color:var(--tc);font-weight:600;font-size:13px;display:inline-block;max-width:120px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sy-s1{background:#338ced}:root:not([data-theme="light"]) .sy-s2{background:#2aa65a}:root:not([data-theme="light"]) .sy-s3{background-color:#f2662a}:root:not([data-theme="light"]) .sy-r{color:#ff7b6b}}
-:root[data-theme="dark"] .sy-s1{background:#338ced}:root[data-theme="dark"] .sy-s2{background:#2aa65a}:root[data-theme="dark"] .sy-s3{background-color:#f2662a}:root[data-theme="dark"] .sy-r{color:#ff7b6b}
+
+
 .rt-bar.sm{display:block}
 .sy-t .sy-v{margin-top:auto;padding-top:4px}
 .sy-tb td:first-child{white-space:nowrap}
@@ -601,8 +601,6 @@ button.sy-t:active{transform:scale(.96);box-shadow:none}
 @media (prefers-reduced-motion:reduce){.sy-t,.sy-bs i{animation:none}.sy-t,button.sy-t:hover,button.sy-t:active{transition:none;transform:none}}
 .rt-l .item>span.rt-m{flex:0 1 auto;max-width:44%;white-space:normal;min-width:0}
 .rt-wn{display:block;max-width:none;white-space:normal;text-align:right;line-height:1.3}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sy-a-fa{--sy-a:#338ced}:root:not([data-theme="light"]) .sy-a-ok{--sy-a:#2aa65a}:root:not([data-theme="light"]) .sy-a-dp{--sy-a:#f2662a}:root:not([data-theme="light"]) .sy-t.sy-ok b,:root:not([data-theme="light"]) .sy-t .sy-c.sy-bon{color:#4cc777}:root:not([data-theme="light"]) .sy-t.sy-dp b{color:#ff8a50}:root:not([data-theme="light"]) .sy-t.sy-neg b,:root:not([data-theme="light"]) .sy-t .sy-c.sy-mal{color:#ff7b6b}:root:not([data-theme="light"]) .sy-t.sy-fa b{color:#6aa9f5}}
-:root[data-theme="dark"] .sy-a-fa{--sy-a:#338ced}:root[data-theme="dark"] .sy-a-ok{--sy-a:#2aa65a}:root[data-theme="dark"] .sy-a-dp{--sy-a:#f2662a}:root[data-theme="dark"] .sy-t.sy-ok b,:root[data-theme="dark"] .sy-t .sy-c.sy-bon{color:#4cc777}:root[data-theme="dark"] .sy-t.sy-dp b{color:#ff8a50}:root[data-theme="dark"] .sy-t.sy-neg b,:root[data-theme="dark"] .sy-t .sy-c.sy-mal{color:#ff7b6b}:root[data-theme="dark"] .sy-t.sy-fa b{color:#6aa9f5}
 
 /* Synthèse : sections de chantiers repliables et lignes animées */
 h3.rt-sh{margin:18px 0 8px;scroll-margin-top:calc(var(--hh,64px) + 110px)}
@@ -627,5 +625,16 @@ h3.rt-sh{margin:18px 0 8px;scroll-margin-top:calc(var(--hh,64px) + 110px)}
 .rt-bar.sm i{transform-origin:left;animation:rt-g .8s ease-out both}
 @keyframes rt-g{from{transform:scaleX(0)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.rt-sec,.rt-chv,.rt-l .item.rt-it,.rt-sl,.rt-bar.sm i{animation:none!important;transition:none!important}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rt-e{color:#4cc777}:root:not([data-theme="light"]) .rt-dp{color:#ff8a50}:root:not([data-theme="light"]) .rt-bar i.rt-b-fa,:root:not([data-theme="light"]) .rt-sec-fin .rt-nb{background:#338ced}:root:not([data-theme="light"]) .rt-bar i.rt-b-ok{background:#2aa65a}:root:not([data-theme="light"]) .rt-nb{color:#14120f}}
-:root[data-theme="dark"] .rt-e{color:#4cc777}:root[data-theme="dark"] .rt-dp{color:#ff8a50}:root[data-theme="dark"] .rt-bar i.rt-b-fa,:root[data-theme="dark"] .rt-sec-fin .rt-nb{background:#338ced}:root[data-theme="dark"] .rt-bar i.rt-b-ok{background:#2aa65a}:root[data-theme="dark"] .rt-nb{color:#14120f}
+
+/* 3 couleurs de base (choix de l'utilisateur, 21/12/2026 : « trop de couleurs ») : neutre (sable), vert (--ac) = encaissé et bon, terre cuite (--tc) = dépenses, négatif, mauvais */
+.sy-s1{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--ac)}.sy-s2{background:var(--ac)}.sy-s3{background-color:var(--tc)}
+.sy-lg i.sy-s1{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.sy-t,.sy-a-ch,.sy-a-fa,.sy-a-ok,.sy-a-dp,.sy-a-av{--sy-a:var(--bd)}
+.sy-t{border-top-width:1px}
+.sy-t.sy-ok b{color:var(--ac)}.sy-t.sy-dp b,.sy-t.sy-neg b{color:var(--tc)}.sy-t.sy-fa b,.sy-t.sy-av b{color:inherit}
+.sy-t .sy-c.sy-bon{color:var(--ac)}.sy-t .sy-c.sy-mal{color:var(--tc)}
+.rt-sec-fin{border-left-color:var(--mu)}.rt-sec-fin .rt-nb{background:var(--mu)}
+.rt-nb{color:var(--act)}
+.rt-l .item.rt-it.rt-fini{border-left-color:var(--mu)}
+.rt-e{color:var(--ac)}.rt-dp{color:var(--tc)}
+.rt-bar i.rt-b-fa,.rt-bar i.rt-b-ok{background:var(--ac)}

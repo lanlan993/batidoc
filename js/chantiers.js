@@ -62,7 +62,7 @@ function donneesChantier(id){return{ds:RT.docs.filter(function(d){return d.chant
 // Tuile de chiffre ; avec « go », c'est un bouton qui mène à la liste concernée
 // ic = pictogramme, ac = couleur d'accent (bande en haut), n/f = nombre et format pour l'animation du chiffre
 function tuile(lib,val,cls,sous,go,cmp,ic,ac,n,f){var t=go?"button":"div";if(typeof cmp=="string")cmp=cmp?{t:cmp,c:""}:null;
- return'<'+t+(go?' type="button" data-sy-go="'+go+'"':'')+' class="sy-t'+(cls?" "+cls:"")+(ac?" sy-a-"+ac:"")+'"><small class="sy-l">'+(ic?'<span class="sy-ic" aria-hidden="true">'+ic+'</span>':'')+lib+'</small><b'+(n!=null?' data-n="'+n+'" data-f="'+(f||"eur")+'"':'')+'>'+val+'</b>'+(sous?'<small>'+sous+'</small>':'')+(cmp&&cmp.t?'<small class="sy-c'+(cmp.c?" "+cmp.c:"")+'">'+cmp.t+'</small>':'')+(go?'<small class="sy-v">Voir ›</small>':'')+'</'+t+'>'}
+ return'<'+t+(go?' type="button" data-sy-go="'+go+'"':'')+' class="sy-t'+(cls?" "+cls:"")+(ac?" sy-a-"+ac:"")+'"><small class="sy-l">'+lib+'</small><b'+(n!=null?' data-n="'+n+'" data-f="'+(f||"eur")+'"':'')+'>'+val+'</b>'+(sous?'<small>'+sous+'</small>':'')+(cmp&&cmp.t?'<small class="sy-c'+(cmp.c?" "+cmp.c:"")+'">'+cmp.t+'</small>':'')+(go?'<small class="sy-v">Voir ›</small>':'')+'</'+t+'>'}
 // Les chiffres montent de 0 à leur valeur (sauf si l'appareil demande moins d'animations)
 function animerTuiles(box){var L=box.querySelectorAll(".sy-t b[data-n]");box.querySelectorAll(".sy-t").forEach(function(t,i){t.style.setProperty("--i",i)});
  if(!L.length||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||!window.requestAnimationFrame)return;
@@ -108,7 +108,7 @@ function listeChantiers(){var box=$("rt"),p=periodeSynthese(RTP),o=syntheseChiff
 function rtOuv(k){try{var o=JSON.parse(localStorage.getItem("bd_rto")||"{}");return o[k]!==false}catch(e){return true}}
 function rtGarder(k,v){try{var o=JSON.parse(localStorage.getItem("bd_rto")||"{}");o[k]=v;localStorage.setItem("bd_rto",JSON.stringify(o))}catch(e){}}
 function sectionCh(k,ic,tit,note,L,vide){var o=rtOuv(k);
- return'<h3 class="rt-sh" id="rt_'+k+'"><button type="button" class="rt-sec rt-sec-'+k+'" data-rt-sec="'+k+'" aria-expanded="'+o+'" aria-controls="rt_l_'+k+'"><span class="rt-si" aria-hidden="true">'+ic+'</span><span class="rt-st">'+tit+(note?'<small>'+note+'</small>':'')+'</span><span class="rt-nb">'+L.length+'</span><span class="rt-chv" aria-hidden="true">›</span></button></h3>'
+ return'<h3 class="rt-sh" id="rt_'+k+'"><button type="button" class="rt-sec rt-sec-'+k+'" data-rt-sec="'+k+'" aria-expanded="'+o+'" aria-controls="rt_l_'+k+'"><span class="rt-st">'+tit+(note?'<small>'+note+'</small>':'')+'</span><span class="rt-nb">'+L.length+'</span><span class="rt-chv" aria-hidden="true">›</span></button></h3>'
   +'<div class="rt-sl" id="rt_l_'+k+'"'+(o?'':' hidden')+'>'+(L.length?'<div class="rt-l">'+L.map(function(c,i){return ligneChantier(c).replace('<button class="item rt-it','<button style="--i:'+i+'" class="item rt-it')}).join("")+'</div>':vide)+'</div>'}
 function basculerSec(k,v){var b=document.querySelector('#rt [data-rt-sec="'+k+'"]'),l=$("rt_l_"+k);if(!b||!l)return;if(v==null)v=l.hidden;l.hidden=!v;b.setAttribute("aria-expanded",String(v));rtGarder(k,v)}
 function detailChantier(){var c=RT.ch.find(function(x){return x.id==RTC}),x=donneesChantier(RTC),b=etatChantier(RTC),box=$("rt");
