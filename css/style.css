@@ -513,19 +513,12 @@ body.av-ed #lines_c,body.av-ed #tot_c{display:none!important}
 .dl-sf>.item,.dl-sf>.dl-dv{margin:0 12px}.dl-sf>.item:last-child{border-bottom:0}.dl-dv{font-size:13px;margin-top:8px!important}
 .dl-sf>.item{margin:0!important;padding-left:14px!important;padding-right:14px!important;width:auto;box-sizing:border-box}.dl-sf>.dl-dv{margin:8px 14px 0!important}
 /* Plus de détails (21/12/2026) : début + durée des travaux, déchets repliés, objet */
-.trav-du{display:flex;gap:6px}.trav-du input{flex:1 1 40%;min-width:0}.trav-du select{flex:1 1 60%;min-width:0}
-.trav-du>div{flex:1;min-width:0}.trav-du input[type=date]{width:100%}
 .dech .dch-o{display:block;margin:6px auto 4px}
 .sh~.objet,.objet{margin:8px 0}
 .cho-n{margin-top:4px}.cho-n.err{color:#c0392b;font-weight:600}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cho-n.err{color:#ff7b6b}}:root[data-theme="dark"] .cho-n.err{color:#ff7b6b}
-/* Début et durée des travaux sur la même rangée (demande de l'utilisateur, 21/12/2026) */
-.trav-l{display:flex;gap:8px;align-items:flex-end}.trav-l .t-u{flex:0 1 20em;min-width:0}
-.trav-l .trav-du{gap:4px}.trav-l .trav-du input{flex:0 0 4.5em;width:4.5em;padding:0 4px;text-align:center}.trav-l .trav-du select{flex:1 1 auto;padding:0 22px 0 8px;background-position:right 7px center}
-.trav-l input[type=date]{width:100%;min-width:0;padding:0 6px}
-.trav-l input[type=date]::-webkit-calendar-picker-indicator{margin:0;padding:0;width:14px}
-.trav-l input[type=date]::-webkit-datetime-edit{padding:0}
-@media(max-width:500px){.trav-l input[type=date]::-webkit-calendar-picker-indicator{display:none}}
 /* Déchets : « Pas de déchets » à côté du bouton, « Replier » (21/12/2026) */
 .dch-r{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.dch-r .dch-s{margin:0}.dch-r .dch-o{margin:0}
 .dech .dch-x{display:block;margin:12px auto 2px}
+.dch-r{margin-bottom:8px}
+.dech #dch_add{display:block;margin:12px auto 0}
