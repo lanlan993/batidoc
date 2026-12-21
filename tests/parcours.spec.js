@@ -896,6 +896,17 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   await expect(sy.locator('.sy-t', { hasText: 'Encaissé TTC' })).toHaveClass(/sy-ok/);
   await expect(sy.locator('.sy-t', { hasText: 'Dépenses HT' })).toHaveClass(/sy-dp/);
   await expect(page.locator('#cx')).toBeVisible();
+  // « Chantiers en cours » : un bouton ouvre et ferme la liste (choix gardé)
+  const sec = rt.locator('[data-rt-sec="enc"]');
+  await expect(sec).toHaveAttribute('aria-expanded', 'true');
+  await expect(sec.locator('.rt-nb')).toHaveText('1');
+  await sec.click();
+  await expect(rt.locator('[data-rt]')).toBeHidden();
+  await expect(sec).toHaveAttribute('aria-expanded', 'false');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bd_rto')).enc)).toBe(false);
+  await rt.locator('[data-sy-go="liste"]').click();
+  await expect(rt.locator('[data-rt]')).toBeVisible();
+  await expect(sec).toHaveAttribute('aria-expanded', 'true');
   await expect(sy).toContainText('Reste à encaisser');
   await expect(sy).toContainText(/Dépenses HT\s*0,00/);
   await expect(rt.locator('input')).toHaveCount(0);
