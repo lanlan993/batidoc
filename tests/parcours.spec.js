@@ -1001,6 +1001,16 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   await expect(rt).toContainText('Heures sur ce chantier : Jean Test 9 h');
   await expect(rt.locator('.rt-mg')).toContainText(/Marge \(facturé − dépenses\)\s*930,00\s€\s*\(62 %\)/);
   await expect(rt.locator('.sv-f')).toContainText(/Main-d’œuvre · 270,00/);
+  // Dépenses du chantier : repliées, rangées par mois, cumul par salarié et par type
+  const dm = rt.locator('details.rt-dm');
+  await expect(dm).not.toHaveAttribute('open', '');
+  await dm.locator('summary').first().click();
+  await expect(dm.locator('.rt-moh')).toHaveCount(1);
+  await expect(dm.locator('.rt-moh')).toContainText(/570,00/);
+  await expect(dm.locator('.rt-dg > summary', { hasText: 'Heures de Jean Test' })).toContainText(/9 h · 1 jour\s*270,00/);
+  await expect(dm.locator('.rt-dg > summary', { hasText: 'Matériaux' })).toContainText(/1 dépense\s*300,00/);
+  await dm.locator('.rt-dg > summary', { hasText: 'Heures de Jean Test' }).click();
+  await expect(dm.locator('.rt-dg[open] .item')).toHaveCount(2);
   await expect(page.locator('#sy_c')).toContainText(/Dépenses HT\s*570,00\s€\s*28\u00a0% du devis/);
   await expect(page.locator('#sy_c')).toContainText(/Heures des salariés\s*9 h\s*coût 270,00/);
   // Salarié retiré : plus dans la liste, ses heures restent sur le chantier

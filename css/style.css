@@ -649,3 +649,16 @@ h3.rt-sh{margin:18px 0 8px;scroll-margin-top:calc(var(--hh,64px) + 110px)}
 .rt-vue button{border:0;border-radius:10px;padding:10px 6px;font:inherit;font-weight:600;background:none;color:var(--mu);cursor:pointer;transition:background .2s,color .2s}
 .rt-vue button[aria-selected="true"]{background:var(--ac);color:var(--act)}
 .sy-t.rt-mg b small{font-family:system-ui,sans-serif;font-size:13px;color:var(--mu);font-weight:400}
+/* Dépenses du chantier par mois (21/12/2026) */
+.rt-dm{margin-top:10px}.rt-mo{margin:12px 0 4px}
+.rt-moh{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:2px solid var(--bd)}
+.rt-dg{border-bottom:1px solid var(--bd)}
+.rt-dg>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;cursor:pointer;list-style:none;text-align:left}
+.rt-dg>summary::-webkit-details-marker{display:none}
+.rt-dg>summary span{flex:1}.rt-dg>summary small{color:var(--mu)}
+.rt-dg>summary b{white-space:nowrap}.rt-dg>summary b::after{content:" ›";color:var(--mu);display:inline-block;transition:transform .2s}
+.rt-dg[open]>summary b::after{transform:rotate(90deg)}
+.rt-dg .item{padding:8px 4px 8px 14px;font-size:14px;background:var(--soft);border-radius:8px;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.rt-dg>summary{color:var(--tx);font-weight:400}.rt-dg>summary b{font-weight:600;color:var(--tx)}.rt-dg>summary b::after{margin-left:6px}
+.rt-dm .item b,.rt-moh b{color:var(--tx)}.rt-moh{font-size:16px}
+.rt-dg>summary:active{background:var(--soft)}

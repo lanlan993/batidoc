@@ -121,6 +121,19 @@ function basculerSec(k,v){var b=document.querySelector('#rt [data-rt-sec="'+k+'"
 function rChantier(id){var ds=RT.docs.filter(function(d){return d.chantier_id==id}),ids={};ds.forEach(function(d){ids[d.id]=1});
  return{ch:RT.ch.filter(function(c){return c.id==id}),docs:ds,deps:RT.deps.filter(function(x){return x.chantier_id==id}),sal:RT.sal,paie:RT.paie.filter(function(p){return ids[p.document_id]}),suivi:RT.suivi.filter(function(x){return ids[x.id]})}}
 // Synthèse d'un chantier (depuis le début) : tuiles, barre des dépenses, heures, répartition, graphique, dépenses
+// Dépenses du chantier (demande de l'utilisateur, 21/12/2026) : bloc repliable comme « Voir les chiffres », rangé PAR MOIS ;
+// dans chaque mois, un cumul par salarié (heures et montant) et par type de dépense (matériaux…), le détail jour par jour se déplie.
+function depensesParMois(deps){if(!deps.length)return'<details class="sy-tb rt-dm"><summary>Dépenses du chantier</summary><p class="note">Aucune dépense pour l’instant.</p></details>';
+ var nomS={};RT.sal.forEach(function(x){nomS[x.id]=x.nom});var mois={},ordre=[];
+ deps.forEach(function(d){var m=String(d.date_depense).slice(0,7);if(!mois[m]){mois[m]={t:0,g:{},o:[]};ordre.push(m)}var M=mois[m],k=d.salarie_id?"s:"+d.salarie_id:"c:"+d.categorie;
+  if(!M.g[k]){M.g[k]={l:d.salarie_id?"Heures de "+(nomS[d.salarie_id]||"salarié retiré"):CAT_DEP[d.categorie]||"Autre",s:!!d.salarie_id,h:0,m:0,n:0,L:[]};M.o.push(k)}
+  var G=M.g[k];G.h=rd(G.h+(+d.heures||0));G.m=rd(G.m+(+d.montant_ht||0));G.n++;G.j=G.j||{};G.j[d.date_depense]=1;G.L.push(d);M.t=rd(M.t+(+d.montant_ht||0))});
+ ordre.sort().reverse();
+ return'<details class="sy-tb rt-dm"><summary>Dépenses du chantier</summary>'+ordre.map(function(m){var M=mois[m],nm=new Date(m+"-15T12:00:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+  M.o.sort(function(a,b){return M.g[b].m-M.g[a].m});
+  return'<div class="rt-mo"><div class="rt-moh"><b>'+esc(nm.charAt(0).toUpperCase()+nm.slice(1))+'</b><b>'+eur(M.t)+'</b></div>'+M.o.map(function(k){var G=M.g[k];
+   return'<details class="rt-dg"><summary><span>'+esc(G.l)+'<br><small>'+(G.s?hFr(G.h)+" · "+Object.keys(G.j).length+" jour"+(Object.keys(G.j).length>1?"s":""):G.n+" dépense"+(G.n>1?"s":""))+'</small></span><b>'+eur(G.m)+'</b></summary>'
+    +G.L.map(function(d){var dt=new Date(d.date_depense+"T12:00:00").toLocaleDateString("fr-FR");return'<div class="item"><span>'+(G.s?dt+'<br><small>'+hFr(d.heures)+'</small>':esc(d.libelle||CAT_DEP[d.categorie])+'<br><small>'+dt+'</small>')+'</span><span>'+(d.justificatif?'<button class="chip" type="button" data-ph-voir="'+esc(d.justificatif)+'" aria-label="Voir la photo de la facture">📎</button> ':'')+'<b>'+eur(+d.montant_ht)+'</b></span></div>'}).join("")+'</details>'}).join("")+'</div>'}).join("")+'</details>'}
 function detailChantier(){var c=RT.ch.find(function(x){return x.id==RTC}),x=donneesChantier(RTC),b=etatChantier(RTC),box=$("rt"),R=rChantier(RTC),o=syntheseChiffres(R,"0000-01-01","9999-12-31");
  var conso=b.prevu?Math.round(b.dep/b.prevu*100):0;
  var h='<div class="dv-h"><h2>'+esc(c.nom)+'</h2><button class="btn o sm" type="button" data-rt-x="1">← Tous les chantiers</button></div><p class="note">'+esc(c.clients&&c.clients.nom||"Sans client")+(b.fini?' · terminé (entièrement facturé)':' · en cours')+' · chiffres depuis le début</p>'
@@ -136,7 +149,7 @@ function detailChantier(){var c=RT.ch.find(function(x){return x.id==RTC}),x=donn
  var tsc=tempsParSalarie(x.deps,RT.sal,"0000-01-01","9999-12-31").filter(function(t){return t.h});if(tsc.length)h+='<p class="note">Heures sur ce chantier : '+tsc.map(function(t){return esc(t.nom)+' '+hFr(t.h)}).join(" · ")+'</p>';
  var cats=Object.keys(b.parCat);if(cats.length)h+='<ul class="sv-f">'+cats.map(function(k){return'<li>'+CAT_DEP[k]+' · '+eur(b.parCat[k])+' ('+pct(b.parCat[k],b.dep)+' %)</li>'}).join("")+'</ul>';
  h+=grapheSynthese(R);
- h+='<h3>Dépenses du chantier</h3>'+(x.deps.length?'<div class="rt-d">'+x.deps.map(function(d){return'<div class="item"><span>'+esc(d.libelle||CAT_DEP[d.categorie])+'<br><small>'+new Date(d.date_depense+"T12:00:00").toLocaleDateString("fr-FR")+' · '+CAT_DEP[d.categorie]+(d.heures?' · '+hFr(d.heures):'')+'</small></span><span>'+(d.justificatif?'<button class="chip" type="button" data-ph-voir="'+esc(d.justificatif)+'" aria-label="Voir la photo de la facture">📎</button> ':'')+'<b>'+eur(+d.montant_ht)+'</b></span></div>'}).join("")+'</div>':'<p class="note">Aucune dépense pour l’instant.</p>');
+ h+=depensesParMois(x.deps);
  h+='<div class="row"><button class="btn o sm" type="button" data-rt-dep="'+c.id+'">Ajouter une dépense (Mes documents)</button></div>';
  box.innerHTML=h;animerTuiles(box)}
 document.addEventListener("change",function(e){if(e.target.id=="rt_per"){RTP=e.target.value;listeChantiers()}});
