@@ -1042,3 +1042,14 @@ test('avenant, plus-value : nouvelle prestation dans un lot du devis et nouveau 
   await page.fill('#mof_l', 'Reprise'); await page.fill('#mof_p', '12'); await mo.locator('[data-mofa="+"]').click();
   expect((await page.evaluate(() => L.map(l => l.l)))[2]).toBe('Reprise');
 });
+
+test('message « Ajouté dans … » : petit, sur une seule ligne même avec un long nom de lot', async ({ page }) => {
+  await page.goto('/');
+  for (const t of ['Ajouté dans « 1. Démolition »', 'Ajouté dans « 3. Plâtrerie, isolation et faux plafonds du rez-de-chaussée »']) {
+    await page.evaluate((t) => toastDev(t), t);
+    await expect(page.locator('#tdev')).toHaveClass(/on/);
+    const r = await page.locator('#tdev').boundingBox();
+    expect(r.height).toBeLessThan(36);
+    expect(r.width).toBeLessThanOrEqual(320);
+  }
+});
