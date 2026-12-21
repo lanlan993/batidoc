@@ -1053,3 +1053,28 @@ test('message « Ajouté dans … » : petit, sur une seule ligne même avec un 
     expect(r.width).toBeLessThanOrEqual(320);
   }
 });
+
+test('case Chantier : « Nom du chantier », chantiers déjà créés proposés (ceux du client d’abord), nouveau nom possible', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('bd_d', JSON.stringify([
+    { type: 'Devis', num: 'D1', cli: 'Sonson', cha: 'Villa Sonson', terr: 0, L: [], ttc: 0 },
+    { type: 'Devis', num: 'D2', cli: 'Mme Durand', cha: 'Résidence Les Palmiers', terr: 0, L: [], ttc: 0 },
+    { type: 'Devis', num: 'D3', cli: 'Mme Durand', cha: 'résidence les palmiers', terr: 0, L: [], ttc: 0 }])));
+  await page.goto('/');
+  await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
+  await expect(page.locator('#cha')).toHaveAttribute('placeholder', 'Nom du chantier');
+  await expect(page.locator('#cha_l')).toBeHidden();
+  await page.fill('#cli', 'Sonson');
+  await page.click('#cha');
+  await expect(page.locator('#cha_l [data-chn]')).toHaveCount(2);
+  await expect(page.locator('#cha_l [data-chn]').first()).toContainText('Villa Sonson');
+  await page.fill('#cha', 'palmi');
+  await expect(page.locator('#cha_l [data-chn]')).toHaveCount(1);
+  await page.locator('#cha_l [data-chn]').click();
+  // même nom écrit deux fois (majuscules) : proposé une seule fois, orthographe la plus récente
+  await expect(page.locator('#cha')).toHaveValue(/^résidence les palmiers$/i);
+  await expect(page.locator('#cha_l')).toBeHidden();
+  await expect(page.locator('#sheet')).toContainText(/résidence les palmiers/i);
+  await page.click('#cha'); await page.fill('#cha', 'Case Bellevue');
+  await expect(page.locator('#cha_l')).toContainText('Nouveau chantier : il sera créé à l’enregistrement');
+  await expect(page.locator('#cha_l [data-chn]')).toHaveCount(0);
+});

@@ -531,3 +531,9 @@ body.av-ed #lines_c,body.av-ed #tot_c{display:none!important}
 .line.part small{margin:0;font-size:12.5px}
 /* Message « Ajouté dans … » compact (21/12/2026, « trop grand ») : une seule ligne, coupée par … si trop long */
 .tdev{font-size:13px!important;line-height:1.3;padding:7px 14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(320px,calc(100% - 120px))!important;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+/* Chantiers déjà créés proposés sous la case Chantier (21/12/2026) */
+.cha-l{margin:6px 0 4px;border:1px solid var(--bd);border-radius:14px;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.18);overflow:hidden}
+.cha-l .cha-t{margin:0;padding:8px 14px 4px;font-size:12.5px;color:var(--mu)}
+.cha-l button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--bd);padding:11px 14px;font:inherit;font-size:15px;color:var(--tx);cursor:pointer}
+.cha-l button small{display:block;font-size:12.5px;color:var(--mu);margin-top:2px;padding-left:1.6em}
+.cha-l button:active{background:var(--soft)}

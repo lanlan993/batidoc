@@ -1296,4 +1296,13 @@ test('dupliquer un devis ; rappels « À faire » : devis sans réponse, facture
   await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001', { timeout: 15_000 });
   await expect(page.locator('#rap')).toBeHidden();
   await expect(page.locator('#es_tabs [data-es="docs"] .bdg')).toBeHidden();
+  // Case Chantier : les chantiers déjà créés sont proposés
+  await page.click('#es_tabs [data-es="doc"]'); await page.click('#nw');
+  await expect(page.locator('#cha')).toHaveAttribute('placeholder', 'Nom du chantier');
+  await page.click('#cha');
+  await expect(page.locator('#cha_l')).toBeVisible();
+  await expect(page.locator('#cha_l')).toContainText('Chantier Client Original');
+  await page.locator('#cha_l [data-chn="Chantier Client Original"]').click();
+  await expect(page.locator('#cha')).toHaveValue('Chantier Client Original');
+  await expect(page.locator('#cha_l')).toBeHidden();
 });
