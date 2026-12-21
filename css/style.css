@@ -679,3 +679,7 @@ h3.rt-sh{margin:18px 0 8px;scroll-margin-top:calc(var(--hh,64px) + 110px)}
 .rt-mr.mo input{grid-column:1/-1}
 .rt-mr [hidden],.rt-pz[hidden]{display:none!important}
 .dp-f .rt-ph{margin-top:8px}.dp-f .rt-phl{font-size:.82em}
+
+/* Dossier « À encaisser » : alertes sous le total */
+.dos small .dos-al{display:block;font-style:normal;color:var(--tc);font-weight:600}
+#paie{margin-top:6px}

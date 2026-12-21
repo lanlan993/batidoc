@@ -1102,6 +1102,19 @@ test('suivi des paiements : paiement partiel, relance, facture payée, carte « 
   await expect(page.locator('#paie')).toContainText(/1\s085,00/);
   await expect(page.locator('#dl .item', { hasText: 'F-2026-001' })).toContainText('à payer');
   await page.click('#dv_x'); await expect(page.locator('#dv')).toBeHidden();
+  // « À encaisser » est un dossier de « Mes documents » (2e, après Chantiers) : nombre de factures et total sous le titre
+  await expect(page.locator('#paie')).toBeHidden();
+  await expect(page.locator('#dl_f [data-dlf]').nth(1)).toHaveAttribute('data-dlf', 'encaisser');
+  await expect(page.locator('#dl_f [data-dlf="encaisser"]')).toContainText(/À encaisser\s*1 facture · 1\s085,00/);
+  await dossier(page, 'encaisser');
+  await expect(page.locator('#paie')).toBeVisible();
+  await expect(page.locator('#dl_f [data-dlf="chantiers"]')).toBeHidden();
+  await page.click('#paie [data-pv]');
+  await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001');
+  await expect(page.locator('#dl_f [data-dlf="encaisser"]')).toHaveClass(/on/);
+  await expect(page.locator('#paie [data-pv]')).toHaveText('Fermer');
+  await page.click('#paie [data-pv]'); await expect(page.locator('#dv')).toBeHidden();
+  await expect(page.locator('#paie [data-pv]')).toHaveText('Voir');
   await page.click('#paie [data-pv]');
   await expect(page.locator('#dv_t')).toHaveText('Facture F-2026-001');
   await expect(page.locator('#dv_pay')).toContainText('À payer avant le');
@@ -1129,6 +1142,8 @@ test('suivi des paiements : paiement partiel, relance, facture payée, carte « 
   await expect(page.locator('#dv_pay')).toContainText('✅ Payée');
   await expect(page.locator('#py_m')).toHaveCount(0);
   await expect(page.locator('#paie')).toContainText('Toutes vos factures émises sont payées');
+  await expect(page.locator('#dl_f [data-dlf="encaisser"]')).toContainText('tout est payé');
+  await dossier(page, 'chantiers');
   await expect(page.locator('#dl .item', { hasText: 'F-2026-001' })).toContainText('payée');
   expect(await page.evaluate(async () => (await SB.from('documents').select('statut').eq('id', DVI).single()).data.statut)).toBe('paye');
   // Supprimer un paiement : la facture redevient à payer

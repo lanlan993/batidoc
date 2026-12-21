@@ -16,10 +16,11 @@ function lienEnCours(d){return(d.signatures_devis||[]).some(function(x){return x
 function devisSeul(d){return d.type=="devis"&&!d.avenant_numero&&!d.avenant_de}
 // Choix de l'utilisateur (19/12/2026) : un devis accepté devient une facture (préparée par la base, `facture_auto`) ;
 // le dossier « Factures » ne montre plus de ligne « Devis » : factures, avoirs et avenants rangés sous le nom du chantier.
-function dans(d,k){return k=="chantiers"}
+function dans(d,k){return k=="chantiers"||(k=="encaisser"&&d.type=="facture")}
 function dossierDe(d){return"chantiers"}
 function groupeDevis(d){return d.statut=="accepte"?"acc":d.statut=="refuse"?"ref":(d.statut=="envoye"||lienEnCours(d))?"env":"bro"}
-// Autres dossiers (Clients, Dépenses, Salariés) : CLASSEURS_EXT[clé] = {titre, u (unité), nb(), rendu()}
+// Autres dossiers (À encaisser, Clients, Dépenses, Salariés) : CLASSEURS_EXT[clé] = {titre, u (unité), nb(), rendu(), sous() facultatif
+// (texte sous le titre à la place du nombre), ordre facultatif (plus petit = plus haut, 10 par défaut)}
 var CLASSEURS_EXT={};
 // k = "" : aucun dossier ouvert, on voit tous les dossiers ; un dossier ouvert cache les autres (choix de l'utilisateur, 21/12/2026)
 function ouvrirClasseur(k){DLF=k===""?"":CLASSEURS_EXT[k]?k:"chantiers";sessionStorage.setItem("bd_dlf",DLF);listeDocs()}
@@ -35,9 +36,9 @@ function groupesChantiers(){var pos={},grp={},ordre=[];DOCS.forEach(function(d,i
  return ordre.map(function(k){return grp[k]}).sort(function(a,b){return(a.k=="_")-(b.k=="_")||b.der.localeCompare(a.der)})}
 function rangDoc(d){return devisSeul(d)?0:d.type=="devis"?1:d.type=="facture"?2:3}
 function listeDocs(){if(DLF&&DLF!="chantiers"&&!CLASSEURS_EXT[DLF])DLF="chantiers";var GS=groupesChantiers();
- $("dl_f").innerHTML=[["chantiers","Chantiers"]].concat(Object.keys(CLASSEURS_EXT).map(function(k){return[k,CLASSEURS_EXT[k].titre]})).map(function(x){var X=CLASSEURS_EXT[x[0]],n=X?X.nb():GS.length,u=X?X.u:" chantier";return'<button type="button" class="dos'+(DLF==x[0]?" on":"")+'" data-dlf="'+x[0]+'" aria-pressed="'+(DLF==x[0])+'"'+(DLF&&DLF!=x[0]?" hidden":"")+'><span aria-hidden="true">📁</span>'+x[1]+'<small>'+(n==null?"…":n+u+(n>1?'s':''))+'</small></button>'}).join("")+(DLF?'<button type="button" class="btn o sm dl-ret" data-dlr="1">← Tous les dossiers</button>':"");
+ $("dl_f").innerHTML=[["chantiers","Chantiers"]].concat(Object.keys(CLASSEURS_EXT).sort(function(a,b){return(CLASSEURS_EXT[a].ordre||10)-(CLASSEURS_EXT[b].ordre||10)}).map(function(k){return[k,CLASSEURS_EXT[k].titre]})).map(function(x){var X=CLASSEURS_EXT[x[0]],n=X?X.nb():GS.length,u=X?X.u:" chantier";return'<button type="button" class="dos'+(DLF==x[0]?" on":"")+'" data-dlf="'+x[0]+'" aria-pressed="'+(DLF==x[0])+'"'+(DLF&&DLF!=x[0]?" hidden":"")+'><span aria-hidden="true">📁</span>'+x[1]+'<small>'+(X&&X.sous?X.sous():n==null?"…":n+u+(n>1?'s':''))+'</small></button>'}).join("")+(DLF?'<button type="button" class="btn o sm dl-ret" data-dlr="1">← Tous les dossiers</button>':"");
  $("dl_f").classList.toggle("un",!!DLF);$("dl_n").textContent=DLF?"Touchez « Voir » pour afficher un document, et encore une fois pour le fermer.":"Touchez un dossier pour l’ouvrir.";
- $("dl_n").hidden=!!CLASSEURS_EXT[DLF];if(!DLF){$("dl").innerHTML="";return}if(CLASSEURS_EXT[DLF]){$("dl").innerHTML=CLASSEURS_EXT[DLF].rendu();return}
+ $("dl_n").hidden=!!CLASSEURS_EXT[DLF];if($("paie"))$("paie").hidden=DLF!="encaisser";if(!DLF){$("dl").innerHTML="";return}if(CLASSEURS_EXT[DLF]){$("dl").innerHTML=CLASSEURS_EXT[DLF].rendu();return}
  var h="",ouv=sousOuverts(),tous=(function(){try{return localStorage.getItem("bd_dlo")=="tous"}catch(x){return false}})();
  GS.forEach(function(G){var p=G.p,ch=(p.chantiers&&p.chantiers.nom)||(DOCS[G.l[0]].chantiers&&DOCS[G.l[0]].chantiers.nom),cle="ch:"+G.k,
    o=tous||ouv[cle]||GS.length==1||G.l.indexOf(DVX)>-1,nb=[0,0,0,0];
@@ -89,7 +90,7 @@ function chargerDoc(f){$("type").value=TYPES[f.type];$("num").value=/^BR-/.test(
 function etatEditeur(){var o={L:L,LK:LK,D:DATEDOC,C:CUR,SG:SIGN,ds:$("dch_sans").checked,al:$("alq").checked};["type","num","cli","cha","obj","tva","rem","aco","notes","cadr","trav","delai","val","dch_q","dch_tri","dch_col","dch_cout","csiren","nat","rg","acd"].forEach(function(i){o[i]=$(i).value});o.terr=$("terr").selectedIndex;return o}
 function remettreEditeur(o){["type","num","cli","cha","obj","tva","rem","aco","notes","cadr","trav","delai","val","dch_q","dch_tri","dch_col","dch_cout","csiren","nat","rg","acd"].forEach(function(i){$(i).value=o[i]});$("dch_sans").checked=!!o.ds;$("alq").checked=!!o.al;$("terr").selectedIndex=o.terr;L=o.L;LK=o.LK;DATEDOC=o.D;CUR=o.C;SIGN=o.SG||null;emR();lines()}
 function boutonsVoir(){document.querySelectorAll("#dl [data-o]").forEach(function(b){var on=+b.dataset.o==DVX&&!$("dv").hidden;b.textContent=on?"Fermer":"Voir";b.setAttribute("aria-expanded",String(on))})}
-function fermerDoc(){DVF=null;DVI=null;DVX=-1;$("dv").hidden=true;$("dv_delc").hidden=true;$("dv_msg").textContent="";document.querySelectorAll("#dl .item").forEach(function(x){x.classList.remove("sel")});boutonsVoir()}
+function fermerDoc(){DVF=null;DVI=null;DVX=-1;$("dv").hidden=true;$("dv_delc").hidden=true;$("dv_msg").textContent="";document.querySelectorAll("#dl .item").forEach(function(x){x.classList.remove("sel")});boutonsVoir();if(typeof boutonsPaie=="function")boutonsPaie()}
 async function voirDoc(i){var f=(await SB.from("documents").select("*,clients(nom,email,telephone,adresse,siren),chantiers(nom),lignes_document(*),origine:facture_origine(numero,date_emission),devis:devis_origine(numero,created_at),parent:avenant_de(numero,created_at,total_ht),depuis:avenant_depuis(numero,date_emission),signatures_devis(statut,signe_le,signataire,signature_image,empreinte,expire_le)").eq("id",DOCS[i].id).single()).data;if(!f)return;
  if(f.avenant_de){var pv=await SB.from("documents").select("total_ht").eq("avenant_de",f.avenant_de).lt("avenant_numero",f.avenant_numero).neq("statut","refuse");f.avPrev=(pv.data||[]).reduce(function(a,x){return rd(a+(+x.total_ht))},0)}
  var avant=etatEditeur();chargerDoc(f);lines();var html=$("sheet").innerHTML,mq=MQ.slice();remettreEditeur(avant);$("dv_mq").hidden=!mq.length;var bl0=f.type!="devis"&&f.statut!="brouillon";$("dv_mq").textContent=mq.length?(bl0?"Manque sur ce document émis : "+mq.join(", ")+". Il ne peut plus être modifié : complétez « Mon entreprise » pour les prochains documents.":"À compléter pour un document conforme : "+mq.join(", ")+". Touchez « Modifier » (ou « Mon entreprise ») pour les ajouter."):"";

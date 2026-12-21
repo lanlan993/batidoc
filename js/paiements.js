@@ -2,7 +2,7 @@
 // Vue `suivi_factures` (base) : net à payer (acompte déjà versé, acomptes déduits, retenue de garantie et avoirs enlevés),
 // payé, reste, échéance, relances. Paiements partiels possibles (table `paiements`) ; facture « payée » quand le reste est à 0.
 // Relances en 3 niveaux (rappel, relance, mise en demeure) envoyées par l'entreprise elle-même (e-mail, WhatsApp, SMS),
-// enregistrées dans `relances`. Carte « À encaisser » (#paie) en tête de « Mes documents ».
+// enregistrées dans `relances`. Dossier « À encaisser » dans « Mes documents » (#paie, affiché quand le dossier est ouvert ; choix de l’utilisateur, 21/12/2026).
 var MODES={virement:"Virement",cheque:"Chèque",especes:"Espèces",carte:"Carte bancaire",autre:"Autre"},PSV=null,SUIVI={};
 function aujourdhui(){return new Date().toLocaleDateString("en-CA")}
 function dFr(d){return d?new Date(String(d).slice(0,10)+"T12:00:00").toLocaleDateString("fr-FR"):""}
@@ -48,13 +48,22 @@ function pastillesPaiement(){document.querySelectorAll("#dl .item").forEach(func
 async function resumePaiements(){var c=$("paie");if(!E||!c)return;var r=await SB.from("suivi_factures").select("id,numero,reste,echeance,client_nom,type_facture,situation_numero,retenue_reste,liberation,devis_origine").eq("entreprise_id",E.id).order("echeance");
  var l=(r.data||[]).map(nombres);SUIVI={};l.forEach(function(s){SUIVI[s.id]=s});
  pastillesPaiement();
- if(!l.length){c.hidden=true;c.innerHTML="";return}
+ if(!l.length){PAIE={n:0,tot:0,ret:0,lib:0,vide:true};c.innerHTML='<p class="note">Aucune facture émise pour l’instant.</p>';majDossierPaie();return}
  var RT={};l.forEach(function(s){if(s.retenue_reste>0.005&&s.devis_origine){var g=RT[s.devis_origine]||(RT[s.devis_origine]={id:s.devis_origine,m:0,lib:s.liberation,cli:s.client_nom});g.m=rd(g.m+s.retenue_reste)}});
  var rts=Object.keys(RT).map(function(k){return RT[k]}),totRT=rts.reduce(function(a,g){return rd(a+g.m)},0),libs=rts.filter(function(g){return g.lib&&g.lib<=aujourdhui()});
  var hRT=rts.length?'<div class="sv-l rgl-t"><div><span>Retenues de garantie à récupérer ('+rts.length+' chantier'+(rts.length>1?"s":"")+')</span><b>'+eur(totRT)+'</b></div></div>'
   +libs.map(function(g){var d=DOCS.find(function(x){return x.id==g.id});return'<div class="item"><span>🔔 Retenue libérable'+(d?' · devis '+esc(d.numero):'')+'<br><small>'+esc(g.cli||"Sans client")+' · '+eur(g.m)+' · depuis le '+dFr(g.lib)+'</small></span><button class="chip" type="button" data-pv="'+g.id+'">Voir</button></div>'}).join(""):'';
  var ap=l.filter(function(s){return s.reste>0.005}),tot=ap.reduce(function(a,s){return rd(a+s.reste)},0),ret=ap.filter(function(s){return joursRetard(s)}),totR=ret.reduce(function(a,s){return rd(a+s.reste)},0);
- c.innerHTML='<h2>À encaisser</h2>'+(ap.length?'<div class="sv-l"><div><span>Reste à encaisser ('+ap.length+' facture'+(ap.length>1?"s":"")+')</span><b>'+eur(tot)+'</b></div>'+(ret.length?'<div class="retard"><span>Dont en retard ('+ret.length+')</span><b>'+eur(totR)+'</b></div>':'')+'</div>'
+ PAIE={n:ap.length,tot:tot,ret:ret.length,lib:libs.length};
+ c.innerHTML=(ap.length?'<div class="sv-l"><div><span>Reste à encaisser ('+ap.length+' facture'+(ap.length>1?"s":"")+')</span><b>'+eur(tot)+'</b></div>'+(ret.length?'<div class="retard"><span>Dont en retard ('+ret.length+')</span><b>'+eur(totR)+'</b></div>':'')+'</div>'
   +'<div id="paie_l">'+ap.map(function(s){var et=etatPaiement(s);return'<div class="item"><span>'+esc(nomDoc(Object.assign({type:"facture"},s)))+'<br><small>'+esc(s.client_nom||"Sans client")+' · '+eur(s.reste)+'<br><span class="pay-t '+et.c+'">'+esc(et.t.replace(/^⏰ |^✅ /,""))+'</span></small></span><button class="chip" type="button" data-pv="'+s.id+'">Voir</button></div>'}).join("")+'</div>':'<p class="note">✅ Toutes vos factures émises sont payées.</p>')+hRT;
- c.hidden=false}
-$("paie").onclick=function(e){var id=e.target.dataset.pv;if(!id)return;var i=DOCS.findIndex(function(d){return d.id==id});if(i>-1)voirDoc(i)};
+ majDossierPaie();boutonsPaie()}
+// « Voir » ouvre la facture, « Fermer » la referme (comme dans les autres dossiers)
+$("paie").onclick=async function(e){var b=e.target.closest("[data-pv]");if(!b)return;var id=b.dataset.pv;if(DVI==id&&!$("dv").hidden){fermerDoc();return}var i=DOCS.findIndex(function(d){return d.id==id});if(i>-1){await voirDoc(i);boutonsPaie()}};
+function boutonsPaie(){document.querySelectorAll("#paie [data-pv]").forEach(function(b){var on=b.dataset.pv==DVI&&!$("dv").hidden;b.textContent=on?"Fermer":"Voir";b.setAttribute("aria-expanded",String(on))})}
+// Dossier « À encaisser » : sous le titre, le nombre de factures, le total, les retards
+var PAIE=null;
+function sousPaie(){if(!PAIE)return"…";if(PAIE.vide)return"aucune facture";var t=PAIE.n?PAIE.n+" facture"+(PAIE.n>1?"s":"")+" · "+eur(PAIE.tot):"tout est payé ✅";
+ if(PAIE.ret)t+='<em class="dos-al">⚠️ '+PAIE.ret+" en retard</em>";if(PAIE.lib)t+='<em class="dos-al">🔔 retenue libérable</em>';return t}
+function majDossierPaie(){var x=document.querySelector('#dl_f [data-dlf="encaisser"] small');if(x)x.innerHTML=sousPaie()}
+CLASSEURS_EXT.encaisser={titre:"À encaisser",u:" facture",ordre:1,nb:function(){return PAIE?PAIE.n:null},sous:sousPaie,rendu:function(){return""}};

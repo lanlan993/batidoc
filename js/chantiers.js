@@ -156,8 +156,8 @@ document.addEventListener("change",function(e){if(e.target.id=="rt_per"){RTP=e.t
 $("rt").onclick=function(e){var t=e.target.closest("button");if(!t)return;var d=t.dataset;
  if(d.syM!=null){var m=RT.mois[+d.syM];document.querySelectorAll("#rt .sy-m").forEach(function(x){x.classList.toggle("on",x==t)});$("sy_d").innerHTML="<b>"+esc(m.L)+"</b> : "+SYS.map(function(k,i){return'<span class="sy-k"><i class="sy-s'+(i+1)+'"></i>'+k[1]+" "+eur(m[k[0]])+"</span>"}).join(" ");return}
  if(d.syGo){var g=d.syGo;if(g=="liste"){choisirVue("ch");basculerSec("enc",true);var l=$("rt_enc");if(l)l.scrollIntoView({block:"start"});return}
-  ongletEspace("docs");if(g=="dep"){DPC="";ouvrirClasseur("depenses")}else if(g=="sal")ouvrirClasseur("salaries");else if(g=="devis")ouvrirClasseur("chantiers");
-  var z=g=="paie"?$("paie"):$("dl_f");if(z)z.scrollIntoView({block:"start"});return}
+  ongletEspace("docs");if(g=="dep"){DPC="";ouvrirClasseur("depenses")}else if(g=="sal")ouvrirClasseur("salaries");else if(g=="devis")ouvrirClasseur("chantiers");else if(g=="paie")ouvrirClasseur("encaisser");
+  var z=$("dl_f");if(z)z.scrollIntoView({block:"start"});return}
  if(d.rtVue){choisirVue(d.rtVue);return}
  if(d.rtSec){basculerSec(d.rtSec);return}
  if(d.rt){RTC=d.rt;detailChantier();$("rt").scrollIntoView({block:"start"});return}
