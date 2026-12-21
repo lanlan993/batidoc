@@ -1095,3 +1095,14 @@ test('case Chantier : « Nom du chantier », chantiers déjà créés proposés 
   await expect(page.locator('#cha_l')).toContainText('Nouveau chantier : il sera créé à l’enregistrement');
   await expect(page.locator('#cha_l [data-chn]')).toHaveCount(0);
 });
+
+test('avoir sur le modèle de l’avenant : facture, devis, avoirs précédents, cet avoir, nouveau montant', async ({ page }) => {
+  await page.goto('/#espace');
+  const t = await page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = refAvoir({ origNum: 'F-2026-004', origDate: '2026-12-01', origDev: 'D-2026-002', origDevDate: '2026-11-20', origHt: 1000, origTtc: 1085, avoPrevHt: 100, avoPrevTtc: 108.5 }, { ht: 200, ttc: 217 }); return d.textContent.replace(/\s+/g, ' '); });
+  expect(t).toContain('Avoir sur la facture n° F-2026-004 du 01/12/2026');
+  expect(t).toContain('Selon devis n° D-2026-002 du 20/11/2026');
+  expect(t).toMatch(/Montant de la facture : 1 000,00 € HT · avoirs précédents : −100,00 € HT · cet avoir : −200,00 € HT/);
+  expect(t).toMatch(/Nouveau montant de la facture : 700,00 € HT \(759,50 € TTC\)/);
+  const sans = await page.evaluate(() => refAvoir({ origNum: 'F-1' }, { ht: 10, ttc: 10 }));
+  expect(sans).not.toContain('Nouveau montant');
+});

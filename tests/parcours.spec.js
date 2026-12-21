@@ -419,6 +419,7 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await expect(page.locator('#ed')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('#type')).toHaveValue('Avoir');
   await expect(page.locator('#sheet')).toContainText('Avoir sur la facture n° F-2026-001');
+  await expect(page.locator('#sheet .avo-ref')).toContainText('Nouveau montant de la facture : 0,00');
   // Comme un avenant : seulement le rappel de la facture, les lignes reprises et les totaux
   await expect(page.locator('#avo_rec')).toBeVisible();
   await expect(page.locator('#avo_t')).toHaveText('Rappel de la facture F-2026-001');
@@ -441,6 +442,11 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
   await expect(page.locator('body')).not.toHaveClass(/avo-ed/);
   await expect(page.locator('#dv_s')).toContainText('Avoir sur la facture n° F-2026-001');
   await expect(page.locator('#dv_s')).toContainText('-');
+  // Comme l'avenant : devis d'origine, montant de la facture, cet avoir, nouveau montant de la facture
+  await expect(page.locator('#dv_s .avo-ref')).toContainText(/Selon devis n° D-2026-00\d/);
+  await expect(page.locator('#dv_s .avo-ref')).toContainText(/Montant de la facture : [\d\s,]+€ HT · cet avoir : −[\d\s,]+€ HT/);
+  await expect(page.locator('#dv_s .avo-ref')).toContainText(/Nouveau montant de la facture : [\d\s,]+€ HT \([\d\s,]+€ TTC\)/);
+  await expect(page.locator('#dv_s')).toContainText('Les autres conditions de la facture n° F-2026-001 restent inchangées.');
   // Dossier « Chantiers » : 2 devis, 2 factures et l'avoir
   await expect(page.locator('#dl .item')).toHaveCount(5);
   await expect(page.locator('#dl .item', { hasText: 'Avoir A-2026-001' })).toHaveCount(1);
