@@ -662,3 +662,9 @@ h3.rt-sh{margin:18px 0 8px;scroll-margin-top:calc(var(--hh,64px) + 110px)}
 .rt-dg>summary{color:var(--tx);font-weight:400}.rt-dg>summary b{font-weight:600;color:var(--tx)}.rt-dg>summary b::after{margin-left:6px}
 .rt-dm .item b,.rt-moh b{color:var(--tx)}.rt-moh{font-size:16px}
 .rt-dg>summary:active{background:var(--soft)}
+/* Mois des dépenses repliables, sans vert (21/12/2026) */
+.rt-mo>summary.rt-moh{cursor:pointer;list-style:none;color:var(--tx);align-items:center}
+.rt-mo>summary.rt-moh::-webkit-details-marker{display:none}
+.rt-mo>summary.rt-moh b:last-child::after{content:" ›";color:var(--mu);display:inline-block;margin-left:6px;transition:transform .2s}
+.rt-mo[open]>summary.rt-moh b:last-child::after{transform:rotate(90deg)}
+.rt-mo>summary.rt-moh:active{background:var(--soft)}

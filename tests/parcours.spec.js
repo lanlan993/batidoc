@@ -1007,6 +1007,12 @@ test('synthèse des opérations (chiffres seulement), dossiers Dépenses et Sala
   await dm.locator('summary').first().click();
   await expect(dm.locator('.rt-moh')).toHaveCount(1);
   await expect(dm.locator('.rt-moh')).toContainText(/570,00/);
+  // Le mois se plie et se déplie (le plus récent est ouvert)
+  await expect(dm.locator('details.rt-mo').first()).toHaveAttribute('open', '');
+  await dm.locator('.rt-moh').click();
+  await expect(dm.locator('.rt-dg').first()).toBeHidden();
+  await dm.locator('.rt-moh').click();
+  await expect(dm.locator('.rt-dg').first()).toBeVisible();
   await expect(dm.locator('.rt-dg > summary', { hasText: 'Heures de Jean Test' })).toContainText(/9 h · 1 jour\s*270,00/);
   await expect(dm.locator('.rt-dg > summary', { hasText: 'Matériaux' })).toContainText(/1 dépense\s*300,00/);
   await dm.locator('.rt-dg > summary', { hasText: 'Heures de Jean Test' }).click();
