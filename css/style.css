@@ -671,3 +671,11 @@ h3.rt-sh{margin:18px 0 8px;scroll-margin-top:calc(var(--hh,64px) + 110px)}
 /* Justificatif : scanner ou importer (photo ou PDF) (21/12/2026) */
 .rt-phl{margin:0 0 6px!important;text-align:center}
 .rt-phb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.rt-phb .btn{flex:1 1 0;max-width:220px}
+
+/* Dépenses : Montant HT + Scanner + Importer sur une même rangée (boutons de la même hauteur que la case) */
+.rt-mr{grid-column:1/-1;display:grid;grid-template-columns:1.3fr 1fr 1fr;column-gap:6px;align-items:stretch}
+.rt-mr .rt-mt{display:contents}.rt-mr label{grid-column:1/-1;grid-row:1}.rt-mr input{grid-row:2;grid-column:1;min-width:0}
+.rt-mr .btn.rt-pz{grid-row:2;min-width:0;margin:0;padding:4px;white-space:nowrap;height:auto}
+.rt-mr.mo input{grid-column:1/-1}
+.rt-mr [hidden],.rt-pz[hidden]{display:none!important}
+.dp-f .rt-ph{margin-top:8px}.dp-f .rt-phl{font-size:.82em}

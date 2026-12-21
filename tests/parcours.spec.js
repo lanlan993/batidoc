@@ -1040,6 +1040,13 @@ test('dépense depuis la photo d’une facture de fournisseur (dossier Dépenses
   const p2 = await page.context().newPage();
   await p2.setContent('<body style="font:22px Arial;padding:30px;background:#fff;color:#000;width:700px"><b style="font-size:30px">MATERIAUX DES ILES</b><br>ZI de la Jambette, 97232 Le Lamentin<br><br>Facture N° FA-2026-0412<br>Date : 05/12/2026<br><br><table style="font:22px Arial;width:100%"><tr><td>Ciment 35 kg</td><td>10</td><td>89,00</td></tr><tr><td>Parpaings</td><td>200</td><td>250,00</td></tr></table><br>Total HT 339,00<br>TVA 8,5 % 28,82<br>Total TTC 367,82</body>');
   const img = await p2.screenshot({ type: 'png' }); const pdf = await p2.pdf({ width: '800px', height: '1000px', printBackground: true }); await p2.close();
+  // Scanner / Importer sont sur la même rangée que « Montant HT », et cachés pour la main-d’œuvre
+  const hautM = await page.locator('#rt_m').boundingBox(), hautB = await dl.locator('[data-ph="1"]').boundingBox(), hautF = await dl.locator('[data-ph="f"]').boundingBox();
+  expect(Math.abs(hautM.y - hautB.y)).toBeLessThan(3); expect(Math.abs(hautM.y - hautF.y)).toBeLessThan(3);
+  await page.selectOption('#rt_cat', 'main_oeuvre');
+  await expect(dl.locator('[data-ph="1"]')).toBeHidden(); await expect(dl.locator('[data-ph="f"]')).toBeHidden();
+  await page.selectOption('#rt_cat', 'materiaux');
+  await expect(dl.locator('[data-ph="1"]')).toBeVisible();
   // Deux façons : « Scanner » (appareil photo) ou « Importer » (photo de la galerie ou facture en PDF)
   await expect(dl.locator('[data-ph="1"]')).toHaveText(/Scanner/);
   await expect(dl.locator('[data-ph="f"]')).toHaveText(/Importer/);
