@@ -749,3 +749,14 @@ button.lk{background:none;border:0;padding:4px;color:var(--ac);text-decoration:u
 .ent-s .note{margin:6px 0 2px}
 .ent-s .logo-c{margin-top:12px;padding-top:10px;border-top:1px dashed var(--bd)}
 .ent-mq{border:1px solid var(--tc,#c2593a);border-radius:14px;padding:10px 12px;margin:10px 0 0;font-size:14px;line-height:1.45}
+
+/* Accueil « Ce que Kazdom règle pour vous » sur ordinateur (22/12/2026, photos de l'utilisateur) :
+   3 colonnes plus larges, bulles de même hauteur sur une rangée, dernière rangée incomplète centrée */
+@media (min-width:900px){
+  .feat.prob{display:flex;flex-wrap:wrap;justify-content:center;max-width:1140px;column-gap:32px;row-gap:34px}
+  .feat.prob>.gr{flex:0 0 100%}
+  .feat.prob>div{flex:0 0 calc((100% - 64px)/3);min-width:0}
+  .prob .pb{width:88%;min-height:4.4em;display:flex;align-items:center;box-sizing:border-box}
+  .feat.prob .rep{flex:1;box-sizing:border-box}
+  .prob .rep h3{font-size:18px;line-height:1.3}
+}
