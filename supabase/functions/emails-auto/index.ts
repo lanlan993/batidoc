@@ -6,10 +6,15 @@
 //    (entreprises.relances_auto, accès actif, formule Pro ou Équipe) : facture émise non payée, client avec e-mail :
 //    J+7 après l'échéance « Rappel amical » (aucune relance avant), J+15 « Relance ferme » (une relance, la dernière il y a
 //    7 jours ou plus) ; J+30 (deux relances) : e-mail À L'ENTREPRISE pour décider d'une mise en demeure (jamais automatique).
+//  - { type: "alertes" } : chaque matin (pg_cron « alertes-marches ») : marchés publiés depuis le dernier envoi
+//    (entreprises.alertes_vu_le) qui correspondent aux alertes de l'entreprise (formule Équipe, accès actif,
+//    entreprises.alertes_email) ; un seul e-mail récapitulatif par entreprise.
+//  - { type: "interet", marche_id, entreprise_id } : trigger de marches_interets : prévient l'auteur de l'annonce
+//    (une seule fois : marches_interets.notifie_le) ; les coordonnées restent dans Kazdom (« Mes annonces »).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
 
-const EXP = "contact@kazdom.fr", SITE = "https://kazdom.fr/#espace", LIMITE_JOUR = 40;
+const EXP = "contact@kazdom.fr", SITE = "https://kazdom.fr/#espace", LIMITE_JOUR = 40, MAX_ALERTE = 30;
 const RX0 = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
 // Adresses réservées aux exemples et aux tests (comptes test.batidoc.…@example.com) : jamais d'envoi réel
 const RX = { test: (a: string) => RX0.test(a) && !/@example\.(com|org|net)$/i.test(a) };
@@ -118,6 +123,74 @@ async function relances() {
   return { ok: true, ...bilan };
 }
 
+// Accès actif (même règle que acces_actif() : impayé = 7 jours de grâce)
+function accesActif(ab: any) {
+  return !!ab && (ab.statut === "actif" || (ab.statut === "essai" && Date.parse(ab.essai_fin) > Date.now()) || (ab.statut === "impaye" && Date.parse(ab.periode_fin ?? new Date().toISOString()) + 7 * 864e5 > Date.now()));
+}
+const sansAccent = (t: unknown) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const TERR: Record<string, string> = { martinique: "Martinique", guadeloupe: "Guadeloupe", guyane: "Guyane", saint_martin: "Saint-Martin" };
+function correspond(m: any, a: any) {
+  if ((a.territoires ?? []).length && !a.territoires.includes(m.territoire)) return false;
+  if ((a.corps_metier ?? []).length && !(m.corps_metier ?? []).some((c: string) => a.corps_metier.includes(c))) return false;
+  if (a.type && a.type !== m.type) return false;
+  if (a.montant_min != null && m.montant_estime != null && +m.montant_estime < +a.montant_min) return false;
+  if (a.montant_max != null && m.montant_estime != null && +m.montant_estime > +a.montant_max) return false;
+  const mots = (a.mots_cles ?? []).map(sansAccent).filter(Boolean);
+  if (mots.length) { const t = sansAccent([m.titre, m.description, m.acheteur, m.commune].join(" ")); if (!mots.some((k: string) => t.includes(k))) return false; }
+  return true;
+}
+
+async function alertesMarches() {
+  const bilan = { envois: 0, sans_nouveau: 0, erreurs: 0 }, maintenant = new Date().toISOString();
+  const ents = await admin.from("entreprises").select("id,nom,email,alertes_vu_le,abonnements(formule,statut,essai_fin,periode_fin),alertes_marches(territoires,corps_metier,mots_cles,type,montant_min,montant_max,actif)").eq("alertes_email", true);
+  for (const e of (ents.data ?? []) as any[]) {
+    const ab = Array.isArray(e.abonnements) ? e.abonnements[0] : e.abonnements;
+    const al = (e.alertes_marches ?? []).filter((a: any) => a.actif !== false);
+    if (!al.length || !accesActif(ab) || ab.formule !== "equipe") continue;
+    const depuis = e.alertes_vu_le ?? new Date(Date.now() - 864e5).toISOString();
+    const ms = await admin.from("marches").select("id,type,titre,description,acheteur,territoire,commune,corps_metier,montant_estime,date_limite,entreprise_id").eq("statut", "publie")
+      .gt("created_at", depuis).lte("created_at", maintenant).or("date_limite.is.null,date_limite.gt." + maintenant).order("date_limite", { ascending: true, nullsFirst: false }).limit(500);
+    const trouves = ((ms.data ?? []) as any[]).filter((m) => m.entreprise_id !== e.id && al.some((a: any) => correspond(m, a)));
+    if (!trouves.length) { bilan.sans_nouveau++; await admin.from("entreprises").update({ alertes_vu_le: maintenant }).eq("id", e.id); continue; }
+    const a = await adresseEntreprise(e.id, e.email);
+    if (!a) continue;
+    const nb = await admin.from("emails_envoyes").select("id", { count: "exact", head: true }).eq("entreprise_id", e.id).eq("statut", "envoye").gte("created_at", new Date(Date.now() - 864e5).toISOString());
+    if ((nb.count ?? 0) >= LIMITE_JOUR) continue;
+    const n = trouves.length, liste = trouves.slice(0, MAX_ALERTE).map((m) => "• " + (m.type === "prive" ? "[Annonce privée] " : "") + m.titre +
+      "\n   " + [m.acheteur, m.commune || TERR[m.territoire], m.date_limite ? "limite le " + dFr(m.date_limite) : "", m.montant_estime ? (m.type === "prive" ? "budget " : "") + eur(m.montant_estime) : ""].filter(Boolean).join(" · ")).join("\n\n");
+    const sujet = "🔔 " + n + " nouveau" + (n > 1 ? "x" : "") + " marché" + (n > 1 ? "s" : "") + " pour vos alertes";
+    const texte = "Bonjour,\n\n" + (n > 1 ? "Voici les " + n + " nouveaux marchés" : "Voici le nouveau marché") + " qui correspond" + (n > 1 ? "ent" : "") + " à vos alertes :\n\n" + liste +
+      (n > MAX_ALERTE ? "\n\n… et " + (n - MAX_ALERTE) + " autre" + (n - MAX_ALERTE > 1 ? "s" : "") + " dans Kazdom." : "") +
+      "\n\nVoir les marchés dans Kazdom : https://kazdom.fr/#marches\n\nImportant : consultez toujours l’avis officiel avant de répondre à un marché public.\n\nL’équipe Kazdom";
+    const err = await envoyer({ nom: "Kazdom", to: a, sujet, texte, pied: "Vous recevez cet e-mail car vous avez créé des alertes de marchés. Pour ne plus le recevoir : Kazdom › Marchés › Mes alertes." });
+    await noter(e.id, null, a, sujet, "alerte", err);
+    if (err) { bilan.erreurs++; continue; }
+    await admin.from("entreprises").update({ alertes_vu_le: maintenant }).eq("id", e.id);
+    bilan.envois++;
+  }
+  return { ok: true, ...bilan };
+}
+
+async function interet(marche: string, ent: string) {
+  const i = await admin.from("marches_interets").select("notifie_le").eq("marche_id", marche).eq("entreprise_id", ent).maybeSingle();
+  if (!i.data || i.data.notifie_le) return { ok: true, rien: true };
+  await admin.from("marches_interets").update({ notifie_le: new Date().toISOString() }).eq("marche_id", marche).eq("entreprise_id", ent);
+  const [m, e] = await Promise.all([
+    admin.from("marches").select("titre,publie_par,entreprise_id,type").eq("id", marche).maybeSingle(),
+    admin.from("entreprises").select("nom").eq("id", ent).maybeSingle(),
+  ]);
+  if (!m.data || m.data.type !== "prive" || !m.data.publie_par) return { ok: true, rien: true };
+  const u = await admin.auth.admin.getUserById(m.data.publie_par), a = u.data.user?.email ?? "";
+  if (!RX.test(a)) return { ok: true, rien: true };
+  const qui = nomPropre(e.data?.nom) || "Une entreprise";
+  const sujet = "👷 " + qui + " est intéressée par votre annonce";
+  const texte = "Bonjour,\n\n" + qui + " est intéressée par votre annonce « " + m.data.titre + " » et vous a laissé ses coordonnées.\n\nPour les voir, ouvrez Kazdom › Mes annonces : https://kazdom.fr/#annonces\n\nVous choisissez librement qui vous rappelez. Kazdom ne transmet jamais vos coordonnées aux entreprises.\n\nL’équipe Kazdom";
+  const err = await envoyer({ nom: "Kazdom", to: a, sujet, texte, pied: "Vous recevez cet e-mail car vous avez publié une annonce de travaux sur Kazdom." });
+  // Historique seulement pour une annonce d'entreprise (celui d'un particulier n'a pas d'entreprise)
+  if (m.data.entreprise_id) await noter(m.data.entreprise_id, null, a, sujet, "notification", err);
+  return { ok: !err };
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ erreur: "methode" }, 405);
   try {
@@ -126,6 +199,8 @@ Deno.serve(async (req) => {
     const b = await req.json();
     if (b.type === "signature" && b.id) return json(await signature(String(b.id)));
     if (b.type === "relances") return json(await relances());
+    if (b.type === "alertes") return json(await alertesMarches());
+    if (b.type === "interet" && b.marche_id && b.entreprise_id) return json(await interet(String(b.marche_id), String(b.entreprise_id)));
     return json({ erreur: "type" }, 400);
   } catch (e) { console.error(e); return json({ erreur: "serveur" }, 500); }
 });

@@ -194,6 +194,8 @@ test('annonce privée : un particulier publie, une entreprise est intéressée',
   await E.fill('#if_t', '0596 00 00 00'); await E.fill('#if_e', 'contact@entreprise-test.example'); await E.fill('#if_m', 'Disponible lundi.');
   await E.locator('[data-is]').click();
   await expect(annonce.locator('[data-i]')).toHaveText('Intéressé ✓');
+  // L'auteur est prévenu par e-mail (fonction emails-auto appelée par la base ; adresse @example.com : rien n'est envoyé)
+  await expect.poll(() => E.evaluate(async () => (await SB.from('marches_interets').select('notifie_le').eq('entreprise_id', window.E.id)).data?.[0]?.notifie_le || null), { timeout: 30_000 }).not.toBeNull();
   await annonce.locator('[data-sg]').click();
   await E.click('#m_tabs [data-ty="public"]');
   await expect(E.locator('#m_l .item', { hasText: titre })).toHaveCount(0);
@@ -1652,4 +1654,22 @@ test('« Mon entreprise » en sections : encart « À compléter » qui se met �
   await page.reload(); await page.click('#es_tabs [data-es="ent"]');
   await expect(page.locator('#e_rauto')).toBeChecked({ timeout: 15_000 });
   await expect(page.locator('#e_notsig')).not.toBeChecked();
+});
+
+test('alertes de marchés : création, e-mail du matin activable, suppression', async ({ page }) => {
+  await inscrire(page, 'ent', 'Alertes Entreprise');
+  await page.goto('/#marches');
+  await expect(page.locator('#a_l')).toContainText('Aucune alerte', { timeout: 15_000 });
+  await expect(page.locator('#a_mail')).toBeChecked();
+  await page.selectOption('#a_t', 'martinique'); await page.fill('#a_k', 'toiture, étanchéité');
+  await page.click('#a_ok');
+  await expect(page.locator('#a_l .item')).toHaveCount(1);
+  await expect(page.locator('#a_l .item')).toContainText('toiture');
+  await page.uncheck('#a_mail');
+  await expect.poll(() => page.evaluate(async () => (await SB.from('entreprises').select('alertes_email').eq('id', window.E.id).single()).data?.alertes_email)).toBe(false);
+  await page.reload();
+  await expect(page.locator('#a_l .item')).toHaveCount(1, { timeout: 15_000 });
+  await expect(page.locator('#a_mail')).not.toBeChecked();
+  await page.click('#a_l [data-a]');
+  await expect(page.locator('#a_l')).toContainText('Aucune alerte');
 });

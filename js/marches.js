@@ -16,12 +16,13 @@ var mT;$("m_q").oninput=function(){clearTimeout(mT);mT=setTimeout(marches,350)};
 $("m_l").onclick=async function(e){var ds=e.target.dataset;if(ds.d!=null){creerDossier(MK[+ds.d],e.target);return}
  if(ds.i!=null){interet(+ds.i);return}if(ds.sg!=null){signaler(MK[+ds.sg]);return}if(ds.is!=null){envoyerInteret(+ds.is,e.target);return}if(ds.ic!=null){var f=document.querySelector(".ifo");if(f)f.remove();return}var i=e.target.dataset.s;if(i==null)return;var m=MK[+i];
  if(SU[m.id])await SB.from("marches_suivis").delete().eq("entreprise_id",E.id).eq("marche_id",m.id);else await SB.from("marches_suivis").insert({entreprise_id:E.id,marche_id:m.id});marches()};
-async function alertes(){if(!E)return;var r=await SB.from("alertes_marches").select("id,nom").eq("entreprise_id",E.id).order("created_at");
+async function alertes(){if(!E)return;var am=$("a_mail");if(am){am.checked=E.alertes_email!==false;am.disabled=ROLE=="membre"}var r=await SB.from("alertes_marches").select("id,nom").eq("entreprise_id",E.id).order("created_at");
  $("a_l").innerHTML=(r.data||[]).map(function(a){return'<div class="item" style="cursor:default"><span>'+esc(a.nom)+'</span><button class="x" data-a="'+a.id+'" aria-label="Supprimer">×</button></div>'}).join("")||'<div class="empty">Aucune alerte</div>'}
 $("a_ok").onclick=async function(){var t=$("a_t").value,c=$("a_c").value,k=$("a_k").value.split(",").map(function(x){return x.trim()}).filter(Boolean);
  if(!E||(!t&&!c&&!k.length))return;
  await SB.from("alertes_marches").insert({entreprise_id:E.id,nom:[t.replace("_"," "),c,k.join(" ")].filter(Boolean).join(" · "),territoires:t?[t]:[],corps_metier:c?[c]:[],mots_cles:k});
  $("a_k").value="";alertes()};
+if($("a_mail"))$("a_mail").onchange=async function(){if(!E||ROLE=="membre")return;var v=this.checked,r=await SB.from("entreprises").update({alertes_email:v}).eq("id",E.id);if(!r.error)E.alertes_email=v;else this.checked=!v};
 $("a_l").onclick=async function(e){var a=e.target.dataset.a;if(a){await SB.from("alertes_marches").delete().eq("id",a);alertes()}};
 document.querySelectorAll("#m_tabs [data-ty]").forEach(function(b){b.onclick=function(){$("m_ty").value=b.dataset.ty;document.querySelectorAll("#m_tabs [data-ty]").forEach(function(x){x.classList.toggle("on",x==b)});marches()}});
 function interet(i){var m=MK[i],old=document.querySelector(".ifo");if(old)old.remove();
