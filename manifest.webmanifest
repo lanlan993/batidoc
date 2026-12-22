@@ -4,7 +4,7 @@
   "description": "Devis, factures et marchés pour les entreprises du bâtiment de Guyane, Martinique, Guadeloupe et Saint-Martin.",
   "lang": "fr",
   "id": "./",
-  "start_url": "./#espace",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

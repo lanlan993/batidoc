@@ -20,7 +20,7 @@ function accueilEtat(){
 function estPart(){return!!S&&((S.user&&S.user.user_metadata)||{}).type=="particulier"}
 route=function(){var h=location.hash,a=!!S,p=estPart(),prot=["#espace","#marches","#dossier","#annonces"];
  if(h=="#particulier"){if(a){location.hash="#annonces";return}WHO="p";setWho();MODE="up";h="#connexion"}
- else if(h=="#inscription"){if(a){location.hash=p?"#annonces":"#espace";return}MODE="up";h="#connexion"}
+ else if(h=="#inscription"){if(a){location.hash=p?"#annonces":"#accueil";return}MODE="up";h="#connexion"}
  else if(h=="#connexion")MODE="in";else if(!a)MODE="in";modeCx();
  if(p&&(h=="#espace"||h=="#marches"||h=="#dossier")){location.hash="#annonces";return}
  var e=h=="#espace"&&a,m=h=="#marches"&&a,d=h=="#dossier"&&a,an=h=="#annonces"&&a,c=h=="#connexion"||(prot.indexOf(h)>-1&&!a),fq=h=="#faq";
@@ -46,14 +46,14 @@ async function boot(){
  if(c.data&&c.data.length){C=c.data.map(function(x){return[x.corps_metier,x.designation,x.unite,+x.prix_indicatif]});if(typeof ajouterMesPrest=="function")ajouterMesPrest(true);rangerCatalogue();chips();cat()}
  await chargerAbo(id);
  await docs();$("num").value=nextNum();tot();fillM();accueilEtat();if(typeof equipeRendu=="function")equipeRendu();if(ES=="cha"&&typeof rentabilite=="function")rentabilite();if(location.hash=="#marches"){marches();alertes();dossiers()}if(location.hash=="#dossier")ouvrirDossier()}
-$("c_in").onclick=async function(){var r=await SB.auth.signInWithPassword({email:$("c_mail").value.trim(),password:$("c_pw").value});if(r.error){msg("E-mail ou mot de passe incorrect.");return}msg("");location.hash="#espace"};
+$("c_in").onclick=async function(){var r=await SB.auth.signInWithPassword({email:$("c_mail").value.trim(),password:$("c_pw").value});if(r.error){msg("E-mail ou mot de passe incorrect.");return}msg("");location.hash=((r.data.user&&r.data.user.user_metadata)||{}).type=="particulier"?"#annonces":"#accueil"};
 var CGU_VERSION="2026-12-19";
 $("c_up").onclick=async function(){var nm=$("c_nom").value.trim();if(!nm){msg(WHO=="p"||INV?"Indiquez votre nom.":"Indiquez le nom de votre entreprise.");return}
  if(!$("c_cgu").checked){msg("Cochez la case pour accepter les conditions d’utilisation et la politique de confidentialité.");return}
  var r=await SB.auth.signUp({email:$("c_mail").value.trim(),password:$("c_pw").value,options:{emailRedirectTo:location.origin+location.pathname,data:INV?{nom:nm,invite:true,cgu:CGU_VERSION}:WHO=="p"?{type:"particulier",nom:nm,cgu:CGU_VERSION}:{cgu:CGU_VERSION,nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}});
  if(r.error){msg(r.error.message);return}
- if(r.data.session){msg("");location.hash="#espace"}else msg("Presque fini\u00a0! Un e-mail de confirmation vient de vous être envoyé par Kazdom (contact@kazdom.fr). Ouvrez-le et touchez «\u00a0Confirmer mon adresse\u00a0» : votre compte s’ouvrira. Pensez à regarder dans les courriers indésirables.")};
-$("c_g").onclick=function(){SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+"#espace"}})};
+ if(r.data.session){msg("");location.hash=((r.data.user&&r.data.user.user_metadata)||{}).type=="particulier"?"#annonces":"#accueil"}else msg("Presque fini\u00a0! Un e-mail de confirmation vient de vous être envoyé par Kazdom (contact@kazdom.fr). Ouvrez-le et touchez «\u00a0Confirmer mon adresse\u00a0» : votre compte s’ouvrira. Pensez à regarder dans les courriers indésirables.")};
+$("c_g").onclick=function(){SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+"#accueil"}})};
 $("out").onclick=function(){SB.auth.signOut()};
 var NJ={"1000":"Entrepreneur individuel","5498":"EURL","5499":"SARL","5710":"SAS","5720":"SASU","5599":"SA","6540":"SCI"};
 function fl(r){var s=r.siege||{};return{nom:r.nom_complet||r.nom_raison_sociale||"",siret:s.siret||"",adr:s.adresse||"",forme:NJ[String(r.nature_juridique)]||""}}

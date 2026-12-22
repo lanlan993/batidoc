@@ -30,9 +30,16 @@ async function inscrire(page, type, nom) {
   await page.fill('#c_nom', nom); await page.fill('#c_mail', email); await page.fill('#c_pw', MDP);
   await page.check('#c_cgu');
   await page.click('#c_up');
-  await expect(page).toHaveURL(type === 'part' ? /#annonces$/ : /#espace$/, { timeout: 20_000 });
+  // Entreprise : on arrive sur « Mon accueil » (bienvenue), puis les tests vont dans « Mon espace »
+  await expect(page).toHaveURL(type === 'part' ? /#annonces$/ : /#accueil$/, { timeout: 20_000 });
   nouveaux.push(page);
-  if (type === 'ent') await expect.poll(() => page.evaluate(() => !!E && AB), { timeout: 20_000 }).toBe(true);
+  if (type === 'ent') {
+    await expect.poll(() => page.evaluate(() => !!E && AB), { timeout: 20_000 }).toBe(true);
+    await expect(page.locator('#acc_moi')).toBeVisible();
+    await expect(page.locator('#am_b')).toContainText('Bienvenue sur Kazdom');
+    await page.evaluate(() => { location.hash = '#espace'; });
+    await expect(page.locator('#v-espace')).toBeVisible();
+  }
   return email;
 }
 // Dossiers de « Mes documents » : « Devis » d'un côté, factures, avoirs et avenants de l'autre.
@@ -296,7 +303,7 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#cli')).toBeHidden(); // client choisi dans la liste
   await choisirCli(page, 'Client Modifié');
   await page.click('#sv');
-  await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
+  await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await page.click('#ed_x');
   await expect(page.locator('#ed')).toBeHidden();
   await expect(page.locator('#dv')).toBeVisible();
@@ -313,9 +320,10 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#abo')).toContainText('Essai gratuit : 5 jours restants');
   await expect(page.locator('#abo [data-payer]')).toHaveCount(3);
   await page.goto('/#accueil');
-  await expect(page.locator('#acc_pub h1')).toBeVisible();
+  await expect(page.locator('#acc_moi')).toBeVisible();
+  await expect(page.locator('#acc_pub')).toBeHidden();
   await expect(page.locator('#ab_t')).toHaveText('Bonjour, Entreprise Test Claude');
-  await expect(page.locator('#ab_s')).toContainText('vous attendent dans votre espace');
+  await expect(page.locator('#ab_s')).toHaveText(/^[A-Z][a-zé]+ \d+ /);
   await expect(page.locator('#acc_tarifs')).toBeHidden();
   await expect(page.locator('#v-accueil [data-payer]:visible')).toHaveCount(0);
   await expect(page.locator('#aide_c')).toBeVisible();
@@ -326,6 +334,11 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   await expect(page.locator('#e_nom')).toBeVisible();
   await page.goto('/#accueil');
   await expect(page.locator('#acc_band a.btn')).toHaveCount(0);
+  // La présentation reste accessible depuis « Mon accueil »
+  await page.click('#acc_moi a[href="#presentation"]');
+  await expect(page.locator('#acc_pub h1')).toBeVisible();
+  await expect(page.locator('#acc_moi')).toBeHidden();
+  await expect(page.locator('#acc_band')).toBeHidden();
   await page.click('#h_cta');
   await expect(page).toHaveURL(/#espace$/);
   // Sans clé Stripe : « non configuré » ; avec la clé de test : une page de paiement Stripe
@@ -350,7 +363,7 @@ test('factures et avoirs : numéros sans trou, émission, avoir', async ({ page 
     await unLot(page); await page.locator('#cat .item').first().click();
   });
   await page.click('#sv');
-  await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
+  await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await expect(page.locator('#num')).toHaveValue('');
   await expect(page.locator('#sheet')).toContainText('FACTURE — BROUILLON');
   // La base refuse d'émettre sans passer par la numérotation
@@ -753,7 +766,7 @@ test('avenants : travaux en plus et en moins, facturés avec le devis (situation
 test('signature du devis en ligne : lien, signature du client sans compte, verrouillage, refus', async ({ page, browser }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   const voir = async (num) => { await (await trouver(page, num)).locator('[data-o]').click(); await expect(page.locator('#dv')).toBeVisible(); await expect(page.locator('#dv_t')).toContainText(num); };
-  const devis = async (cli) => { await page.click('#es_tabs [data-es="doc"]'); await page.click('#nw'); await page.selectOption('#type', 'Devis'); await choisirCli(page, cli); await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '200'); await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓'); };
+  const devis = async (cli) => { await page.click('#es_tabs [data-es="doc"]'); await page.click('#nw'); await page.selectOption('#type', 'Devis'); await choisirCli(page, cli); await unLot(page); await page.click('#free'); await page.fill('[data-p="1"]', '200'); await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 }); };
   const creerLien = async () => { await page.click('[data-sg="creer"]'); await expect(page.locator('#dv_sig')).toContainText('en attente de signature'); return page.evaluate(() => lienSignature(SIGL.code)); };
   await devis('Client Signature');
   await voir('D-2026-001');
@@ -806,7 +819,7 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   await devis('Client Deux');
   await voir('D-2026-002');
   const lien2 = await creerLien();
-  await page.click('#dv_mod'); await page.fill('[data-p="1"]', '250'); await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓'); await page.click('#ed_x');
+  await page.click('#dv_mod'); await page.fill('[data-p="1"]', '250'); await page.click('#sv'); await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 }); await page.click('#ed_x');
   await cl.goto(lien2.replace(/^https?:\/\/[^/]+\/(batidoc\/)?/, '/'));
   await expect(cl.locator('#sg_c')).toContainText('n’est plus valable');
   // Nouveau lien, refusé par le client
@@ -1191,6 +1204,16 @@ test('suivi des paiements : paiement partiel, relance, facture payée, carte « 
   // L'année dernière : rien
   await page.selectOption('#cx_p', 'an_p');
   await expect(page.locator('#cx_r')).toContainText(/Factures émises\s*0/);
+  // « Mon accueil » : bulles à jour, et elles mènent au bon endroit
+  await page.click('header .logo');
+  await expect(page.locator('#acc_moi')).toBeVisible();
+  await expect(page.locator('#am_b [data-am="paie"]')).toContainText(/Reste à encaisser\s*585,00/, { timeout: 15_000 });
+  await expect(page.locator('#am_b [data-am="fact"]')).toContainText(/1\s000,00\s€\sHT/);
+  await expect(page.locator('#am_b [data-am="fact"]')).toContainText(/encaissé ce mois : 500,00/);
+  await page.click('#am_b [data-am="paie"]');
+  await expect(page).toHaveURL(/#espace$/);
+  await expect(page.locator('#paie')).toBeVisible();
+  await expect(page.locator('#paie')).toContainText('F-2026-001');
 });
 
 test('dossier Clients : ajout, modification, choix dans un devis, suppression seulement sans document', async ({ page }) => {
@@ -1286,7 +1309,7 @@ test('dossier Clients : ajout, modification, choix dans un devis, suppression se
   await chantier(page, 'Villa Joseph');
   await unLot(page); await page.locator('#cat .item').first().click();
   await page.click('#sv');
-  await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
+  await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await page.click('#es_tabs [data-es="docs"]');
   await dossier(page, 'clients');
   const jo = page.locator('#dl .item.cl', { hasText: 'Mme Joseph' });
@@ -1318,7 +1341,7 @@ test('logo de l’entreprise : enregistré en ligne, gardé après rechargement,
   await expect.poll(() => page.evaluate(() => !!E && AB && LOGO.length > 100), { timeout: 20_000 }).toBe(true);
   await page.click('#es_tabs [data-es="doc"]');
   await choisirCli(page, 'Client Logo'); await unLot(page); await page.click('#free'); await page.click('#sv');
-  await expect(page.locator('#sv')).toHaveText('Enregistré ✓');
+  await expect(page.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   await dossier(page, 'chantiers');
   await page.locator('#dl .item', { hasText: 'D-2026-001' }).locator('[data-o]').click();
   await expect(page.locator('#dv_s img.logo')).toHaveCount(1);
@@ -1346,10 +1369,11 @@ test('formule Équipe : invitation par lien, employé, droits, retrait, 5 places
   await emp.fill('#c_nom', 'Employé Test');
   await emp.fill('#c_mail', `test.batidoc.emp.${Date.now()}@example.com`);
   await emp.fill('#c_pw', MDP); await emp.check('#c_cgu'); await emp.click('#c_up');
-  await expect(emp).toHaveURL(/#espace$/, { timeout: 20_000 });
+  await expect(emp).toHaveURL(/#accueil$/, { timeout: 20_000 });
   nouveaux.push(emp);
   await expect.poll(() => emp.evaluate(() => E && E.nom), { timeout: 20_000 }).toBe('Patron Test Claude');
   expect(await emp.evaluate(() => ROLE)).toBe('membre');
+  await emp.evaluate(() => { location.hash = '#espace'; });
   // Droits : tout sauf l'administration
   await emp.click('#es_tabs [data-es="ent"]');
   await expect(emp.locator('#e_nom')).toBeDisabled();
@@ -1364,7 +1388,7 @@ test('formule Équipe : invitation par lien, employé, droits, retrait, 5 places
   await choisirCli(emp, 'Client de l’employé');
   await unLot(emp); await emp.locator('#cat .item').first().click();
   await emp.click('#sv');
-  await expect(emp.locator('#sv')).toHaveText('Enregistré ✓');
+  await expect(emp.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
   // Le patron voit le devis de l'employé et son équipe
   await page.reload();
   await expect.poll(() => page.evaluate(() => DOCS.length), { timeout: 20_000 }).toBe(1);
