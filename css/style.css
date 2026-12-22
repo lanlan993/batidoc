@@ -694,3 +694,8 @@ body.avo-ed #doc_c,body.avo-ed #cat_c,body.avo-ed .p-add,body.avo-ed #reg,body.a
 .maj .btn{margin:0;width:auto;white-space:nowrap}.maj .x{flex:0 0 auto}
 @keyframes maj-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.maj{animation:none}}
+
+/* Mes prestations (☆ / ★ sur une ligne) et modèles de devis */
+.line .mv.fav{color:var(--mu);font-size:18px}.line .mv.fav.on{color:var(--tc);border-color:var(--tc)}
+.mdl{margin:0 0 12px}.mdl .item{align-items:center}.mdl .item>span:last-child{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.mdl-s{margin-top:8px}.mdl-s .row{flex-direction:column;align-items:stretch;gap:8px}.mdl-s input{width:100%}.mdl-s .btn{width:auto;margin:0 auto}

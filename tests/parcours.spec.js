@@ -1488,3 +1488,60 @@ test('dupliquer un devis ; rappels « À faire » : devis sans réponse, facture
   const db = await page.evaluate(async () => (await SB.from('chantiers').select('adresse,code_postal,commune,territoire').eq('nom', 'Villa Bellevue').single()).data);
   expect(db).toEqual({ adresse: '12 rue des Flamboyants', code_postal: '97300', commune: 'Cayenne', territoire: 'guyane' });
 });
+
+test('mes prestations (étoile) et modèles de devis : garder, mettre à jour le prix, retirer ; enregistrer, reprendre, supprimer un modèle', async ({ page }) => {
+  test.setTimeout(180_000);
+  await inscrire(page, 'ent', 'Entreprise Test Claude');
+  await page.click('#es_tabs [data-es="doc"]');
+  await unLot(page, 'Salle de bain');
+  await page.click('#free');
+  const ligne = page.locator('#lines .line:not(.part)').first();
+  await ligne.locator('[data-n]').fill('Pose faïence murale test');
+  await page.locator('#lines [data-p]').first().fill('45');
+  await page.locator('#lines [data-p]').first().dispatchEvent('change');
+  // ☆ : gardée dans « Mes prestations », lot ⭐ en tête du catalogue
+  await ligne.locator('[data-fav]').click();
+  await expect(page.locator('#lines [data-fav]').first()).toHaveText('★', { timeout: 15_000 });
+  await expect(page.locator('#lots [data-l="Mes prestations"]')).toBeVisible();
+  await expect(page.locator('#lots [data-l]').first()).toHaveAttribute('data-l', 'Mes prestations');
+  await page.click('#lots [data-l="Mes prestations"]');
+  await expect(page.locator('#cat')).toContainText('Pose faïence murale test');
+  await expect(page.locator('#cat')).toContainText(/45,00/);
+  // Recherche : en tête des résultats
+  await page.fill('#q', 'faïence murale test');
+  await expect(page.locator('#cat .item').first()).toContainText('Pose faïence murale test');
+  await page.fill('#q', ''); await page.locator('#q').dispatchEvent('input');
+  // ★ avec un autre prix : prix mis à jour
+  await page.locator('#lines [data-p]').first().fill('50');
+  await page.locator('#lines [data-p]').first().dispatchEvent('change');
+  await page.locator('#lines [data-fav]').first().click();
+  await expect(page.locator('#cat')).toContainText(/50,00/, { timeout: 15_000 });
+  // Modèle de devis
+  await expect(page.locator('#mdl')).toBeVisible();
+  await page.locator('#mdl summary').click();
+  await expect(page.locator('#mdl_l')).toContainText('Aucun modèle');
+  await page.click('#mdl_sv');
+  await expect(page.locator('#mdl_m')).toHaveText('Donnez un nom au modèle.');
+  await page.fill('#mdl_n', 'Salle de bain test');
+  await page.click('#mdl_sv');
+  await expect(page.locator('#mdl_m')).toContainText('enregistré ✓', { timeout: 15_000 });
+  await expect(page.locator('#mdl_l')).toContainText(/Salle de bain test\s*1 lot · 1 ligne · 50,00/);
+  // Même nom : refusé
+  await page.fill('#mdl_n', 'salle de bain TEST'); await page.click('#mdl_sv');
+  await expect(page.locator('#mdl_m')).toHaveText('Un modèle porte déjà ce nom.', { timeout: 15_000 });
+  // Nouveau document vide : « Utiliser » reprend le lot et la ligne
+  await page.click('#nw');
+  await expect(page.locator('#lines .line:not(.part)')).toHaveCount(0);
+  if (!(await page.locator('#mdl_l').isVisible())) await page.locator('#mdl summary').click();
+  await page.click('#mdl [data-mdu]');
+  await expect(page.locator('#lines .line:not(.part) [data-n]').first()).toHaveValue('Pose faïence murale test');
+  await expect(page.locator('#lines .part input').first()).toHaveValue('Salle de bain');
+  await expect(page.locator('#mdl_m')).toContainText('repris');
+  // Supprimer le modèle
+  await page.click('#mdl [data-mdx]');
+  await expect(page.locator('#mdl_l')).toContainText('Aucun modèle', { timeout: 15_000 });
+  // ★ même prix : retirée de mes prestations
+  await page.locator('#lines [data-fav]').first().click();
+  await expect(page.locator('#lines [data-fav]').first()).toHaveText('☆', { timeout: 15_000 });
+  await expect(page.locator('#lots [data-l="Mes prestations"]')).toHaveCount(0);
+});
