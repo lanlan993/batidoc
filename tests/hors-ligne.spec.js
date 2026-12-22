@@ -1150,3 +1150,16 @@ test('application installée revenue après 10 minutes : « Mon accueil » ; apr
   await retour(11 * 60_000);
   await expect(page).toHaveURL(/#accueil$/);
 });
+test('ouverture avec une session, entreprise pas encore chargée : « Mon accueil » en chargement, jamais la présentation', async ({ page }) => {
+  await page.route(/supabase\.co/, r => r.abort());
+  await page.addInitScript(() => localStorage.setItem('sb-mojkugqpxlkkirxkmxcx-auth-token', JSON.stringify({ access_token: 'x', refresh_token: 'y', expires_at: 1, user: { id: 'u', user_metadata: {} } })));
+  await page.goto('/');
+  await expect(page).toHaveURL(/#accueil$/);
+  await expect(page.locator('#acc_pub')).toBeHidden();
+  await expect(page.locator('#acc_moi')).toBeVisible();
+  await expect(page.locator('#am_b')).toContainText('Chargement de votre accueil');
+  // Sans session : la présentation
+  await page.evaluate(() => { localStorage.clear(); S = null; route(); });
+  await expect(page.locator('#acc_pub h1')).toBeVisible();
+  await expect(page.locator('#acc_moi')).toBeHidden();
+});

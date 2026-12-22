@@ -3,7 +3,12 @@
 // « Bien démarrer » (étapes cliquables) est dans ce bandeau, sur l'accueil.
 var amT;
 // Connecté (entreprise) : « Mon accueil » (js/monaccueil.js) à la place de la présentation, qui reste sur #presentation
-function vueAccueil(){var moi=!!S&&!estPart()&&!!E,pr=location.hash=="#presentation";$("acc_moi").hidden=!moi||pr;$("acc_pub").hidden=moi&&!pr;if(moi&&pr)$("acc_band").hidden=true;return moi&&!pr}
+// Avant la fin du chargement (session pas encore relue, entreprise pas encore chargée) : « Mon accueil » en chargement,
+// jamais la présentation (vidéo de l'utilisateur, 22/12/2026 : la présentation s'affichait 2 secondes à l'ouverture).
+var BOOT_FINI=false;
+function sessionGardee(){try{var t=JSON.parse(localStorage.getItem("sb-mojkugqpxlkkirxkmxcx-auth-token")||"null");return(t&&(t.user||(t.currentSession&&t.currentSession.user)))||null}catch(e){return null}}
+function entrepriseAttendue(){if(S)return!estPart()&&ROLE!="retire"&&!(BOOT_FINI&&!E);var u=sessionGardee();return!!u&&((u.user_metadata||{}).type!="particulier")}
+function vueAccueil(){var moi=entrepriseAttendue(),pr=location.hash=="#presentation";if(moi&&!E&&$("am_b")&&!$("am_b").innerHTML)$("am_b").innerHTML='<p class="note am-ld" role="status">Chargement de votre accueil…</p>';$("acc_moi").hidden=!moi||pr;$("acc_pub").hidden=moi&&!pr;if(moi&&pr)$("acc_band").hidden=true;return moi&&!pr}
 function accueilMoi(){vueAccueil();clearTimeout(amT);amT=setTimeout(remplirAccueil,60)}
 function remplirAccueil(){
  var moi=!!S,p=estPart(),md=(moi&&S.user&&S.user.user_metadata)||{};
