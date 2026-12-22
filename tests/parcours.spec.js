@@ -823,6 +823,8 @@ test('signature du devis en ligne : lien, signature du client sans compte, verro
   await cl.click('#sg_go');
   await expect(cl.locator('#sg_c')).toContainText('Ce devis a été signé', { timeout: 15_000 });
   await expect(cl.locator('#sg_c')).toContainText('Marie Cliente');
+  // L'entreprise est prévenue par e-mail (fonction emails-auto appelée par la base ; adresse @example.com : rien n'est vraiment envoyé)
+  await expect.poll(async () => page.evaluate(async () => (await SB.from('signatures_devis').select('notifie_le').eq('document_id', DVI).eq('statut', 'signe').maybeSingle()).data?.notifie_le || ''), { timeout: 30_000 }).not.toBe('');
   // L'entreprise voit la signature, le devis est verrouillé
   await page.click('#dv_x'); await voir('D-2026-001');
   await expect(page.locator('#dv_sig')).toContainText('Devis signé');
@@ -1642,4 +1644,12 @@ test('« Mon entreprise » en sections : encart « À compléter » qui se met �
   await page.reload(); await page.click('#es_tabs [data-es="ent"]');
   await expect(page.locator('#e_mail')).toHaveValue('patron@exemple.fr', { timeout: 15_000 });
   await expect(page.locator('#e_mq')).toBeHidden();
+  // E-mails automatiques : prévenir à la signature (coché au départ), relances automatiques (à cocher)
+  await expect(page.locator('#e_notsig')).toBeChecked();
+  await expect(page.locator('#e_rauto')).not.toBeChecked();
+  await page.check('#e_rauto'); await page.uncheck('#e_notsig');
+  await page.waitForTimeout(1500);
+  await page.reload(); await page.click('#es_tabs [data-es="ent"]');
+  await expect(page.locator('#e_rauto')).toBeChecked({ timeout: 15_000 });
+  await expect(page.locator('#e_notsig')).not.toBeChecked();
 });
