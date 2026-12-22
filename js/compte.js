@@ -47,7 +47,7 @@ async function boot(){
  await chargerAbo(id);BOOT_FINI=true;accueilEtat();
  await docs();$("num").value=nextNum();tot();fillM();accueilEtat();if(typeof equipeRendu=="function")equipeRendu();if(ES=="cha"&&typeof rentabilite=="function")rentabilite();if(location.hash=="#marches"){marches();alertes();dossiers()}if(location.hash=="#dossier")ouvrirDossier()}
 $("c_in").onclick=async function(){var r=await SB.auth.signInWithPassword({email:$("c_mail").value.trim(),password:$("c_pw").value});if(r.error){msg("E-mail ou mot de passe incorrect.");return}msg("");location.hash=((r.data.user&&r.data.user.user_metadata)||{}).type=="particulier"?"#annonces":"#accueil"};
-var CGU_VERSION="2026-12-19";
+var CGU_VERSION="2026-12-22";
 $("c_up").onclick=async function(){var nm=$("c_nom").value.trim();if(!nm){msg(WHO=="p"||INV?"Indiquez votre nom.":"Indiquez le nom de votre entreprise.");return}
  if(!$("c_cgu").checked){msg("Cochez la case pour accepter les conditions d’utilisation et la politique de confidentialité.");return}
  var r=await SB.auth.signUp({email:$("c_mail").value.trim(),password:$("c_pw").value,options:{emailRedirectTo:location.origin+location.pathname,data:INV?{nom:nm,invite:true,cgu:CGU_VERSION}:WHO=="p"?{type:"particulier",nom:nm,cgu:CGU_VERSION}:{cgu:CGU_VERSION,nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}});

@@ -11,6 +11,9 @@
 //    entreprises.alertes_email) ; un seul e-mail récapitulatif par entreprise.
 //  - { type: "interet", marche_id, entreprise_id } : trigger de marches_interets : prévient l'auteur de l'annonce
 //    (une seule fois : marches_interets.notifie_le) ; les coordonnées restent dans Kazdom (« Mes annonces »).
+//  - { type: "message", id } : trigger de messages_annonces : prévient l'autre personne de la conversation, au plus
+//    un e-mail par heure et par conversation (marches_interets.notif_auteur_le / notif_entreprise_le). Devis envoyé :
+//    lien de signature dans l'e-mail. Le particulier n'est jamais nommé auprès de l'entreprise (« Particulier »).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
 
@@ -191,6 +194,47 @@ async function interet(marche: string, ent: string) {
   return { ok: !err };
 }
 
+async function message(id: string) {
+  const g = await admin.from("messages_annonces").select("id,marche_id,entreprise_id,de,texte,devis_code,devis_numero,devis_ttc").eq("id", id).maybeSingle();
+  if (!g.data) return { ok: true, rien: true };
+  const x = g.data as any, cote = x.de === "entreprise" ? "auteur" : "entreprise";
+  const [i, m, e] = await Promise.all([
+    admin.from("marches_interets").select("notif_auteur_le,notif_entreprise_le").eq("marche_id", x.marche_id).eq("entreprise_id", x.entreprise_id).maybeSingle(),
+    admin.from("marches").select("titre,publie_par,entreprise_id").eq("id", x.marche_id).maybeSingle(),
+    admin.from("entreprises").select("nom,email").eq("id", x.entreprise_id).maybeSingle(),
+  ]);
+  if (!i.data || !m.data || !e.data) return { ok: true, rien: true };
+  const der = (i.data as any)["notif_" + cote + "_le"];
+  if (der && Date.parse(der) > Date.now() - 3600e3 && !x.devis_code) return { ok: true, rien: true, attente: true };
+  let a = "";
+  if (cote === "auteur") {
+    if (!m.data.publie_par) return { ok: true, rien: true };
+    const u = await admin.auth.admin.getUserById(m.data.publie_par); a = u.data.user?.email ?? "";
+    if (!RX.test(a)) a = "";
+  } else a = await adresseEntreprise(x.entreprise_id, e.data.email);
+  await admin.from("marches_interets").update({ ["notif_" + cote + "_le"]: new Date().toISOString() }).eq("marche_id", x.marche_id).eq("entreprise_id", x.entreprise_id);
+  if (!a) return { ok: true, rien: true };
+  let qui = "l’auteur de l’annonce";
+  if (cote === "auteur") qui = nomPropre(e.data.nom) || "Une entreprise";
+  else if (m.data.entreprise_id) { const ea = await admin.from("entreprises").select("nom").eq("id", m.data.entreprise_id).maybeSingle(); qui = nomPropre(ea.data?.nom) || qui; }
+  const lien = cote === "auteur" ? "https://kazdom.fr/#annonces" : "https://kazdom.fr/#marches";
+  const titre = nomPropre(m.data.titre);
+  let sujet: string, texte: string;
+  if (x.devis_code) {
+    sujet = "📄 Devis de " + qui + " pour « " + titre + " »";
+    texte = "Bonjour,\n\n" + qui + " vous a envoyé le devis n° " + x.devis_numero + " (" + eur(x.devis_ttc) + " TTC) pour votre annonce « " + m.data.titre + " ».\n\nLire et signer le devis en ligne : https://kazdom.fr/?signer=" + x.devis_code +
+      "\n\nVous pouvez aussi lui répondre dans la conversation : " + lien + "\n\nL’équipe Kazdom";
+  } else {
+    sujet = "💬 Nouveau message " + (cote === "auteur" ? "de " + qui : "au sujet de « " + titre + " »");
+    const extrait = String(x.texte ?? "").slice(0, 400);
+    texte = "Bonjour,\n\nVous avez un nouveau message " + (cote === "auteur" ? "de " + qui + " " : "") + "au sujet de l’annonce « " + m.data.titre + " » :\n\n« " + extrait + (String(x.texte ?? "").length > 400 ? "…" : "") + " »\n\nRépondre dans Kazdom : " + lien + "\n\nL’équipe Kazdom";
+  }
+  const err = await envoyer({ nom: "Kazdom", to: a, sujet, texte, pied: "Vous recevez cet e-mail car une conversation est ouverte sur Kazdom. Les e-mails sont envoyés au plus une fois par heure et par conversation." });
+  // Historique seulement quand le destinataire est l'entreprise (jamais l'adresse d'un particulier dans l'historique d'une entreprise)
+  if (cote === "entreprise") await noter(x.entreprise_id, null, a, sujet, "notification", err);
+  return { ok: !err };
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ erreur: "methode" }, 405);
   try {
@@ -200,6 +244,7 @@ Deno.serve(async (req) => {
     if (b.type === "signature" && b.id) return json(await signature(String(b.id)));
     if (b.type === "relances") return json(await relances());
     if (b.type === "alertes") return json(await alertesMarches());
+    if (b.type === "message" && b.id) return json(await message(String(b.id)));
     if (b.type === "interet" && b.marche_id && b.entreprise_id) return json(await interet(String(b.marche_id), String(b.entreprise_id)));
     return json({ erreur: "type" }, 400);
   } catch (e) { console.error(e); return json({ erreur: "serveur" }, 500); }

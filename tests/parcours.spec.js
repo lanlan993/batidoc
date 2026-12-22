@@ -211,6 +211,70 @@ test('annonce privée : un particulier publie, une entreprise est intéressée',
   await expect(P.locator('#an_l')).toContainText('Aucune annonce');
 });
 
+test('messagerie : l’entreprise et le particulier discutent, devis envoyé dans la conversation', async ({ browser }) => {
+  const P = await (await browser.newContext()).newPage();
+  const E = await (await browser.newContext()).newPage();
+  const titre = 'Test Kazdom ' + Date.now() + ' : salle de bain';
+  await inscrire(P, 'part', 'Marie Test');
+  await P.fill('#an_ti', titre); await P.fill('#an_co', 'Schoelcher');
+  await P.fill('#an_d', 'Annonce de test automatique.'); await P.click('#an_ok');
+  await expect(P.locator('#an_m')).toContainText('Annonce publiée');
+
+  await inscrire(E, 'ent', 'Entreprise Test Chat');
+  // Un devis prêt à envoyer
+  await choisirCli(E, 'Client Chat'); await unLot(E); await E.click('#free'); await E.fill('[data-p="1"]', '500');
+  await E.click('#sv'); await expect(E.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
+  await E.goto('/#marches'); await E.click('#m_tabs [data-ty="prive"]');
+  const annonce = E.locator('#m_l .item', { hasText: titre });
+  await expect(annonce.locator('[data-cvm]')).toHaveCount(0);
+  await annonce.locator('[data-i]').click();
+  await E.fill('#if_t', '0596 00 00 00'); await E.fill('#if_m', 'Disponible lundi.');
+  await E.locator('[data-is]').click();
+  await annonce.locator('[data-cvm]').click();
+  await expect(E.locator('#cv')).toBeVisible();
+  await expect(E.locator('#cv_t')).toHaveText('Particulier');
+  await expect(E.locator('#cv_m')).toContainText('Disponible lundi.');
+  await E.fill('#cv_s', 'Bonjour, je peux passer voir la salle de bain mardi ?');
+  await E.click('#cv_go');
+  await expect(E.locator('#cv_m .cv-bu.moi').last()).toContainText('mardi');
+  // L'auteur est prévenu par e-mail (une fois par heure au plus)
+  await expect.poll(() => E.evaluate(async () => (await SB.from('marches_interets').select('notif_auteur_le').eq('entreprise_id', window.E.id)).data?.[0]?.notif_auteur_le || null), { timeout: 30_000 }).not.toBeNull();
+  // Envoi du devis : lien de signature créé puis posté dans la conversation
+  await E.click('[data-cva="devis"]');
+  await E.locator('[data-cvd]').first().click();
+  await expect(E.locator('#cv')).toBeVisible({ timeout: 30_000 });
+  await expect(E.locator('#cv_m .cv-bu.dv')).toContainText('Devis n° D-');
+  await expect(E.locator('#cv_m .cv-bu.dv')).toContainText('542,50 € TTC');
+  await E.click('[data-cva="x"]');
+  await expect(E.locator('#cv_c')).toBeVisible();
+  await expect(E.locator('#cv_l')).toContainText('Particulier');
+
+  // Le particulier voit le nouveau message, répond et peut ouvrir le devis à signer
+  await P.reload();
+  await expect(P.locator('#cv_an')).toContainText('nouveaux messages', { timeout: 20_000 });
+  const bt = P.locator('#an_l .int [data-cvm]');
+  await expect(bt.locator('.bdg')).toHaveText('2');
+  await bt.click();
+  await expect(P.locator('#cv_t')).toHaveText('Entreprise Test Chat');
+  await expect(P.locator('#cv_m')).toContainText('mardi');
+  const lien = P.locator('#cv_m .cv-bu.dv a');
+  await expect(lien).toHaveText('Lire et signer le devis');
+  await expect(lien).toHaveAttribute('href', /^\?signer=[0-9a-f]{36}$/);
+  await P.fill('#cv_s', 'Oui, mardi 9 h.'); await P.click('#cv_go');
+  await expect(P.locator('#cv_m .cv-bu.moi').last()).toContainText('mardi 9 h');
+  await expect(bt.locator('.bdg')).toHaveCount(0);
+  // L'auteur ferme la conversation : l'entreprise ne peut plus écrire
+  await P.click('[data-cva="fermer"]');
+  await expect(P.locator('#cv_f')).toContainText('Conversation fermée');
+  const r = await E.evaluate(async (m) => { const c = (await SB.rpc('mes_conversations')).data[0]; return (await SB.rpc('envoyer_message', { p_marche: c.marche_id, p_entreprise: c.entreprise_id, p_texte: 'encore ?', p_code: null })).error?.message || ''; });
+  expect(r).toContain('conversation_fermee');
+  await P.click('[data-cva="x"]');
+  await P.locator('#an_l [data-rm]').click();
+  await expect(P.locator('#an_l')).toContainText('Aucune annonce');
+  // Annonce supprimée : la conversation et ses messages aussi
+  await expect.poll(() => E.evaluate(async () => ((await SB.rpc('mes_conversations')).data || []).length)).toBe(0);
+});
+
 test('abonnement : l’essai propose les 3 formules et le paiement répond', async ({ page }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   // « Mon espace » rangé en onglets : une seule rubrique à la fois
