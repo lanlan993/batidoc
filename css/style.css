@@ -778,3 +778,24 @@ button.lk{background:none;border:0;padding:4px;color:var(--ac);text-decoration:u
   .plan ul{font-size:15px}
   #acc_app{max-width:1060px}
 }
+
+/* Accueil sur téléphone plus compact (22/12/2026, photos de l'utilisateur : « très gros, ça prend de la place ») :
+   numéro ou icône à côté du titre, cartes moins hautes, tarifs resserrés */
+@media (max-width:899px){
+  .hs{padding-top:40px}
+  .hs .feat{padding-bottom:40px;gap:12px}
+  .feat.steps>div,.feat.who>div{display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:6px;align-items:center;padding:16px 18px;border-radius:18px}
+  .feat.steps>div>:not(.num):not(.ic):not(h3),.feat.who>div>:not(.ic):not(h3){grid-column:1/-1}
+  .steps .num{width:34px;height:34px;font-size:16px;margin:0}
+  .who .ic{width:42px;height:42px;font-size:22px;margin:0}
+  .feat.steps h3,.feat.who h3{margin:0;font-size:17px;line-height:1.25}
+  .feat.steps p,.feat.who p{font-size:14.5px;line-height:1.5}
+  .feat.who p[style]{margin-top:6px!important}
+  .plans{gap:12px;padding-bottom:36px}
+  .plan{padding:16px 18px;border-radius:18px}
+  .plan h3{font-size:18px}
+  .pr{font-size:28px;margin:4px 0 8px;text-align:center}
+  .plan li{margin:2px 0}
+  .plan ul{margin-bottom:12px;font-size:14px}
+  .plan .btn{padding-top:10px;padding-bottom:10px}
+}
