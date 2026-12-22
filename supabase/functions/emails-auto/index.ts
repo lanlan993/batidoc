@@ -195,7 +195,7 @@ async function interet(marche: string, ent: string) {
 }
 
 async function message(id: string) {
-  const g = await admin.from("messages_annonces").select("id,marche_id,entreprise_id,de,texte,devis_code,devis_numero,devis_ttc").eq("id", id).maybeSingle();
+  const g = await admin.from("messages_annonces").select("id,marche_id,entreprise_id,de,texte,devis_code,devis_numero,devis_ttc,facture_numero,facture_net,iban").eq("id", id).maybeSingle();
   if (!g.data) return { ok: true, rien: true };
   const x = g.data as any, cote = x.de === "entreprise" ? "auteur" : "entreprise";
   const [i, m, e] = await Promise.all([
@@ -205,7 +205,7 @@ async function message(id: string) {
   ]);
   if (!i.data || !m.data || !e.data) return { ok: true, rien: true };
   const der = (i.data as any)["notif_" + cote + "_le"];
-  if (der && Date.parse(der) > Date.now() - 3600e3 && !x.devis_code) return { ok: true, rien: true, attente: true };
+  if (der && Date.parse(der) > Date.now() - 3600e3 && !x.devis_code && !x.facture_numero) return { ok: true, rien: true, attente: true };
   let a = "";
   if (cote === "auteur") {
     if (!m.data.publie_par) return { ok: true, rien: true };
@@ -220,7 +220,12 @@ async function message(id: string) {
   const lien = cote === "auteur" ? "https://kazdom.fr/#annonces" : "https://kazdom.fr/#marches";
   const titre = nomPropre(m.data.titre);
   let sujet: string, texte: string;
-  if (x.devis_code) {
+  if (x.facture_numero) {
+    sujet = "🧾 Facture de " + qui + " pour « " + titre + " »";
+    texte = "Bonjour,\n\n" + qui + " vous a envoyé la facture n° " + x.facture_numero + " (net à payer : " + eur(x.facture_net) + ") pour votre annonce « " + m.data.titre + " ».\n\n" +
+      (x.iban ? "Ses coordonnées pour payer par virement sont dans la conversation." : "Demandez-lui ses coordonnées de paiement dans la conversation.") +
+      "\n\nVoir la facture : " + lien + "\n\nL’équipe Kazdom";
+  } else if (x.devis_code) {
     sujet = "📄 Devis de " + qui + " pour « " + titre + " »";
     texte = "Bonjour,\n\n" + qui + " vous a envoyé le devis n° " + x.devis_numero + " (" + eur(x.devis_ttc) + " TTC) pour votre annonce « " + m.data.titre + " ».\n\nLire et signer le devis en ligne : https://kazdom.fr/?signer=" + x.devis_code +
       "\n\nVous pouvez aussi lui répondre dans la conversation : " + lien + "\n\nL’équipe Kazdom";

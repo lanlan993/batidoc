@@ -173,3 +173,8 @@ function majEntMq(){var b=$("e_mq");if(!b)return;var m=[["e_siret","SIRET"],["e_
 document.addEventListener("input",function(e){if(e.target.closest&&e.target.closest(".ent"))majEntMq()});
 (function(){var o=new MutationObserver(function(){if(!document.querySelector('.ent').classList.contains("es-off"))majEntMq()});var c=document.querySelector(".ent");if(c)o.observe(c,{attributes:true,attributeFilter:["class"]})})();
 setTimeout(majEntMq,0);
+// IBAN et BIC de « Mon entreprise » : message si la saisie n'est pas valable (elle n'est alors pas enregistrée)
+(function(){function majRib(){var m=$("e_iban_m");if(!m)return;var i=$("e_iban").value,b=$("e_bic").value,t=[];
+ if(ibanNorm(i)&&!ibanOk(i))t.push("IBAN incomplet ou erroné : vérifiez-le (il n’est pas enregistré tant qu’il n’est pas valable).");
+ if(ibanNorm(b)&&!bicOk(b))t.push("BIC erroné : 8 ou 11 lettres et chiffres.");m.textContent=t.join(" ");m.classList.toggle("err",!!t.length)}
+ ["e_iban","e_bic"].forEach(function(k){var x=$(k);if(x){x.addEventListener("input",majRib);x.addEventListener("blur",function(){if(k=="e_iban"&&ibanOk(x.value))x.value=ibanJoli(x.value);majRib()})}})})();

@@ -1,5 +1,5 @@
 // Kazdom — outils communs et éditeur de devis et factures (fonctionne aussi sans connexion)
-var CLIV=false,LOT=(function(){try{return localStorage.getItem("bd_lot")||"Gros œuvre"}catch(x){return"Gros œuvre"}})(),cur="Tous",L=[],CUR=null,P=["nom","siret","adr","tel","mail","ass","forme","rcs","tvai","zone","dech"],DATEDOC=null,MQ=[],SIGN=null,LOGO="";
+var CLIV=false,LOT=(function(){try{return localStorage.getItem("bd_lot")||"Gros œuvre"}catch(x){return"Gros œuvre"}})(),cur="Tous",L=[],CUR=null,P=["nom","siret","adr","tel","mail","ass","forme","rcs","tvai","zone","dech","iban","bic"],DATEDOC=null,MQ=[],SIGN=null,LOGO="";
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function eur(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}
@@ -90,7 +90,7 @@ var d0=DATEDOC?new Date(DATEDOC):new Date(),dl=+$("delai").value||0,terr=["marti
 var pay=dl?"à "+dl+" jours, soit au plus tard le "+plusJours(d0,dl).toLocaleDateString("fr-FR"):"à réception de la facture";
 var tva0=terr=="guyane"?"TVA non applicable, article 294 du Code général des impôts.":terr=="saint_martin"?"TVA non applicable à Saint-Martin.":"TVA non applicable.";
 var al=autoliq(),m=[],sd=$("csiren").value.replace(/\D/g,""),siren=sd.length==14?sd.slice(0,9):sd.length==9?sd:"",NAT={services:"prestation de services",biens:"livraison de biens",mixte:"livraison de biens et prestation de services"};if(f||av)m.push("Nature de l’opération : "+NAT[$("nat").value]+".");if(f&&!al&&k.t>0&&$("e_tvad").checked)m.push("Option pour le paiement de la taxe d’après les débits.");if(al)m.push("Autoliquidation : TVA due par le preneur assujetti (article 283-2 nonies du Code général des impôts).");else if(k.t==0)m.push(tva0);
-if(f){m.push("Date d’exécution des travaux : "+(v("trav")||"—")+".");m.push("Paiement "+pay+". Pas d’escompte pour paiement anticipé.");
+if(f){m.push("Date d’exécution des travaux : "+(v("trav")||"—")+".");m.push("Paiement "+pay+". Pas d’escompte pour paiement anticipé.");if(ibanOk(e("iban")))m.push("Règlement par virement : IBAN "+esc(ibanJoli(e("iban")))+(bicOk(e("bic"))?" · BIC "+esc(ibanNorm(e("bic"))):"")+".");
  m.push("En cas de retard de paiement, des pénalités au taux de trois fois le taux d’intérêt légal sont dues sans qu’un rappel soit nécessaire, ainsi que, pour les clients professionnels, une indemnité forfaitaire de 40 € pour frais de recouvrement (articles L441-10 et D441-5 du Code de commerce).")}
 else if(av){m.push("Montant à déduire de la facture n° "+esc(o.origNum||"—")+" ou à rembourser au client.");m.push("Les autres conditions de la facture n° "+esc(o.origNum||"—")+" restent inchangées.")}
 else{m.push(avn?"Avenant valable "+(+$("val").value||30)+" jours. Les autres conditions du devis n° "+esc(cu.avNum||"—")+" restent inchangées.":"Devis gratuit, valable "+(+$("val").value||30)+" jours.");if(v("trav"))m.push("Travaux : "+v("trav")+".");
@@ -176,3 +176,9 @@ function refAvoir(o,k){var dF=function(d){return d?' du '+new Date(String(d).sli
 async function avoirsPrecedents(fid,sauf,avant){var q=await SB.from("documents").select("id,numero,total_ht,total_ttc").eq("facture_origine",fid).eq("type","avoir").neq("statut","brouillon");
  var l=(q.data||[]).filter(function(x){return x.id!=sauf&&!/^BR-/.test(x.numero||"")&&(!avant||String(x.numero)<String(avant))});
  return{ht:l.reduce(function(a,x){return rd(a+(+x.total_ht||0))},0),ttc:l.reduce(function(a,x){return rd(a+(+x.total_ttc||0))},0)}}
+
+// Coordonnées bancaires (22/12/2026) : IBAN et BIC normalisés (majuscules, sans espaces), IBAN vérifié par la clé (modulo 97)
+function ibanNorm(x){return String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
+function ibanOk(x){x=ibanNorm(x);if(!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(x))return false;var r=0,t=(x.slice(4)+x.slice(0,4)).replace(/[A-Z]/g,function(c){return c.charCodeAt(0)-55});for(var i=0;i<t.length;i++)r=(r*10+ +t[i])%97;return r==1}
+function bicOk(x){return /^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(ibanNorm(x))}
+function ibanJoli(x){return ibanNorm(x).replace(/(.{4})/g,"$1 ").trim()}

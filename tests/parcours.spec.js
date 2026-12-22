@@ -263,6 +263,45 @@ test('messagerie : l’entreprise et le particulier discutent, devis envoyé dan
   await P.fill('#cv_s', 'Oui, mardi 9 h.'); await P.click('#cv_go');
   await expect(P.locator('#cv_m .cv-bu.moi').last()).toContainText('mardi 9 h');
   await expect(bt.locator('.bdg')).toHaveCount(0);
+  // Devis accepté → facture émise → envoyée dans la conversation avec l'IBAN de l'entreprise
+  await P.click('[data-cva="x"]');
+  await E.goto('/#espace'); await E.click('#es_tabs [data-es="ent"]');
+  await E.fill('#e_iban', 'FR76 3000 6000 0112 3456 7890 188');
+  await expect(E.locator('#e_iban_m')).toContainText('IBAN incomplet ou erroné');
+  await E.fill('#e_iban', 'fr76 3000 6000 0112 3456 7890 189'); await E.fill('#e_bic', 'bnpafrpp');
+  await expect(E.locator('#e_iban_m')).toHaveText('');
+  await expect.poll(() => E.evaluate(async () => (await SB.from('entreprises').select('iban,bic').eq('id', window.E.id).single()).data), { timeout: 15_000 }).toEqual({ iban: 'FR7630006000011234567890189', bic: 'BNPAFRPP' });
+  await E.reload(); await expect(E.locator('#v-espace')).toBeVisible();
+  await (await trouver(E, 'D-2026-001')).locator('[data-o]').click();
+  await accepter(E, true);
+  await expect(E.locator('#dv_s')).toContainText('Règlement par virement : IBAN FR76 3000 6000 0112 3456 7890 189 · BIC BNPAFRPP');
+  await E.click('#dv_em'); await expect(E.locator('#dv_em')).toContainText('Confirmer'); await E.click('#dv_em');
+  await expect(E.locator('#dv_t')).toHaveText(/^Facture F-2026-001/, { timeout: 15_000 });
+  await E.goto('/#marches');
+  await E.locator('#cv_l [data-cvo]').first().click();
+  await E.click('[data-cva="fact"]');
+  await E.locator('[data-cvf]').first().click();
+  await expect(E.locator('#cv')).toBeVisible({ timeout: 30_000 });
+  const carteE = E.locator('#cv_m .cv-bu.fa');
+  await expect(carteE).toContainText('Facture n° F-2026-001');
+  await expect(carteE).toContainText('542,50');
+  await E.click('[data-cva="x"]');
+  // Le particulier voit la facture, l'IBAN, peut l'ouvrir ; une fois le paiement noté par l'entreprise : « Payée »
+  await P.reload();
+  await P.locator('#an_l .int [data-cvm]').click();
+  const carte = P.locator('#cv_m .cv-bu.fa');
+  await expect(carte).toContainText('⏳ À payer');
+  await expect(carte).toContainText('FR76 3000 6000 0112 3456 7890 189');
+  await expect(carte).toContainText('BIC : BNPAFRPP');
+  await expect(carte).toContainText('Libellé du virement : « Facture F-2026-001 »');
+  await carte.locator('[data-cva="vfa"]').click();
+  await expect(P.locator('#cv_fv iframe')).toBeVisible();
+  await expect(P.frameLocator('#cv_fv iframe').locator('body')).toContainText('F-2026-001');
+  await P.click('#cv_fvx');
+  await E.evaluate(async () => { const f = (await SB.from('documents').select('id,total_ttc').eq('numero', 'F-2026-001').eq('entreprise_id', window.E.id).single()).data;
+    const r = await SB.from('paiements').insert({ document_id: f.id, entreprise_id: window.E.id, montant: f.total_ttc, date_paiement: new Date().toISOString().slice(0, 10), mode: 'virement' }); if (r.error) throw r.error; });
+  await expect(carte).toContainText('✅ Payée', { timeout: 20_000 });
+  await expect(carte.locator('[data-cvrib]')).toBeHidden();
   // L'auteur ferme la conversation : l'entreprise ne peut plus écrire
   await P.click('[data-cva="fermer"]');
   await expect(P.locator('#cv_f')).toContainText('Conversation fermée');

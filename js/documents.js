@@ -1,5 +1,5 @@
 // Kazdom — devis et factures enregistrés en ligne, émission des factures
-save=function(){if(!E)return;clearTimeout(T);T=setTimeout(function(){var o={};P.forEach(function(p){o[COL[p]]=$("e_"+p).value});o.tva_debits=$("e_tvad").checked;o.notif_signature=$("e_notsig").checked;o.relances_auto=$("e_rauto").checked;E.relances_auto=o.relances_auto;if(EF)o.forme_juridique=EF;SB.from("entreprises").update(o).eq("id",E.id).then(function(){})},800)};
+save=function(){if(!E)return;clearTimeout(T);T=setTimeout(function(){var o={};P.forEach(function(p){o[COL[p]]=$("e_"+p).value});o.tva_debits=$("e_tvad").checked;o.notif_signature=$("e_notsig").checked;o.relances_auto=$("e_rauto").checked;E.relances_auto=o.relances_auto;if(EF)o.forme_juridique=EF;o.iban=ibanNorm(o.iban)||null;o.bic=ibanNorm(o.bic)||null;if(o.iban&&!ibanOk(o.iban))delete o.iban;if(o.bic&&!bicOk(o.bic))delete o.bic;Object.assign(E,o);SB.from("entreprises").update(o).eq("id",E.id).then(function(){})},800)};
 // Numérotation sans trou (règles dans la base) : devis numérotés à l'enregistrement,
 // factures et avoirs numérotés seulement à l'émission (brouillon = numéro interne BR-…, jamais affiché).
 nextNum=function(){return""};
