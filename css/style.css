@@ -741,3 +741,11 @@ button.lk{background:none;border:0;padding:4px;color:var(--ac);text-decoration:u
 .ce .chk input{width:24px!important;height:24px;min-height:0;flex:0 0 24px;margin:0}
 .ce .row{margin-top:10px}
 .ce .err:empty{display:none}
+/* « Mon entreprise » en sections (22/12/2026) */
+.ent .ent-i{text-align:center;margin-top:-4px}
+.ent-s{border:1px solid var(--bd);border-radius:18px;padding:14px 14px 10px;margin:14px 0 0;background:var(--soft)}
+.ent-s h3{margin:0 0 4px;font-family:Fraunces,Georgia,serif;font-size:17px;text-align:left}
+.ent-s label{margin-top:10px}
+.ent-s .note{margin:6px 0 2px}
+.ent-s .logo-c{margin-top:12px;padding-top:10px;border-top:1px dashed var(--bd)}
+.ent-mq{border:1px solid var(--tc,#c2593a);border-radius:14px;padding:10px 12px;margin:10px 0 0;font-size:14px;line-height:1.45}

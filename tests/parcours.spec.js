@@ -1626,3 +1626,20 @@ test('mes prestations (étoile) et modèles de devis : garder, mettre à jour le
   await expect(page.locator('#lines [data-fav]').first()).toHaveText('☆', { timeout: 15_000 });
   await expect(page.locator('#lots [data-l="Mes prestations"]')).toHaveCount(0);
 });
+
+test('« Mon entreprise » en sections : encart « À compléter » qui se met à jour', async ({ page }) => {
+  await inscrire(page, 'ent', 'Sections Entreprise');
+  await page.click('#es_tabs [data-es="ent"]');
+  for (const t of ['Identité', 'Coordonnées', 'Assurance décennale', 'TVA', 'Déchets de chantier']) await expect(page.locator('.ent-s h3', { hasText: t })).toBeVisible();
+  await expect(page.locator('#e_mq')).toContainText('e-mail');
+  await expect(page.locator('#e_mq')).toContainText('téléphone');
+  await page.fill('#e_mail', 'patron@exemple.fr');
+  await expect(page.locator('#e_mq')).not.toContainText('e-mail');
+  for (const [id, v] of [['#e_siret', '12345678900011'], ['#e_forme', 'SARL'], ['#e_rcs', 'RCS Fort-de-France'], ['#e_adr', '1 rue A'], ['#e_tel', '0696000000'], ['#e_ass', 'Assureur'], ['#e_zone', 'Martinique']]) await page.fill(id, v);
+  await expect(page.locator('#e_mq')).toBeHidden();
+  // Enregistré automatiquement : relu après rechargement
+  await page.waitForTimeout(1500);
+  await page.reload(); await page.click('#es_tabs [data-es="ent"]');
+  await expect(page.locator('#e_mail')).toHaveValue('patron@exemple.fr', { timeout: 15_000 });
+  await expect(page.locator('#e_mq')).toBeHidden();
+});

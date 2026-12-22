@@ -167,3 +167,9 @@ $("cha_nf").addEventListener("change", function (e) { e.stopPropagation() });
 (function () { var m = majDetails; majDetails = function (f) { m(f); try { rendreCh() } catch (x) {} } })();
 try { rendreCh() } catch (x) {}
 (function () { var d0 = docs; docs = async function () { var r = await d0.apply(this, arguments); try { CHSIG = ""; rendreCh() } catch (x) {} return r } })();
+// « Mon entreprise » rangé en sections (22/12/2026, demande de l'utilisateur) : encart « À compléter » en haut
+function majEntMq(){var b=$("e_mq");if(!b)return;var m=[["e_siret","SIRET"],["e_forme","forme juridique et capital"],["e_rcs","RCS ou Répertoire des métiers"],["e_adr","adresse"],["e_tel","téléphone"],["e_mail","e-mail"],["e_ass","assurance décennale"],["e_zone","zone couverte"]].filter(function(x){return!$(x[0]).value.trim()}).map(function(x){return x[1]});
+ b.hidden=!m.length||!S||(typeof ROLE!="undefined"&&ROLE=="membre");b.innerHTML=m.length?"<b>À compléter :</b> "+esc(m.join(", "))+".":""}
+document.addEventListener("input",function(e){if(e.target.closest&&e.target.closest(".ent"))majEntMq()});
+(function(){var o=new MutationObserver(function(){if(!document.querySelector('.ent').classList.contains("es-off"))majEntMq()});var c=document.querySelector(".ent");if(c)o.observe(c,{attributes:true,attributeFilter:["class"]})})();
+setTimeout(majEntMq,0);

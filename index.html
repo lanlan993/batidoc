@@ -27,7 +27,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261222M30">
+<link rel="stylesheet" href="css/style.css?v=20261222M31">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Kaz<i>dom</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -150,12 +150,25 @@
 <section id="v-dossier" hidden><main><p><a href="#marches">← Retour aux marchés</a></p><div id="d_c"></div></main></section>
 <section id="v-espace" hidden><main><div class="card" id="sans_ent" hidden><h2>Accès retiré</h2><p>Vous ne faites plus partie d’une équipe d’entreprise sur Kazdom : vous n’avez plus accès à ses devis, factures et marchés.</p><p class="note">Si votre patron vous invite à nouveau, ouvrez simplement son nouveau lien.</p></div><nav class="es-tabs noprint" id="es_tabs" role="tablist" aria-label="Rubriques de mon espace"><button type="button" class="est on" data-es="doc" role="tab" aria-label="Nouveau document" title="Nouveau document"><span class="est-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg></span><span class="est-l">Nouveau</span></button><button type="button" class="est" data-es="docs" role="tab" aria-label="Mes documents" title="Mes documents"><span class="est-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="est-l">Documents</span></button><button type="button" class="est" data-es="cha" role="tab" aria-label="Synthèse des opérations" title="Synthèse des opérations"><span class="est-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M6 17v-6M11 17V6M16 17v-9M21 17v-3" /></svg></span><span class="est-l">Synthèse</span></button><button type="button" class="est" data-es="ent" role="tab" aria-label="Mon entreprise" title="Mon entreprise"><span class="est-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M2 21h20M8 8h3M8 12h3M8 16h3"/></svg></span><span class="est-l">Entreprise</span></button><button type="button" class="est" data-es="abo" role="tab" aria-label="Abonnement" title="Abonnement"><span class="est-i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><span class="est-l">Abonnement</span></button></nav><div class="card noprint" id="ed" data-es="edit"><div class="dv-h"><h2 id="ed_t">Modifier</h2><div class="row"><button class="btn o sm" id="ed_x" type="button">← Terminer</button></div></div><p class="note" style="margin:0">Faites vos changements ici, puis touchez « Enregistrer ce document » en bas.</p></div><div class="card noprint" id="abo" data-es="abo" hidden></div>
 <div class="card noprint demo-b" id="demo_b" hidden><p class="eye">Démonstration</p><h2>Essayez un devis, sans compte</h2><p>Voici un exemple de devis déjà rempli. Changez le client, ajoutez des prestations du catalogue, modifiez les quantités, puis touchez la bulle pour voir le document. Rien n’est enregistré.</p><div class="row"><a class="btn sm" href="#inscription">Créer mon compte gratuit</a><a class="btn o sm" href="#accueil">Quitter la démonstration</a></div></div>
-<div class="card noprint" data-es="ent"><h2>Mon entreprise</h2>
-<div class="row"><div><label>Nom de l’entreprise</label><input id="e_nom" placeholder="SARL Martin Bâtiment"><div id="e_sug" class="sug"></div></div><div><label>SIRET</label><input id="e_siret" inputmode="numeric"></div></div>
-<div class="logo-c"><label for="e_logo_f">Logo de l’entreprise (facultatif)</label><div class="logo-r"><img id="e_logo_v" alt="Votre logo" hidden><span class="note" id="e_logo_n">Aucun logo</span></div><input type="file" id="e_logo_f" accept="image/png,image/jpeg" hidden><div class="row"><button class="btn o sm" type="button" id="e_logo_b">Choisir un logo</button><button class="btn o sm" type="button" id="e_logo_x" hidden>Retirer le logo</button></div><p class="note" id="e_logo_m">PNG ou JPG. Il est réduit automatiquement et apparaît en haut de vos devis et factures.</p></div>
-<div class="row"><div><label>Adresse</label><input id="e_adr"></div><div><label>Téléphone</label><input id="e_tel" type="tel"></div><div><label>E-mail</label><input id="e_mail" type="email"></div></div>
-<div class="row"><div><label for="e_forme">Forme juridique et capital</label><input id="e_forme" placeholder="SARL au capital de 5 000 €"></div><div><label for="e_rcs">RCS ou Répertoire des métiers</label><input id="e_rcs" placeholder="RCS Fort-de-France 123 456 789"></div></div><label for="e_tvai">N° de TVA intracommunautaire (si vous en avez un)</label><input id="e_tvai" placeholder="FR12 123456789"><div class="row"><div><label for="e_ass">Assurance décennale : assureur, ses coordonnées et n° de contrat</label><input id="e_ass" placeholder="Assureur X, 97200 Fort-de-France, contrat n° 123"></div><div><label for="e_zone">Zone couverte par cette assurance</label><input id="e_zone" placeholder="Martinique"></div></div><label class="cgu"><input type="checkbox" id="e_tvad"> <span>J’ai opté pour le paiement de la TVA d’après les débits (sinon, sur les encaissements : cas le plus courant pour les travaux)</span></label><label for="e_dech">Point de collecte habituel de vos déchets de chantier (nom, adresse, type d’installation)</label><input id="e_dech" placeholder="Ex. : Déchetterie professionnelle X, zone de Y, 97200 Fort-de-France">
-<p class="note">Enregistré automatiquement. Ces informations apparaissent sur vos devis et factures.</p></div>
+<div class="card noprint ent" data-es="ent"><h2>Mon entreprise</h2>
+<p class="note ent-i">Ces informations apparaissent sur vos devis et factures. Tout est enregistré automatiquement.</p><div class="ent-mq" id="e_mq" role="status" hidden></div>
+<section class="ent-s"><h3>🏢 Identité</h3>
+<label for="e_nom">Nom de l’entreprise</label><input id="e_nom" placeholder="Ex. : SARL Martin Bâtiment"><div id="e_sug" class="sug"></div>
+<div class="row"><div><label for="e_siret">SIRET</label><input id="e_siret" inputmode="numeric" placeholder="14 chiffres"></div><div><label for="e_forme">Forme juridique et capital</label><input id="e_forme" placeholder="Ex. : SARL au capital de 5 000 €"></div></div>
+<label for="e_rcs">RCS ou Répertoire des métiers</label><input id="e_rcs" placeholder="Ex. : RCS Fort-de-France 123 456 789">
+<label for="e_tvai">N° de TVA intracommunautaire (si vous en avez un)</label><input id="e_tvai" placeholder="Ex. : FR12 123456789">
+<div class="logo-c"><label for="e_logo_f">Logo de l’entreprise (facultatif)</label><div class="logo-r"><img id="e_logo_v" alt="Votre logo" hidden><span class="note" id="e_logo_n">Aucun logo</span></div><input type="file" id="e_logo_f" accept="image/png,image/jpeg" hidden><div class="row"><button class="btn o sm" type="button" id="e_logo_b">Choisir un logo</button><button class="btn o sm" type="button" id="e_logo_x" hidden>Retirer le logo</button></div><p class="note" id="e_logo_m">PNG ou JPG. Il est réduit automatiquement et apparaît en haut de vos devis et factures.</p></div></section>
+<section class="ent-s"><h3>📞 Coordonnées</h3>
+<label for="e_adr">Adresse</label><input id="e_adr" autocomplete="street-address">
+<label for="e_tel">Téléphone</label><input id="e_tel" type="tel" autocomplete="tel">
+<label for="e_mail">E-mail</label><input id="e_mail" type="email" autocomplete="email"><p class="note">Quand un client répond à un devis ou une facture envoyé par Kazdom, sa réponse arrive à cette adresse.</p></section>
+<section class="ent-s"><h3>🛡️ Assurance décennale</h3>
+<label for="e_ass">Assureur, ses coordonnées et n° de contrat</label><input id="e_ass" placeholder="Ex. : Assureur X, 97200 Fort-de-France, contrat n° 123">
+<label for="e_zone">Zone couverte par cette assurance</label><input id="e_zone" placeholder="Ex. : Martinique"></section>
+<section class="ent-s"><h3>🧾 TVA</h3>
+<label class="cgu"><input type="checkbox" id="e_tvad"> <span>J’ai opté pour le paiement de la TVA d’après les débits</span></label><p class="note">Laissez décoché si vous payez la TVA sur les encaissements : c’est le cas le plus courant pour les travaux. En cas de doute, demandez à votre comptable.</p></section>
+<section class="ent-s"><h3>♻️ Déchets de chantier</h3>
+<label for="e_dech">Point de collecte habituel (nom, adresse, type d’installation)</label><input id="e_dech" placeholder="Ex. : Déchetterie professionnelle X, zone de Y, 97200 Fort-de-France"><p class="note">Repris automatiquement dans vos devis (mention obligatoire).</p></section></div>
 <div class="card noprint" id="eq" data-es="ent"></div>
 <div class="card noprint cpt" id="cpt_e" data-es="ent"></div>
 
@@ -198,39 +211,39 @@
 <button class="bulle noprint" data-es="doc" id="go" type="button" aria-label="Voir le rendu du document"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><b id="bt"></b></button></main></section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/catalogue.js?v=20261222M30"></script>
-<script src="js/devis.js?v=20261222M30"></script>
-<script src="js/compte.js?v=20261222M30"></script>
-<script src="js/abonnement.js?v=20261222M30"></script>
-<script src="js/accueil.js?v=20261222M30"></script>
-<script src="js/documents.js?v=20261222M30"></script>
-<script src="js/clients.js?v=20261222M30"></script>
-<script src="js/depenses.js?v=20261222M30"></script>
-<script src="js/salaries.js?v=20261222M30"></script>
-<script src="js/situations.js?v=20261222M30"></script>
-<script src="js/marches.js?v=20261222M30"></script>
-<script src="js/annonces.js?v=20261222M30"></script>
-<script src="js/dossiers.js?v=20261222M30"></script>
-<script src="js/espace.js?v=20261222M30"></script>
-<script src="js/facturx.js?v=20261222M30"></script>
-<script src="js/partage.js?v=20261222M30"></script>
-<script src="js/courriel.js?v=20261222M30"></script>
-<script src="js/equipe.js?v=20261222M30"></script>
-<script src="js/rgpd.js?v=20261222M30"></script>
-<script src="js/appli.js?v=20261222M30"></script>
-<script src="js/signature.js?v=20261222M30"></script><script src="js/etat.js?v=20261222M30"></script>
-<script src="js/paiements.js?v=20261222M30"></script>
-<script src="js/rappels.js?v=20261222M30"></script>
-<script src="js/retenue.js?v=20261222M30"></script>
-<script src="js/export.js?v=20261222M30"></script>
-<script src="js/chantiers.js?v=20261222M30"></script>
-<script src="js/photo.js?v=20261222M30"></script>
-<script src="js/logo.js?v=20261222M30"></script>
-<script src="js/apercu.js?v=20261222M30"></script>
-<script src="js/rattacher.js?v=20261222M30"></script>
-<script src="js/demo.js?v=20261222M30"></script>
-<script src="js/details.js?v=20261222M30"></script><script src="js/modeles.js?v=20261222M30"></script>
-<script src="js/monaccueil.js?v=20261222M30"></script>
-<script src="js/demarrage.js?v=20261222M30"></script>
+<script src="js/catalogue.js?v=20261222M31"></script>
+<script src="js/devis.js?v=20261222M31"></script>
+<script src="js/compte.js?v=20261222M31"></script>
+<script src="js/abonnement.js?v=20261222M31"></script>
+<script src="js/accueil.js?v=20261222M31"></script>
+<script src="js/documents.js?v=20261222M31"></script>
+<script src="js/clients.js?v=20261222M31"></script>
+<script src="js/depenses.js?v=20261222M31"></script>
+<script src="js/salaries.js?v=20261222M31"></script>
+<script src="js/situations.js?v=20261222M31"></script>
+<script src="js/marches.js?v=20261222M31"></script>
+<script src="js/annonces.js?v=20261222M31"></script>
+<script src="js/dossiers.js?v=20261222M31"></script>
+<script src="js/espace.js?v=20261222M31"></script>
+<script src="js/facturx.js?v=20261222M31"></script>
+<script src="js/partage.js?v=20261222M31"></script>
+<script src="js/courriel.js?v=20261222M31"></script>
+<script src="js/equipe.js?v=20261222M31"></script>
+<script src="js/rgpd.js?v=20261222M31"></script>
+<script src="js/appli.js?v=20261222M31"></script>
+<script src="js/signature.js?v=20261222M31"></script><script src="js/etat.js?v=20261222M31"></script>
+<script src="js/paiements.js?v=20261222M31"></script>
+<script src="js/rappels.js?v=20261222M31"></script>
+<script src="js/retenue.js?v=20261222M31"></script>
+<script src="js/export.js?v=20261222M31"></script>
+<script src="js/chantiers.js?v=20261222M31"></script>
+<script src="js/photo.js?v=20261222M31"></script>
+<script src="js/logo.js?v=20261222M31"></script>
+<script src="js/apercu.js?v=20261222M31"></script>
+<script src="js/rattacher.js?v=20261222M31"></script>
+<script src="js/demo.js?v=20261222M31"></script>
+<script src="js/details.js?v=20261222M31"></script><script src="js/modeles.js?v=20261222M31"></script>
+<script src="js/monaccueil.js?v=20261222M31"></script>
+<script src="js/demarrage.js?v=20261222M31"></script>
 </body>
 </html>
