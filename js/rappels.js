@@ -14,10 +14,14 @@ function texteRelanceDevis(d){var ent=(E&&E.nom)||"";return"Bonjour,\n\nJe me pe
 function rappels(){var c=$("rap");if(!c||!E)return;RAPL=listeRappels(DOCS||[],typeof SUIVI=="object"?SUIVI:{});
  var tab=document.querySelector('#es_tabs [data-es="docs"]');if(tab){var b=tab.querySelector(".bdg");if(!b){b=document.createElement("span");b.className="bdg";tab.appendChild(b)}b.textContent=RAPL.length>9?"9+":String(RAPL.length);b.hidden=!RAPL.length;b.setAttribute("aria-label",RAPL.length+" chose"+(RAPL.length>1?"s":"")+" à faire")}
  if(!RAPL.length){c.hidden=true;c.innerHTML="";return}
- c.innerHTML='<h2>🔔 À faire</h2>'+RAPL.map(function(r,i){return'<div class="item rap-'+r.k+'"><span>'+esc(r.t)+'<br><small>'+esc(r.s)+'</small></span><span class="cl-b">'+(r.k=="devis"?'<button class="chip" type="button" data-rp="msg" data-n="'+i+'">Message</button>':'')+'<button class="chip" type="button" data-rp="voir" data-n="'+i+'">'+(r.k=="retard"?"Relancer":r.k=="emettre"?"Émettre":"Voir")+'</button></span></div>'}).join("")
+ c.innerHTML='<h2>🔔 À faire</h2>'+RAPL.map(function(r,i){return'<div class="item rap-'+r.k+'"><span>'+esc(r.t)+'<br><small>'+esc(r.s)+'</small></span><span class="cl-b">'+(r.k=="devis"?'<button class="chip" type="button" data-rp="mail" data-n="'+i+'">E-mail</button><button class="chip" type="button" data-rp="msg" data-n="'+i+'">Message</button>':'')+'<button class="chip" type="button" data-rp="voir" data-n="'+i+'">'+(r.k=="retard"?"Relancer":r.k=="emettre"?"Émettre":"Voir")+'</button></span></div>'}).join("")
   +'<p class="note" id="rap_m" role="status"></p>';c.hidden=false}
 $("rap").onclick=async function(e){var k=e.target.dataset.rp;if(!k)return;var r=RAPL[+e.target.dataset.n];if(!r)return;var i=DOCS.findIndex(function(d){return d.id==r.id});
  if(k=="voir"){if(i<0)return;await voirDoc(i);var el=r.k=="retard"?$("dv_pay"):r.k=="emettre"?$("dv_em"):$("dv_etat");if(el&&!el.hidden)el.scrollIntoView({block:"center"});return}
+ // Relance du devis par e-mail, envoyée par Kazdom
+ if(k=="mail"&&i>-1){var d=DOCS[i],m2=$("rap_m");composerEmail({doc:d.id,to:(d.clients&&d.clients.email)||"",sujet:"Relance — devis "+d.numero+((E&&E.nom)?" — "+E.nom:""),texte:texteRelanceDevis(d),titre:"Relancer le devis par e-mail",
+  ok:function(a,cp){garderEmailClient(d.client_id,a);if(d.clients)d.clients.email=a;m2.textContent="✅ Relance du devis "+d.numero+" envoyée à "+a+(cp?" (copie envoyée)":"")+"."},
+  autre:function(a,s2,t2){ouvrirLien("mailto:"+encodeURIComponent(a)+"?subject="+encodeURIComponent(s2)+"&body="+encodeURIComponent(t2),false)}});return}
  if(k=="msg"&&i>-1){var t=texteRelanceDevis(DOCS[i]),m=$("rap_m");
   if(navigator.share){try{await navigator.share({text:t});return}catch(x){if(x&&x.name=="AbortError")return}}
   try{await navigator.clipboard.writeText(t);m.textContent="Message de relance copié : collez-le dans un e-mail, un SMS ou WhatsApp."}catch(x){m.textContent=t}}};

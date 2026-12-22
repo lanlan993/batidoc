@@ -1184,17 +1184,34 @@ test('suivi des paiements : paiement partiel, relance, facture payée, carte « 
   // Relance par e-mail : message prêt, relance enregistrée, niveau suivant proposé
   await page.evaluate(() => { window.LIENS = []; window.ouvrirLien = (u) => window.LIENS.push(u); });
   await expect(page.locator('#py_n')).toHaveValue('1');
+  // Relance par e-mail ENVOYÉE PAR KAZDOM (fonction simulée) : fenêtre préremplie, facture PDF jointe
+  const window_envois = [];
+  await page.route('**/functions/v1/envoyer-email', async (r) => {
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: 'ok' });
+    window_envois.push(r.request().postDataJSON());
+    await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, copie: false }) });
+  });
   await page.click('[data-py="mail"]');
+  await expect(page.locator('.ce #ce_s')).toHaveValue(/^Rappel — facture F-2026-001/);
+  await expect(page.locator('.ce #ce_m')).toHaveValue(/reste à régler : 585,00/);
+  await expect(page.locator('.ce #ce_pdf')).toBeChecked();
+  await page.click('.ce #ce_go');
+  await expect(page.locator('.ce #ce_msg')).toContainText('adresse e-mail valide');
+  await page.fill('.ce #ce_a', 'payeur@exemple.fr');
+  await page.click('.ce #ce_go');
+  await expect(page.locator('#py_msg')).toContainText('Rappel amical envoyé à payeur@exemple.fr', { timeout: 60_000 });
   await expect(page.locator('#py_msg')).toContainText('Relance enregistrée');
-  const lien = decodeURIComponent((await page.evaluate(() => window.LIENS[0])).replace(/\+/g, ' '));
-  expect(lien).toMatch(/^mailto:/); expect(lien).toContain('Rappel — facture F-2026-001'); expect(lien).toMatch(/reste à régler : 585,00/);
+  await expect(page.locator('.ce')).toHaveCount(0);
+  expect(window_envois[0].objet).toBe('relance');
+  expect(window_envois[0].filename).toBe('Facture-F-2026-001.pdf');
+  expect(Buffer.from(window_envois[0].pdf.slice(0, 8), 'base64').toString().startsWith('%PDF')).toBe(true);
   await expect(page.locator('#dv_pay')).toContainText('Relances déjà faites : 1');
   await expect(page.locator('#py_n')).toHaveValue('2');
   // Le reste : facture payée
   await page.click('[data-py="ok"]');
   await expect(page.locator('#dv_pay')).toContainText('✅ Payée');
   await expect(page.locator('#py_m')).toHaveCount(0);
-  await expect(page.locator('#paie')).toContainText('Toutes vos factures émises sont payées');
+  await expect(page.locator('#paie')).toContainText('Toutes vos factures émises sont payées', { timeout: 20_000 });
   await expect(page.locator('#dl_f [data-dlf="encaisser"]')).toContainText('tout est payé');
   await dossier(page, 'chantiers');
   await expect(page.locator('#dl .item', { hasText: 'F-2026-001' })).toContainText('payée');
@@ -1490,6 +1507,22 @@ test('dupliquer un devis ; rappels « À faire » : devis sans réponse, facture
   await page.click('#rap [data-rp="msg"]');
   await expect(page.locator('#rap_m')).toContainText('Message de relance copié');
   expect(await page.evaluate(() => window._copie)).toContain('devis n° D-2026-002');
+  // Relance du devis par e-mail, envoyée par Kazdom (fonction simulée), sans pièce jointe
+  const window_envois = [];
+  await page.route('**/functions/v1/envoyer-email', async (r) => {
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: 'ok' });
+    window_envois.push(r.request().postDataJSON());
+    await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, copie: false }) });
+  });
+  await page.click('#rap [data-rp="mail"]');
+  await expect(page.locator('.ce #ce_s')).toHaveValue(/^Relance — devis D-2026-002/);
+  await expect(page.locator('.ce #ce_pdf')).toHaveCount(0);
+  await page.fill('.ce #ce_a', 'client@exemple.fr');
+  await page.click('.ce #ce_go');
+  await expect(page.locator('#rap_m')).toContainText('Relance du devis D-2026-002 envoyée à client@exemple.fr', { timeout: 30_000 });
+  expect(window_envois[0].pdf).toBeUndefined();
+  expect(window_envois[0].message).toContain('devis n° D-2026-002');
+  await page.unroute('**/functions/v1/envoyer-email');
   // Devis accepté : le rappel du devis disparaît, la facture préparée est « à émettre »
   await page.click('#rap [data-rp="voir"]');
   await expect(page.locator('#dv_t')).toHaveText('Devis D-2026-002');

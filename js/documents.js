@@ -53,7 +53,7 @@ function sousOuverts(){try{return JSON.parse(sessionStorage.getItem("bd_dlo")||"
 $("dl").addEventListener("click",function(e){var sm=e.target.closest(".dl-sf>summary");if(!sm)return;var t=sm.parentNode,o=sousOuverts();if(!t.open)o[t.dataset.sf]=1;else delete o[t.dataset.sf];try{sessionStorage.setItem("bd_dlo",JSON.stringify(o))}catch(x){}});
 docs=async function(){
  if(!E){$("dl").innerHTML="";$("dl_f").innerHTML="";return}
- var r=await SB.from("documents").select("id,type,numero,statut,total_ttc,type_facture,situation_numero,avenant_numero,avenant_de,avenant_depuis,devis_origine,facture_origine,facture_auto,created_at,objet,envoye_le,chantier_id,clients(nom),chantiers(nom),signatures_devis(statut,expire_le)").eq("entreprise_id",E.id).order("created_at",{ascending:false}).limit(300);
+ var r=await SB.from("documents").select("id,type,numero,statut,total_ttc,type_facture,situation_numero,avenant_numero,avenant_de,avenant_depuis,devis_origine,facture_origine,facture_auto,created_at,objet,envoye_le,chantier_id,client_id,clients(nom,email),chantiers(nom),signatures_devis(statut,expire_le)").eq("entreprise_id",E.id).order("created_at",{ascending:false}).limit(300);
  DOCS=r.data||[];var fac={};DOCS.forEach(function(d){if(d.type=="facture"&&d.devis_origine)fac[d.devis_origine]=1});DOCS.forEach(function(d){d._fac=!!fac[d.id]});
  if(typeof bienDemarrer=="function")bienDemarrer();
  DVX=DOCS.findIndex(function(d){return d.id==DVI});if(DVX>-1&&!CLASSEURS_EXT[DLF]&&!dans(DOCS[DVX],DLF)){DLF=dossierDe(DOCS[DVX]);sessionStorage.setItem("bd_dlf",DLF)}

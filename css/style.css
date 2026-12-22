@@ -734,3 +734,10 @@ body.avo-ed #doc_c,body.avo-ed #cat_c,body.avo-ed .p-add,body.avo-ed #reg,body.a
 #dv_env textarea{min-height:190px}
 #dv_env .row{margin-top:10px}
 button.lk{background:none;border:0;padding:4px;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer}
+.ce .chp-b{max-width:520px;max-height:88vh}
+.ce label{display:block;margin-top:10px}
+.ce textarea{width:100%;min-height:190px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:inherit;resize:vertical}
+.ce .chk{display:flex;align-items:center;gap:10px;justify-content:center;margin:10px 0 2px}
+.ce .chk input{width:24px!important;height:24px;min-height:0;flex:0 0 24px;margin:0}
+.ce .row{margin-top:10px}
+.ce .err:empty{display:none}

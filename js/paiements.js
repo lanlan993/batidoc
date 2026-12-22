@@ -36,8 +36,12 @@ $("dv_pay").onclick=async function(e){var k=e.target.dataset.py,pd=e.target.data
   if(r.error){e.target.disabled=false;m(/paiement_trop_eleve/.test(r.error.message)?"Ce montant dépasse le reste à payer ("+eur(s.reste)+").":/abonnement|policy/.test(r.error.message)?"Abonnement requis.":"Le paiement n’a pas pu être enregistré.");return}
   await apresPaiement(f);$("py_msg").textContent="Paiement enregistré.";return}
  if(!k)return;var n=+$("py_n").value||1,t=texteRelance(s,n),sujet=(n==3?"Mise en demeure — ":n==2?"Relance — ":"Rappel — ")+"facture "+s.numero+((E&&E.nom)?" — "+E.nom:"");
+ // E-mail : envoyé par Kazdom (fenêtre composerEmail, facture PDF jointe), la relance est notée après l'envoi
+ if(k=="mail"){var noter=async function(){var r3=await SB.from("relances").insert({document_id:f.id,entreprise_id:f.entreprise_id,niveau:n,canal:"mail"});await paiementFacture(f);return!r3.error};
+  composerEmail({doc:f.id,to:s.client_email||"",sujet:sujet,texte:t,titre:NIV[n]+" par e-mail",pdf:true,
+   ok:async function(a,cp){garderEmailClient(f.client_id,a);var ok=await noter();$("py_msg").textContent="✅ "+NIV[n]+" envoyé à "+a+(cp?" (copie envoyée)":"")+"."+(ok?" Relance enregistrée.":"")},
+   autre:async function(a,s2,t2){ouvrirLien("mailto:"+encodeURIComponent(a)+"?subject="+encodeURIComponent(s2)+"&body="+encodeURIComponent(t2),false);await noter();$("py_msg").textContent="Message prêt. Relance enregistrée."}});return}
  var r2=await SB.from("relances").insert({document_id:f.id,entreprise_id:f.entreprise_id,niveau:n,canal:k});if(r2.error){m("La relance n’a pas pu être enregistrée.");return}
- if(k=="mail")ouvrirLien("mailto:"+encodeURIComponent(s.client_email||"")+"?subject="+encodeURIComponent(sujet)+"&body="+encodeURIComponent(t),false);
  if(k=="wa")ouvrirLien("https://wa.me/"+telWa(s.client_tel)+"?text="+encodeURIComponent(t),true);
  if(k=="sms")ouvrirLien("sms:"+String(s.client_tel||"").replace(/\s/g,"")+"?body="+encodeURIComponent(t),false);
  if(k=="copie"){try{await navigator.clipboard.writeText(t)}catch(x){prompt("Copiez ce texte :",t)}}

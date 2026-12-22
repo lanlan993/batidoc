@@ -40,7 +40,9 @@ $("dv_suivi").addEventListener("click",async function(e){var k=e.target.dataset.
   if(ins.error){e.target.disabled=false;m(/retenue_trop_elevee/.test(ins.error.message)?"Ce montant dépasse le reste de la retenue.":/abonnement|policy/.test(ins.error.message)?"Abonnement requis.":"Le paiement n’a pas pu être enregistré.");return}
   await blocRetenue(f);resumePaiements();$("rg_msg").textContent="Retenue reçue enregistrée.";return}
  if(!r.rec)return;var t=texteLiberation(r),sujet="Libération de la retenue de garantie — devis "+r.devis+((E&&E.nom)?" — "+E.nom:"");
- if(k=="mail")ouvrirLien("mailto:"+encodeURIComponent(r.mail||"")+"?subject="+encodeURIComponent(sujet)+"&body="+encodeURIComponent(t),false);
+ if(k=="mail"){composerEmail({doc:f.id,to:r.mail||"",sujet:sujet,texte:t,titre:"Demander la libération de la retenue",
+  ok:function(a,cp){garderEmailClient(f.client_id,a);m("✅ Demande envoyée à "+a+(cp?" (copie envoyée)":"")+".")},
+  autre:function(a,s2,t2){ouvrirLien("mailto:"+encodeURIComponent(a)+"?subject="+encodeURIComponent(s2)+"&body="+encodeURIComponent(t2),false);m("Message prêt.")}});return}
  if(k=="wa")ouvrirLien("https://wa.me/"+telWa(r.tel)+"?text="+encodeURIComponent(t),true);
  if(k=="sms")ouvrirLien("sms:"+String(r.tel||"").replace(/\s/g,"")+"?body="+encodeURIComponent(t),false);
  if(k=="copie"){try{await navigator.clipboard.writeText(t)}catch(x){prompt("Copiez ce texte :",t)}}
