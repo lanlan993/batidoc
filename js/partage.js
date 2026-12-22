@@ -1,7 +1,7 @@
 // Kazdom — « Mes documents » : télécharger le document en PDF, l'envoyer par e-mail ou par WhatsApp.
 // Le PDF est fabriqué dans le navigateur (bibliothèque html2pdf chargée seulement au premier usage).
-// Sur téléphone, l'envoi ouvre le menu de partage avec le PDF joint ; sur ordinateur, le PDF est
-// téléchargé puis la messagerie ou WhatsApp s'ouvre avec un message prêt.
+// E-mail : envoyé par Kazdom (fonction envoyer-email, PDF joint). WhatsApp : sur téléphone, menu de partage
+// avec le PDF joint ; sur ordinateur, PDF téléchargé puis WhatsApp s'ouvre avec un message prêt.
 // Formules Pro et Équipe (et l'essai gratuit) ; Essentiel : proposition de passer à Pro.
 // Facture ou avoir émis : le PDF devient un Factur-X (fichier factur-x.xml intégré, voir js/facturx.js).
 var PDFLIB="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js",ENV=null,PDFB=null,FXM="";
@@ -35,17 +35,30 @@ $("dv_pdf").onclick=async function(){var fin=attente(this,"Préparation du PDF�
 async function envoyer(mode,b){var fin=attente(b,"Préparation du PDF…");pmsg("");
  try{var blob=await fabriquerPdf(),file=new File([blob],nomPdf(),{type:"application/pdf"});
   // Téléphone : menu de partage avec le PDF joint (choisir Mail, Gmail ou WhatsApp)
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:sujetEnvoi(),text:texteEnvoi()});if(typeof marquerEnvoye=="function")marquerEnvoye()}catch(e){if(e&&e.name!="AbortError")pmsg("L’envoi n’a pas abouti.")}return}
+  if(mode!="mail"&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:sujetEnvoi(),text:texteEnvoi()});if(typeof marquerEnvoye=="function")marquerEnvoye()}catch(e){if(e&&e.name!="AbortError")pmsg("L’envoi n’a pas abouti.")}return}
   // Ordinateur : demander le destinataire, puis télécharger le PDF et ouvrir le message
-  var c=(DVF&&DVF.clients)||{};ENV=mode;$("dv_env_l").textContent=mode=="mail"?"Adresse e-mail du client":"Numéro WhatsApp du client (facultatif)";
+  var c=(DVF&&DVF.clients)||{};ENV=mode;$("dv_mx").hidden=mode!="mail";$("dv_mlt_w").hidden=mode!="mail";if(mode=="mail"){$("dv_suj").value=sujetEnvoi();$("dv_txt").value=texteEnvoi()}$("dv_env_l").textContent=mode=="mail"?"Adresse e-mail du client":"Numéro WhatsApp du client (facultatif)";
   $("dv_dest").type=mode=="mail"?"email":"tel";$("dv_dest").value=(mode=="mail"?c.email:c.telephone)||"";$("dv_dest").placeholder=mode=="mail"?"client@exemple.fr":"0696 12 34 56";$("dv_env").hidden=false;$("dv_dest").focus()}
  catch(e){pmsg("Le PDF n’a pas pu être créé. Vérifiez votre connexion et réessayez.")}finally{fin()}}
 $("dv_mail").onclick=function(){envoyer("mail",this)};
 $("dv_wa").onclick=function(){envoyer("wa",this)};
 $("dv_ann").onclick=function(){ENV=null;$("dv_env").hidden=true};
+// E-mail envoyé PAR KAZDOM (fonction serveur envoyer-email, depuis contact@kazdom.fr, PDF joint ; 22/12/2026)
+function blobB64(b){return new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1]||"")};r.onerror=ko;r.readAsDataURL(b)})}
+var ERR_MAIL={adresse:"Cette adresse e-mail n’est pas valide.",contenu:"Écrivez un objet et un message.",document:"Document introuvable.",brouillon:"Émettez d’abord ce document.",abonnement:"Abonnement requis pour envoyer un e-mail.",formule:"L’envoi par e-mail est inclus dans les formules Pro et Équipe.",limite:"Limite de 40 e-mails par jour atteinte. Réessayez demain, ou utilisez « Ou ouvrir ma messagerie ».",pdf:"Le PDF est trop lourd pour être envoyé.",smtp_mot_de_passe:"Le service d’envoi de Kazdom est momentanément indisponible. Utilisez « Ou ouvrir ma messagerie ».",smtp:"L’e-mail n’a pas pu partir. Réessayez dans un instant, ou utilisez « Ou ouvrir ma messagerie »."};
+async function envoyerParKazdom(v,f){var b=$("dv_go"),fin=attente(b,"Envoi…");pmsg("");
+ try{var pdf=await blobB64(PDFB&&PDFB.id==DVI?PDFB.blob:await fabriquerPdf());
+  var x=await SB.functions.invoke("envoyer-email",{body:{document_id:f.id,to:v,subject:$("dv_suj").value.trim(),message:$("dv_txt").value,pdf:pdf,filename:nomPdf(),copie:$("dv_cp").checked}}),r=x.data,er="";
+  if(x.error){try{er=((await x.error.context.json())||{}).erreur||"smtp"}catch(e){er="smtp"}}
+  if(er||!r||!r.ok){pmsg(ERR_MAIL[er]||ERR_MAIL.smtp);return}
+  if(f.client_id){SB.from("clients").update({email:v}).eq("id",f.client_id).then(function(){});f.clients=Object.assign({},f.clients,{email:v})}
+  $("dv_env").hidden=true;ENV=null;pmsg("✅ E-mail envoyé à "+v+" avec le PDF"+((PDFB&&PDFB.fx)||"")+(r.copie?". Une copie vous a été envoyée.":"."));if(typeof marquerEnvoye=="function")marquerEnvoye()}
+ catch(e){pmsg("L’e-mail n’a pas pu partir. Vérifiez votre connexion et réessayez.")}finally{fin()}}
+$("dv_mlt").onclick=function(){var v=$("dv_dest").value.trim();if(!PDFB)return;telecharger(PDFB.blob);ouvrirLien("mailto:"+encodeURIComponent(v)+"?subject="+encodeURIComponent($("dv_suj").value)+"&body="+encodeURIComponent($("dv_txt").value),false);$("dv_env").hidden=true;pmsg("Le PDF est téléchargé. Ajoutez-le en pièce jointe dans le message qui vient de s’ouvrir.");ENV=null;if(typeof marquerEnvoye=="function")marquerEnvoye()};
 $("dv_go").onclick=async function(){var v=$("dv_dest").value.trim(),f=DVF;if(!f||!ENV)return;
  if(ENV=="mail"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){pmsg("Saisissez une adresse e-mail valide.");return}
  if(ENV=="wa"&&v&&!telWa(v)){pmsg("Ce numéro de téléphone n’est pas reconnu.");return}
+ if(ENV=="mail"){await envoyerParKazdom(v,f);return}
  // On garde l'adresse ou le numéro sur la fiche du client pour la prochaine fois
  if(f.client_id&&v){var o=ENV=="mail"?{email:v}:{telephone:v};SB.from("clients").update(o).eq("id",f.client_id).then(function(){});f.clients=Object.assign({},f.clients,o)}
  telecharger(PDFB.blob);

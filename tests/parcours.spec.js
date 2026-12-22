@@ -274,20 +274,44 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
   const fs = require('fs'); const chemin = await dl.path();
   expect(fs.readFileSync(chemin).subarray(0, 4).toString()).toBe('%PDF');
   expect(fs.statSync(chemin).size).toBeGreaterThan(5000);
-  // Envoi par e-mail sur ordinateur : adresse demandée, PDF téléchargé, message prêt
+  // Envoi par e-mail PAR KAZDOM (fonction envoyer-email simulée) : adresse, objet et message prêts, PDF joint
   await page.evaluate(() => { window.LIENS = []; window.ouvrirLien = (u) => window.LIENS.push(u); });
+  let envoi = null;
+  await page.route('**/functions/v1/envoyer-email', async (r) => {
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: 'ok' });
+    envoi = r.request().postDataJSON();
+    await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, copie: !!envoi.copie }) });
+  });
   await page.click('#dv_mail');
   await expect(page.locator('#dv_env')).toBeVisible();
+  await expect(page.locator('#dv_suj')).toHaveValue(/^Devis D-2026-001/);
+  await expect(page.locator('#dv_txt')).toHaveValue(/notre devis n° D-2026-001/);
   await page.fill('#dv_dest', 'pas-une-adresse');
   await page.click('#dv_go');
   await expect(page.locator('#dv_msg')).toContainText('adresse e-mail valide');
   await page.fill('#dv_dest', 'client@exemple.fr');
-  const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#dv_go')]);
+  await page.check('#dv_cp');
+  await page.click('#dv_go');
+  await expect(page.locator('#dv_msg')).toContainText('E-mail envoyé à client@exemple.fr', { timeout: 30_000 });
+  await expect(page.locator('#dv_msg')).toContainText('copie');
+  expect(envoi.to).toBe('client@exemple.fr');
+  expect(envoi.filename).toBe('Devis-D-2026-001.pdf');
+  expect(Buffer.from(envoi.pdf.slice(0, 8), 'base64').toString().startsWith('%PDF')).toBe(true);
+  expect(envoi.copie).toBe(true);
+  await expect(page.locator('#dv_env')).toBeHidden();
+  // Erreur du service : message clair et repli « Ou ouvrir ma messagerie »
+  await page.unroute('**/functions/v1/envoyer-email');
+  await page.route('**/functions/v1/envoyer-email', (r) => r.request().method() === 'OPTIONS'
+    ? r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: 'ok' })
+    : r.fulfill({ status: 502, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"erreur":"smtp"}' }));
+  await page.click('#dv_mail');
+  await page.click('#dv_go');
+  await expect(page.locator('#dv_msg')).toContainText('n’a pas pu partir', { timeout: 30_000 });
+  const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#dv_mlt')]);
   expect(dl2.suggestedFilename()).toBe('Devis-D-2026-001.pdf');
   const mail = await page.evaluate(() => window.LIENS[0]);
   expect(mail).toMatch(/^mailto:client%40exemple\.fr\?subject=Devis%20D-2026-001/);
-  expect(decodeURIComponent(mail)).toContain('notre devis n° D-2026-001');
-  await expect(page.locator('#dv_msg')).toContainText('pièce jointe');
+  await page.unroute('**/functions/v1/envoyer-email');
   // WhatsApp : numéro martiniquais converti avec l'indicatif 596
   await page.click('#dv_wa');
   await page.fill('#dv_dest', '0696 12 34 56');
