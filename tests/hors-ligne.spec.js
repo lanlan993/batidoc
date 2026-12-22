@@ -42,9 +42,9 @@ test('la FAQ a sa propre page, ouverte par l’onglet du menu', async ({ page })
   await expect(page.locator('#v-faq')).toBeVisible();
   await expect(page.locator('#v-accueil')).toBeHidden();
   await expect(page.locator('#n_f')).toHaveClass(/on/);
-  await expect(page.locator('#v-faq .faq details')).toHaveCount(10);
+  await expect(page.locator('#v-faq .faq details')).toHaveCount(11);
   await page.locator('#v-faq summary').first().click();
-  await expect(page.locator('#v-faq details').first()).toContainText('L’essai de 5 jours');
+  await expect(page.locator('#v-faq details').first()).toContainText('Devis et factures conformes');
 });
 
 test('catalogue rangé en 4 lots, corps de métier par lot, recherche dans tous les lots', async ({ page }) => {
@@ -1162,4 +1162,11 @@ test('ouverture avec une session, entreprise pas encore chargée : « Mon accuei
   await page.evaluate(() => { localStorage.clear(); S = null; route(); });
   await expect(page.locator('#acc_pub h1')).toBeVisible();
   await expect(page.locator('#acc_moi')).toBeHidden();
+});
+test('FAQ « Que peut faire Kazdom ? » : mène à la présentation', async ({ page }) => {
+  await page.goto('/#faq');
+  await page.click('#faq_pres summary');
+  await page.click('#faq_pres a[href="#presentation"]');
+  await expect(page).toHaveURL(/#presentation$/);
+  await expect(page.locator('#acc_pub h1')).toBeVisible();
 });
