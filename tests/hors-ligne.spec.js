@@ -1140,3 +1140,13 @@ test('ouverture de l’application, particulier : « Mes annonces »', async ({ 
   await page.goto('/');
   await expect(page).toHaveURL(/\/#annonces$/);
 });
+test('application installée revenue après 10 minutes : « Mon accueil » ; après 1 minute : même page', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { get: () => true }); let v = 'visible'; Object.defineProperty(document, 'visibilityState', { get: () => v }); window.__vis = x => { v = x; document.dispatchEvent(new Event('visibilitychange')); }; });
+  await page.goto('/#faq');
+  await page.evaluate(() => { S = { user: { user_metadata: {} } }; });
+  const retour = ms => page.evaluate(ms => { __vis('hidden'); CACHE_LE -= ms; __vis('visible'); }, ms);
+  await retour(60_000);
+  await expect(page).toHaveURL(/#faq$/);
+  await retour(11 * 60_000);
+  await expect(page).toHaveURL(/#accueil$/);
+});
