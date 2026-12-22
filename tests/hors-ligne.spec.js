@@ -1124,3 +1124,19 @@ test('mise à jour automatique : nouvelle version détectée, bandeau « Actuali
   await Promise.all([page.waitForEvent('load'), page.click('#maj_go')]);
   expect(await page.evaluate(() => window.__avant)).toBeUndefined();
 });
+
+test('ouverture de l’application avec une session : « Mon accueil », même installée avec #espace ; un rechargement garde la page', async ({ page }) => {
+  await page.route(/supabase\.co/, r => r.abort());
+  await page.addInitScript(() => { if (!localStorage.getItem('sb-mojkugqpxlkkirxkmxcx-auth-token')) localStorage.setItem('sb-mojkugqpxlkkirxkmxcx-auth-token', JSON.stringify({ access_token: 'x', refresh_token: 'y', expires_at: 1, user: { id: 'u', user_metadata: {} } })); });
+  await page.goto('/#espace');
+  await expect(page).toHaveURL(/\/#accueil$/);
+  await page.evaluate(() => history.replaceState(null, '', '/#espace'));
+  await page.reload();
+  await expect(page).toHaveURL(/\/#espace$/);
+});
+test('ouverture de l’application, particulier : « Mes annonces »', async ({ page }) => {
+  await page.route(/supabase\.co/, r => r.abort());
+  await page.addInitScript(() => localStorage.setItem('sb-mojkugqpxlkkirxkmxcx-auth-token', JSON.stringify({ access_token: 'x', refresh_token: 'y', expires_at: 1, user: { id: 'u', user_metadata: { type: 'particulier' } } })));
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/#annonces$/);
+});
