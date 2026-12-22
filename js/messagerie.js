@@ -11,11 +11,11 @@ function pastille(n){return n?' <span class="bdg cv-n">'+n+'</span>':""}
 function heureCv(d){d=new Date(d);var a=new Date();return d.toDateString()==a.toDateString()?d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 function majBadgesConv(){
  document.querySelectorAll("button[data-cvm]").forEach(function(b){var c=convDe(b.dataset.cvm,b.dataset.cve);b.innerHTML="💬 Discuter"+pastille(c?c.non_lus:0)});
- var L=CVL.filter(function(c){return c.role=="entreprise"}),cc=$("cv_c");
- if(cc){cc.hidden=!L.length;$("cv_l").innerHTML=L.map(function(c){return'<button type="button" class="cv-it'+(c.non_lus?" nl":"")+'" data-cvo="'+c.marche_id+'" data-cvoe="'+c.entreprise_id+'"><span><b>'+esc(c.interlocuteur)+'</b> · <small>'+esc(c.titre)+'</small><br><small class="note">'+esc(c.dernier_texte||c.premier_message||"Vous êtes intéressé par cette annonce.")+'</small></span><span class="cv-d">'+heureCv(c.dernier_message_le)+pastille(c.non_lus)+'</span></button>'}).join("")}
+ var L=CVL.filter(function(c){return c.role=="entreprise"||(E&&E.id)}),cc=$("cv_c");
+ if(cc){cc.hidden=!L.length;$("cv_l").innerHTML=L.map(function(c){return'<button type="button" class="cv-it'+(c.non_lus?" nl":"")+'" data-cvo="'+c.marche_id+'" data-cvoe="'+c.entreprise_id+'"><span><b>'+esc(c.interlocuteur)+'</b> · <small>'+(c.role=="auteur"?"📢 Votre annonce : ":"")+esc(c.titre)+'</small><br><small class="note">'+esc(c.dernier_texte||c.premier_message||"Vous êtes intéressé par cette annonce.")+'</small></span><span class="cv-d">'+heureCv(c.dernier_message_le)+pastille(c.non_lus)+'</span></button>'}).join("")}
  var nE=L.reduce(function(s,c){return s+c.non_lus},0),q=document.querySelector('.am-q a[href="#marches"]');
  if(q){var b=q.querySelector(".bdg");if(nE){if(!b){b=document.createElement("span");b.className="bdg cv-n";q.appendChild(b)}b.textContent=nE}else if(b)b.remove()}
- var nA=CVL.filter(function(c){return c.role=="auteur"}).reduce(function(s,c){return s+c.non_lus},0),an=$("cv_an");
+ var nA=CVL.filter(function(c){return c.role=="auteur"&&!(E&&E.id)}).reduce(function(s,c){return s+c.non_lus},0),an=$("cv_an");
  if(an){an.hidden=!nA;an.textContent="💬 Vous avez "+nA+" nouveau"+(nA>1?"x":"")+" message"+(nA>1?"s":"")+" : touchez « Discuter » sous l’entreprise."}}
 function fermerConv(){clearInterval(CVT);CVT=null;CV=null;var d=$("cv");if(d)d.remove();document.body.classList.remove("cv-on")}
 async function ouvrirConv(m,e){await chargerConvs();var c=convDe(m,e);if(!c){alert("Cette conversation n’existe plus.");return}
@@ -32,7 +32,7 @@ function piedConv(){var c=CV,f=$("cv_f");if(!c||!f)return;var ent=c.role=="entre
 function bulleCv(x,c){var moi=x.de==c.role,h;
  if(x.facture_numero)return'<div class="cv-bu dv fa'+(moi?" moi":"")+'" data-cvfa="'+(x.facture_id||"")+'"><b>🧾 Facture n° '+esc(x.facture_numero)+'</b><br>Net à payer : '+eur(+x.facture_net||0)+'<small class="cv-st" data-cvfs>'+etatFa(x)+'</small>'
   +'<div class="cv-rib" data-cvrib'+(CVFA[x.facture_id]&&CVFA[x.facture_id].payee?" hidden":"")+'>'+(x.iban?'<b>Paiement par virement</b><br>Titulaire : '+esc(x.titulaire||"")+'<br>IBAN : <span class="cv-ib">'+esc(ibanJoli(x.iban))+'</span>'+(x.bic?'<br>BIC : '+esc(x.bic):'')+'<br><small>Libellé du virement : « Facture '+esc(x.facture_numero)+' »</small>'+(moi?'':'<button type="button" class="btn sm o" data-cva="cib" data-ib="'+esc(x.iban)+'">Copier l’IBAN</button>'):'<small>'+(moi?'Ajoutez votre IBAN dans « Mon entreprise » pour que le client puisse vous payer par virement.':'Demandez à l’entreprise ses coordonnées de paiement.')+'</small>')+'</div>'
-  +'<button type="button" class="btn sm o" data-cva="vfa" data-id="'+x.id+'">Voir la facture</button>'+(moi?'<small class="note">Quand vous recevez le paiement, notez-le dans la facture (cadre « Paiement ») : le client verra « Payée ».</small>':'')+'<time>'+heureCv(x.created_at)+'</time></div>';
+  +'<button type="button" class="btn sm o" data-cva="vfa" data-id="'+x.id+'">Voir la facture</button>'+(!moi&&E&&E.id?'<div class="cv-dep" data-cvdep="'+x.id+'"></div>':'')+(moi?'<small class="note">Quand vous recevez le paiement, notez-le dans la facture (cadre « Paiement ») : le client verra « Payée ».</small>':'')+'<time>'+heureCv(x.created_at)+'</time></div>';
  if(x.devis_code){var st=CVST[x.devis_code]||"",ok=st=="signe";
   h='<b>📄 Devis n° '+esc(x.devis_numero||"")+'</b><br>'+eur(+x.devis_ttc||0)+' TTC<br><small class="cv-st" data-cvst="'+x.devis_code+'">'+libSt(st,moi)+'</small>'
    +(ok&&moi?'<small class="note">La facture est prête dans « Mes documents » : émettez-la, puis « 🧾 Envoyer une facture ».</small>':'')+'<a class="btn sm'+(moi||ok?" o":"")+'" href="?signer='+x.devis_code+'" target="_blank" rel="noopener">'+(ok?"Voir le devis signé":moi?"Voir le devis envoyé":"Lire et signer le devis")+'</a>';
@@ -41,14 +41,16 @@ function bulleCv(x,c){var moi=x.de==c.role,h;
 function etatFa(x){var e=CVFA[x.facture_id];if(!e)return"";if(e.payee)return"✅ Payée";return(+e.paye>0?"Déjà payé : "+eur(+e.paye)+" · reste "+eur(+e.reste):"⏳ À payer")+(e.echeance?" avant le "+new Date(e.echeance+"T12:00").toLocaleDateString("fr-FR"):"")}
 function libSt(st,moi){return{signe:"✅ Signé",refuse:"❌ Refusé",expire:"Lien expiré",annule:"Lien annulé (devis modifié)",en_attente:moi?"⏳ En attente de signature":"⏳ À signer"}[st]||""}
 async function chargerMessages(fin){var c=CV;if(!c)return;
- var r=await SB.from("messages_annonces").select("id,de,texte,devis_code,devis_numero,devis_ttc,facture_id,facture_numero,facture_net,iban,bic,titulaire,created_at").eq("marche_id",c.marche_id).eq("entreprise_id",c.entreprise_id).order("created_at").limit(500);
+ var r=await SB.from("messages_annonces").select("id,de,texte,devis_code,devis_numero,devis_ttc,facture_id,facture_numero,facture_net,facture_ht,iban,bic,titulaire,created_at").eq("marche_id",c.marche_id).eq("entreprise_id",c.entreprise_id).order("created_at").limit(500);
  var box=$("cv_m");if(CV!==c||!box||r.error)return;var L=r.data||[],cle=L.length+":"+(L.length?L[L.length-1].id:"");
  if(L.some(function(x){return x.facture_id})){var ef=await SB.rpc("etat_factures_conv",{p_marche:c.marche_id,p_entreprise:c.entreprise_id});if(!ef.error)(ef.data||[]).forEach(function(z){CVFA[z.facture_id]=z});
-  if(CV!==c)return;box.querySelectorAll("[data-cvfa]").forEach(function(el){var x=L.filter(function(y){return y.facture_id==el.dataset.cvfa})[0];if(!x)return;el.querySelector("[data-cvfs]").textContent=etatFa(x);var rb=el.querySelector("[data-cvrib]");if(rb)rb.hidden=!!(CVFA[x.facture_id]&&CVFA[x.facture_id].payee)})}
+  if(CV!==c)return;box.querySelectorAll("[data-cvfa]").forEach(function(el){var x=L.filter(function(y){return y.facture_id==el.dataset.cvfa})[0];if(!x)return;el.querySelector("[data-cvfs]").textContent=etatFa(x);var rb=el.querySelector("[data-cvrib]");if(rb)rb.hidden=!!(CVFA[x.facture_id]&&CVFA[x.facture_id].payee)});
+  if(c.role=="auteur"&&E&&E.id)majDepConv(L.filter(function(x){return x.facture_numero&&x.de=="entreprise"}))}
  if(box.dataset.k==cle&&!fin)return;var bas=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.dataset.k=cle;
  var ent=c.role=="entreprise",h='<p class="cv-sys">'+(ent?"Vous êtes intéressé par cette annonce. Écrivez à son auteur ici : ses coordonnées restent privées.":esc(c.interlocuteur)+" est intéressée par votre annonce. Vos coordonnées ne sont jamais montrées : vous choisissez ce que vous écrivez.")+'</p>';
  if(c.premier_message)h+=bulleCv({de:"entreprise",texte:c.premier_message,created_at:c.created_at},c);
  h+=L.map(function(x){return bulleCv(x,c)}).join("");box.innerHTML=h;if(fin||bas)box.scrollTop=box.scrollHeight;
+ if(c.role=="auteur"&&E&&E.id)majDepConv(L.filter(function(x){return x.facture_numero&&x.de=="entreprise"}));
  L.filter(function(x){return x.devis_code&&CVST[x.devis_code]!="signe"}).forEach(function(x){SB.rpc("infos_signature",{p_code:x.devis_code}).then(function(s){var st=s.data&&s.data.statut;if(!st)return;CVST[x.devis_code]=st;
   var el=document.querySelector('[data-cvst="'+x.devis_code+'"]');if(el)el.textContent=libSt(st,x.de==c.role)})});
  if(c.non_lus||fin){c.non_lus=0;await SB.rpc("lire_conversation",{p_marche:c.marche_id,p_entreprise:c.entreprise_id});majBadgesConv()}}
@@ -92,13 +94,36 @@ async function envoyerDevisConv(id){var c=CV;fermerConv();location.hash="#espace
  var r2=await SB.rpc("envoyer_message",{p_marche:c.marche_id,p_entreprise:c.entreprise_id,p_texte:null,p_code:code});
  if(r2.error){msg(errCv(r2.error));return}
  location.hash="#marches";await ouvrirConv(c.marche_id,c.entreprise_id);var e=$("cv_e");if(e)e.textContent="Devis envoyé ✓ Vous serez prévenu par e-mail dès qu’il est signé."}
-function prepDevisConv(){var c=CV;if(typeof L!="undefined"&&L.length&&!confirm("Le document ouvert dans « Nouveau document » va être remplacé par un nouveau devis. Pensez à l’enregistrer avant. Continuer ?"))return;
+async function prepDevisConv(){var c=CV;if(typeof L!="undefined"&&L.length&&!confirm("Le document ouvert dans « Nouveau document » va être remplacé par un nouveau devis. Pensez à l’enregistrer avant. Continuer ?"))return;
+ var cli=c.interlocuteur!="Particulier"?await clientDeConv(c):null;
  fermerConv();location.hash="#espace";if(typeof ongletEspace=="function")ongletEspace("doc");$("nw").click();$("type").value="Devis";
- var o=$("obj");if(o){o.value=(c.titre||"").slice(0,300);o.dispatchEvent(new Event("input",{bubbles:true}))}if(typeof tot=="function")tot();
- if(typeof toastDev=="function")toastDev("Une fois le devis enregistré, revenez dans la conversation : « 📄 Envoyer un devis ».")}
+ var o=$("obj");if(o){o.value=(c.titre||"").slice(0,300);o.dispatchEvent(new Event("input",{bubbles:true}))}if(cli){if(cli.id&&typeof choisirClient=="function")choisirClient(cli.id);var ti=TERR.indexOf(cli.territoire);if(ti>-1&&!(OPS&&OPS.ok&&$("cha_s")&&$("cha_s").value)){$("terr").selectedIndex=ti;$("terr").dispatchEvent(new Event("change",{bubbles:true}))}}
+ if(typeof tot=="function")tot();
+ if(typeof toastDev=="function")toastDev(cli&&cli.id?"Client « "+cli.nom+" » rempli. Choisissez le chantier, puis enregistrez et revenez dans la conversation.":"Une fois le devis enregistré, revenez dans la conversation : « 📄 Envoyer un devis ».")}
+// Entreprise auteur de l'annonce : sa fiche client est créée (ou retrouvée) chez l'entreprise qui répond (nom, SIREN, adresse, e-mail, téléphone)
+async function clientDeConv(c){var r=await SB.rpc("client_conversation",{p_marche:c.marche_id,p_entreprise:c.entreprise_id});var k=r.data&&r.data[0];if(r.error||!k||!k.nom)return null;
+ if(typeof chargerClients=="function"&&(typeof CLIENTS=="undefined"||!CLIENTS.length))await chargerClients();
+ var sn=String(k.siret||"").replace(/\D/g,"").slice(0,9)||null,bas=function(t){return String(t||"").trim().toLowerCase()};
+ var ex=(typeof CLIENTS!="undefined"?CLIENTS:[]).filter(function(x){return(sn&&x.siren==sn)||bas(x.nom)==bas(k.nom)})[0];
+ if(!ex){var ins=await SB.from("clients").insert({entreprise_id:E.id,nom:k.nom,adresse:k.adresse||null,siren:sn&&sn.length==9?sn:null,email:k.email||null,telephone:k.telephone||null,categorie:"entreprise"}).select("id").single();
+  if(ins.error)return{nom:k.nom,territoire:k.territoire};await chargerClients();ex={id:ins.data.id}}
+ return{id:ex.id,nom:k.nom,territoire:k.territoire}}
+// Entreprise auteur : facture reçue → dépense « Sous-traitance » sur un de ses chantiers (une seule fois par facture, depenses.facture_recue)
+async function majDepConv(F){if(!F.length)return;var r=await SB.from("depenses").select("facture_recue,chantier_id").eq("entreprise_id",E.id).in("facture_recue",F.map(function(x){return x.id}));if(r.error)return;
+ var CVOP=window.CVOP||0;if(typeof OPS!="undefined"&&typeof chargerOps=="function"&&(!OPS.ok||(!(OPS.ch||[]).length&&Date.now()-CVOP>30000))){window.CVOP=Date.now();await chargerOps()}var ch=(typeof OPS!="undefined"&&OPS.ch)||[],deja={};(r.data||[]).forEach(function(d){deja[d.facture_recue]=d});
+ F.forEach(function(x){var el=document.querySelector('[data-cvdep="'+x.id+'"]');if(!el||el.dataset.k==(deja[x.id]?"o":"n")+ch.length)return;el.dataset.k=(deja[x.id]?"o":"n")+ch.length;
+  if(deja[x.id]){var c=ch.filter(function(y){return y.id==deja[x.id].chantier_id})[0];el.innerHTML='<small>✅ Ajoutée à vos dépenses'+(c?' (chantier « '+esc(c.nom)+' »)':'')+'.</small>';return}
+  el.innerHTML='<b>Ajouter à mes dépenses</b><br><small>'+eur(+(x.facture_ht!=null?x.facture_ht:x.facture_net)||0)+' HT en « Sous-traitance » : elle comptera dans la marge du chantier et l’export comptable.</small>'
+   +(ch.length?'<select aria-label="Chantier" data-cvdch><option value="">Choisir le chantier…</option>'+ch.map(function(y){return'<option value="'+y.id+'">'+esc(y.nom)+'</option>'}).join("")+'</select><button type="button" class="btn sm o" data-cva="dep" data-id="'+x.id+'">Ajouter à mes dépenses</button>'
+   :'<small>Créez d’abord un chantier (dans « Nouveau document ») pour y ranger cette facture.</small>')})}
+async function ajouterDepConv(b){var x=null,el=b.closest("[data-cvdep]"),s=el&&el.querySelector("[data-cvdch]");if(!s||!s.value){alert("Choisissez le chantier.");return}
+ var r0=await SB.from("messages_annonces").select("id,facture_numero,facture_net,facture_ht,titulaire").eq("id",b.dataset.id).single();x=r0.data;if(!x)return;b.disabled=true;
+ var r=await SB.from("depenses").insert({entreprise_id:E.id,chantier_id:s.value,categorie:"sous_traitance",libelle:("Facture "+x.facture_numero+" — "+(x.titulaire||"")).slice(0,200),date_depense:aujourdhui(),montant_ht:Math.round(+(x.facture_ht!=null?x.facture_ht:x.facture_net)*100)/100,facture_recue:x.id});
+ b.disabled=false;if(r.error){alert(/duplicate|unique/.test(r.error.message)?"Cette facture est déjà dans vos dépenses.":"Ajout impossible (accès actif requis). Réessayez.");return}
+ el.dataset.k="";if(typeof chargerOps=="function")chargerOps();majDepConv([x])}
 async function clicConv(e){var t=e.target.closest("[data-cva],[data-cvd],[data-cvf]");if(e.target.id=="cv"){fermerConv();return}if(!t||!CV)return;var k=t.dataset.cva,c=CV;
  if(t.dataset.cvd){envoyerDevisConv(t.dataset.cvd);return}if(t.dataset.cvf){envoyerFactureConv(t.dataset.cvf);return}
- if(k=="fact"){choixFactureConv();return}if(k=="vfa"){voirFactureConv(t.dataset.id);return}
+ if(k=="fact"){choixFactureConv();return}if(k=="dep"){ajouterDepConv(t);return}if(k=="vfa"){voirFactureConv(t.dataset.id);return}
  if(k=="cib"){try{await navigator.clipboard.writeText(t.dataset.ib);t.textContent="IBAN copié ✓"}catch(x){prompt("IBAN à copier :",t.dataset.ib)}return}
  if(k=="x"){fermerConv();chargerConvs();return}if(k=="go"){envoyerConv();return}if(k=="devis"){choixDevisConv();return}if(k=="retour"){piedConv();return}if(k=="prep"){prepDevisConv();return}
  if(k=="fermer"||k=="rouvrir"){if(k=="fermer"&&!confirm("Fermer la conversation avec "+c.interlocuteur+" ? L’entreprise ne pourra plus vous écrire. Vous pourrez la rouvrir."))return;

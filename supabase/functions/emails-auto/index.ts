@@ -56,6 +56,18 @@ async function adresseEntreprise(eid: string, email: string | null) {
   return RX.test(u.data.user?.email ?? "") ? u.data.user!.email! : "";
 }
 
+// Auteur d'une annonce : adresse de son entreprise (toute l'équipe la gère), sinon l'e-mail du compte qui l'a publiée
+async function adresseAuteur(m: { publie_par: string | null; entreprise_id: string | null }) {
+  if (m.entreprise_id) {
+    const e = await admin.from("entreprises").select("email").eq("id", m.entreprise_id).maybeSingle();
+    const a = await adresseEntreprise(m.entreprise_id, e.data?.email ?? null);
+    if (a) return a;
+  }
+  if (!m.publie_par) return "";
+  const u = await admin.auth.admin.getUserById(m.publie_par);
+  return RX.test(u.data.user?.email ?? "") ? u.data.user!.email! : "";
+}
+
 async function signature(id: string) {
   const s = await admin.from("signatures_devis").select("id,statut,signataire,motif_refus,signe_le,notifie_le,entreprise_id,document_id").eq("id", id).maybeSingle();
   if (!s.data || s.data.notifie_le || !["signe", "refuse"].includes(s.data.statut)) return { ok: true, rien: true };
@@ -183,7 +195,7 @@ async function interet(marche: string, ent: string) {
     admin.from("entreprises").select("nom").eq("id", ent).maybeSingle(),
   ]);
   if (!m.data || m.data.type !== "prive" || !m.data.publie_par) return { ok: true, rien: true };
-  const u = await admin.auth.admin.getUserById(m.data.publie_par), a = u.data.user?.email ?? "";
+  let a = await adresseAuteur(m.data);
   if (!RX.test(a)) return { ok: true, rien: true };
   const qui = nomPropre(e.data?.nom) || "Une entreprise";
   const sujet = "👷 " + qui + " est intéressée par votre annonce";
@@ -209,8 +221,7 @@ async function message(id: string) {
   let a = "";
   if (cote === "auteur") {
     if (!m.data.publie_par) return { ok: true, rien: true };
-    const u = await admin.auth.admin.getUserById(m.data.publie_par); a = u.data.user?.email ?? "";
-    if (!RX.test(a)) a = "";
+    a = await adresseAuteur(m.data);
   } else a = await adresseEntreprise(x.entreprise_id, e.data.email);
   await admin.from("marches_interets").update({ ["notif_" + cote + "_le"]: new Date().toISOString() }).eq("marche_id", x.marche_id).eq("entreprise_id", x.entreprise_id);
   if (!a) return { ok: true, rien: true };

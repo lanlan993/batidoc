@@ -182,3 +182,11 @@ function ibanNorm(x){return String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"")
 function ibanOk(x){x=ibanNorm(x);if(!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(x))return false;var r=0,t=(x.slice(4)+x.slice(0,4)).replace(/[A-Z]/g,function(c){return c.charCodeAt(0)-55});for(var i=0;i<t.length;i++)r=(r*10+ +t[i])%97;return r==1}
 function bicOk(x){return /^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(ibanNorm(x))}
 function ibanJoli(x){return ibanNorm(x).replace(/(.{4})/g,"$1 ").trim()}
+
+// Rappel d'autoliquidation : Martinique ou Guadeloupe, client professionnel (SIREN ou fiche « entreprise »), devis ou facture, case non cochée
+function majRappelAlq(){var n=$("alq_n");if(!n)return;var ty=$("type").value,cl=null;
+ if(typeof CLIENTS!="undefined"&&$("cli_s"))cl=CLIENTS.filter(function(x){return x.id==$("cli_s").value})[0];
+ var pro=/^\d{9}/.test(String($("csiren").value||"").replace(/\D/g,""))||!!(cl&&cl.categorie=="entreprise");
+ var av=typeof CUR!="undefined"&&CUR&&(CUR.type=="avoir"||CUR.avDe||CUR.sit);
+ n.hidden=!(pro&&!av&&$("terr").selectedIndex<2&&!$("alq").checked&&(ty=="Devis"||ty=="Facture"))}
+(function(){var o=majReg;majReg=function(){o.apply(this,arguments);majRappelAlq()}})();

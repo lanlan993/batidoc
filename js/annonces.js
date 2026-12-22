@@ -3,7 +3,7 @@ var AN=[];
 function fillAn(){var s_=$("an_c");if(s_.options.length>1)return;s_.innerHTML='<option value="">Je ne sais pas</option>'+cats.slice(1).map(function(c){return'<option>'+esc(c)+'</option>'}).join("");
  var d=new Date(Date.now()+30*864e5);$("an_dl").max=d.toISOString().slice(0,10);$("an_dl").min=new Date().toISOString().slice(0,10)}
 async function mesAnnonces(){if(!S)return;fillAn();$("an_back").hidden=estPart();var l=$("an_l");
- var r=await Promise.all([SB.from("marches").select("id,titre,territoire,commune,statut,date_limite,montant_estime").eq("publie_par",S.user.id).eq("type","prive").order("created_at",{ascending:false}),SB.rpc("interets_mes_annonces")]);
+ var r=await Promise.all([SB.from("marches").select("id,titre,territoire,commune,statut,date_limite,montant_estime").or(E&&E.id?"publie_par.eq."+S.user.id+",entreprise_id.eq."+E.id:"publie_par.eq."+S.user.id).eq("type","prive").order("created_at",{ascending:false}),SB.rpc("interets_mes_annonces")]);
  if(r[0].error){l.innerHTML='<div class="empty">Impossible de charger vos annonces. Rechargez la page.</div>';return}
  AN=r[0].data||[];var I=r[1].data||[],now=Date.now();
  l.innerHTML=AN.length?AN.map(function(a,i){var ints=I.filter(function(x){return x.marche_id==a.id}),fin=a.date_limite?new Date(a.date_limite):null,on=a.statut=="publie"&&(!fin||fin>now);

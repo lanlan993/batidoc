@@ -314,6 +314,106 @@ test('messagerie : l’entreprise et le particulier discutent, devis envoyé dan
   await expect.poll(() => E.evaluate(async () => ((await SB.rpc('mes_conversations')).data || []).length)).toBe(0);
 });
 
+test('messagerie entre entreprises : équipe de l’auteur, fiche client remplie, autoliquidation, facture reçue en dépense', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const A = await (await browser.newContext()).newPage();
+  const B = await (await browser.newContext()).newPage();
+  const titre = 'Test Kazdom ' + Date.now() + ' : sous-traitance carrelage';
+  await inscrire(A, 'ent', 'Entreprise Auteur Test');
+  await A.evaluate(async () => { const r = await SB.from('entreprises').update({ siret: '12345678900011', adresse: '1 rue du Test, 97200 Fort-de-France', email: 'test.batidoc.auteur@example.com' }).eq('id', E.id); if (r.error) throw r.error; });
+  // Un employé de l'entreprise auteur (formule Équipe pendant l'essai)
+  await A.click('#es_tabs [data-es="ent"]'); await A.click('#eq [data-inv]');
+  await expect(A.locator('#eq .eq-m')).toContainText('Lien créé');
+  const lien = await A.locator('#eq .eq-url').inputValue();
+  const emp = await (await browser.newContext({ ...require('@playwright/test').devices['iPhone 13'], baseURL: 'http://localhost:8765' })).newPage();
+  emp.on('dialog', d => d.accept()); await sansEmail(emp);
+  await emp.goto(lien);
+  await expect(emp.locator('#c_inv')).toContainText('Entreprise Auteur Test');
+  await emp.fill('#c_nom', 'Employé Auteur'); await emp.fill('#c_mail', `test.batidoc.emp.${Date.now()}@example.com`);
+  await emp.fill('#c_pw', MDP); await emp.check('#c_cgu'); await emp.click('#c_up');
+  await expect(emp).toHaveURL(/#accueil$/, { timeout: 20_000 }); nouveaux.push(emp);
+  await expect.poll(() => emp.evaluate(() => E && E.nom), { timeout: 20_000 }).toBe('Entreprise Auteur Test');
+  // Le patron publie l'annonce au nom de l'entreprise
+  await A.goto('/#annonces');
+  await A.fill('#an_ti', titre); await A.fill('#an_co', 'Le Lamentin');
+  await A.fill('#an_d', 'Annonce de test automatique.'); await A.click('#an_ok');
+  await expect(A.locator('#an_m')).toContainText('Annonce publiée');
+  // L'employé voit l'annonce de son entreprise dans « Mes annonces »
+  await emp.goto('/#annonces'); await expect(emp.locator('#an_l')).toContainText(titre, { timeout: 20_000 });
+
+  await inscrire(B, 'ent', 'Entreprise Sous-traitant Test');
+  await B.goto('/#marches'); await B.click('#m_tabs [data-ty="prive"]');
+  const annonce = B.locator('#m_l .item', { hasText: titre });
+  await annonce.locator('[data-i]').click();
+  await B.fill('#if_t', '0596 00 00 01'); await B.fill('#if_m', 'Disponible pour la sous-traitance.');
+  await B.locator('[data-is]').click();
+  await annonce.locator('[data-cvm]').click();
+  await expect(B.locator('#cv_t')).toHaveText('Entreprise Auteur Test');
+  await B.fill('#cv_s', 'Bonjour, quelle surface de carrelage ?'); await B.click('#cv_go');
+  await expect(B.locator('#cv_m .cv-bu.moi').last()).toContainText('surface');
+
+  // 1. L'employé de l'auteur voit la conversation dans « Mes conversations » et répond
+  await emp.goto('/#marches');
+  const ligne = emp.locator('#cv_l [data-cvo]', { hasText: 'Entreprise Sous-traitant Test' });
+  await expect(ligne).toContainText('📢 Votre annonce', { timeout: 20_000 });
+  await ligne.click();
+  await expect(emp.locator('#cv_m')).toContainText('quelle surface');
+  await emp.fill('#cv_s', '40 m², merci.'); await emp.click('#cv_go');
+  await expect(emp.locator('#cv_m .cv-bu.moi').last()).toContainText('40 m²');
+  await expect(emp.locator('[data-cva="fermer"]')).toBeVisible();
+  await emp.click('[data-cva="x"]');
+
+  // 2. « Préparer un devis » : fiche client de l'entreprise auteur créée et choisie ; 4. rappel d'autoliquidation
+  // Sur téléphone, rien ne déborde (la rangée de boutons de l’annonce passe à la ligne)
+  expect(await B.evaluate(() => innerWidth)).toBe(390);
+  await B.click('[data-cva="prep"]');
+  await expect(B.locator('#cli_s option:checked')).toHaveText('Entreprise Auteur Test', { timeout: 15_000 });
+  const fiche = await B.evaluate(() => CLIENTS.find(c => c.nom == 'Entreprise Auteur Test'));
+  expect(fiche).toMatchObject({ siren: '123456789', adresse: '1 rue du Test, 97200 Fort-de-France', categorie: 'entreprise' });
+  expect(await B.inputValue('#obj')).toBe(titre);
+  await B.evaluate(() => { const d = document.getElementById('reg'); if (d) d.open = true; });
+  await expect(B.locator('#alq_n')).toBeVisible();
+  await B.check('#alq'); await expect(B.locator('#alq_n')).toBeHidden();
+  await chantier(B, 'Carrelage Auteur'); await unLot(B); await B.click('#free'); await B.fill('[data-p="1"]', '500');
+  await B.click('#sv'); await expect(B.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
+  // Devis accepté → facture émise → envoyée dans la conversation
+  await B.reload(); await expect(B.locator('#v-espace')).toBeVisible();
+  await B.click('#es_tabs [data-es="docs"]'); await expect(B.locator('#dl_f [data-dlf="chantiers"]')).toBeVisible({ timeout: 20_000 });
+  await (await trouver(B, 'D-2026-001')).locator('[data-o]').click();
+  await accepter(B, true);
+  await B.click('#dv_em'); await expect(B.locator('#dv_em')).toContainText('Confirmer'); await B.click('#dv_em');
+  await expect(B.locator('#dv_t')).toHaveText(/^Facture F-2026-001/, { timeout: 15_000 });
+  await B.goto('/#marches');
+  await B.locator('#cv_l [data-cvo]').first().click();
+  await B.click('[data-cva="fact"]'); await B.locator('[data-cvf]').first().click();
+  await expect(B.locator('#cv_m .cv-bu.fa')).toContainText('Facture n° F-2026-001', { timeout: 30_000 });
+  await expect(B.locator('#cv_m [data-cvdep]')).toHaveCount(0);
+
+  // 3. L'auteur ajoute la facture reçue à ses dépenses (sur un de ses chantiers), une seule fois
+  await A.evaluate(async () => { const r = await SB.from('chantiers').insert({ entreprise_id: E.id, nom: 'Résidence Test' }); if (r.error) throw r.error; });
+  await A.goto('/#marches');
+  await A.locator('#cv_l [data-cvo]', { hasText: 'Entreprise Sous-traitant Test' }).click();
+  const dep = A.locator('#cv_m [data-cvdep]');
+  await expect(dep).toContainText('500,00 € HT en « Sous-traitance »', { timeout: 20_000 });
+  await dep.locator('[data-cvdch]').selectOption({ label: 'Résidence Test' });
+  await dep.locator('[data-cva="dep"]').click();
+  await expect(dep).toContainText('✅ Ajoutée à vos dépenses (chantier « Résidence Test »)', { timeout: 15_000 });
+  const d = await A.evaluate(async () => (await SB.from('depenses').select('categorie,montant_ht,libelle').eq('entreprise_id', E.id)).data);
+  expect(d).toEqual([{ categorie: 'sous_traitance', montant_ht: 500, libelle: 'Facture F-2026-001 — Entreprise Sous-traitant Test' }]);
+  const dbl = await A.evaluate(async () => { const m = (await SB.from('messages_annonces').select('id').not('facture_id', 'is', null).single()).data;
+    const c = (await SB.from('chantiers').select('id').eq('entreprise_id', E.id).single()).data;
+    return (await SB.from('depenses').insert({ entreprise_id: E.id, chantier_id: c.id, categorie: 'sous_traitance', montant_ht: 500, date_depense: '2026-12-22', facture_recue: m.id })).error?.message || ''; });
+  expect(dbl).toMatch(/duplicate|unique/);
+  // Le particulier jamais concerné : la fiche client n'est lisible que pour une annonce d'entreprise ; un tiers est refusé
+  const tiers = await B.evaluate(async () => (await SB.rpc('client_conversation', { p_marche: '00000000-0000-0000-0000-000000000000', p_entreprise: E.id })).error?.message || '');
+  expect(tiers).toContain('interdit');
+  await A.click('[data-cva="x"]');
+  // L'employé peut aussi gérer (supprimer) l'annonce de son entreprise
+  await emp.goto('/#annonces'); await emp.locator('#an_l [data-rm]').click();
+  await expect(emp.locator('#an_l')).toContainText('Aucune annonce');
+  await expect.poll(() => B.evaluate(async () => ((await SB.rpc('mes_conversations')).data || []).length)).toBe(0);
+});
+
 test('abonnement : l’essai propose les 3 formules et le paiement répond', async ({ page }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   // « Mon espace » rangé en onglets : une seule rubrique à la fois
