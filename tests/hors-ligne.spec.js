@@ -15,6 +15,9 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(erreurs, 'erreurs JavaScript').toEqual([]));
 
+// Le site vérifie la connexion juste après le chargement et remet alors E (entreprise) à null : attendre cette étape avant de simuler un compte.
+const pret = page => page.evaluate(() => new Promise(ok => { SB.auth.onAuthStateChange(() => ok()); }));
+
 test('l’accueil s’affiche et tous les fichiers se chargent', async ({ page }) => {
   const manquants = [];
   page.on('response', r => { if (r.url().startsWith('http://localhost') && r.status() >= 400) manquants.push(r.url()); });
@@ -89,7 +92,7 @@ test('calcul d’un devis : remise, TVA et acompte', async ({ page }) => {
 });
 
 test('devis par parties : titres, sous-totaux, récapitulatif, déplacement, Factur-X', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await pret(page);
   await page.waitForLoadState('networkidle'); // démarrage terminé (sinon l'affichage de l'accueil peut repasser par-dessus)
   await page.evaluate(() => { document.querySelectorAll('body > section').forEach(x => x.hidden = true); $('v-espace').hidden = false; ongletEspace('doc'); });
   await expect(page.locator('#part')).toBeVisible();
@@ -416,7 +419,7 @@ test('autoliquidation de la TVA (sous-traitance) : hors taxes, mention, seulemen
 });
 
 test('facture électronique Factur-X : montants au centime, XML EN 16931, informations manquantes', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await pret(page);
   const r = await page.evaluate(() => {
     const k = montants([{ q: 12.5, p: 45.333 }, { q: 3, p: 0.335 }], 5, 8.5, 30);
     E = { nom: 'BTP Test', siret: '12345678900012', adresse: '10 avenue A, 97200 Fort-de-France', email: 'a@exemple.fr', tva_intra: '', tva_debits: false };
@@ -452,7 +455,7 @@ test('lien de signature d’un devis : page du client seule, lien non valable sa
 });
 
 test('paiements : retard calculé, textes de relance (rappel, relance, mise en demeure)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await pret(page);
   const r = await page.evaluate(() => {
     E = { nom: 'BTP Test' };
     const s = { reste: 585, echeance: '2026-01-05', numero: 'F-2026-001', date_emission: '2025-12-06', client_nom: 'SARL Client', client_siren: '123456789' };
@@ -782,7 +785,7 @@ test('synthèse des opérations : chiffres de la période, semaine du lundi au d
 });
 
 test('rappels « À faire » : facture à émettre, facture en retard, devis sans réponse depuis 15 jours', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await pret(page);
   const r = await page.evaluate(() => {
     const j = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString(); };
     const docs = [
@@ -1172,7 +1175,7 @@ test('FAQ « Que peut faire Kazdom ? » : mène à la présentation', async ({ p
 });
 
 test('« Publier une annonce » en évidence : présentation, Marchés, raccourci et carte « Mes annonces » de Mon accueil', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await pret(page);
   await expect(page.locator('#acc_part')).toBeVisible();
   await expect(page.locator('#h_part2')).toHaveAttribute('href', '#particulier');
   await page.evaluate(() => {
@@ -1194,7 +1197,7 @@ test('« Publier une annonce » en évidence : présentation, Marchés, raccourc
 });
 
 test('annonces privées pour toutes les formules : Essentiel voit les privés, marchés publics à partir de Pro', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await pret(page);
   const voir = (fo, ty) => page.evaluate(async ([fo, ty]) => {
     S = { user: { id: 'u' } }; window.E = { id: 'e', nom: 'X' }; AB = true; FO = fo; ABO = { formule: fo, statut: 'actif' };
     window.TYPES_LUS = [];
@@ -1215,7 +1218,7 @@ test('annonces privées pour toutes les formules : Essentiel voit les privés, m
 });
 
 test('alertes : la note « annonces privées » s’affiche en Essentiel et Pro, pas en Équipe', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await pret(page);
   for (const [fo, cachee] of [['essentiel', false], ['pro', false], ['equipe', true]]) {
     expect(await page.evaluate(async fo => { window.E = { id: 'e' }; AB = true; FO = fo;
       SB.from = () => { const q = { then: ok => ok({ data: [] }) }; ['select', 'eq', 'order'].forEach(k => { q[k] = () => q; }); return q; };
@@ -1224,7 +1227,7 @@ test('alertes : la note « annonces privées » s’affiche en Essentiel et Pro,
 });
 
 test('formules : tarifs, comparatif, PDF en Essentiel, 2 personnes en Pro', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await pret(page);
   const plan = n => page.locator('.plans .plan', { hasText: n }).first();
   await expect(plan('Essentiel')).toContainText('10 devis par mois, factures et avoirs illimités');
   await expect(page.locator('.plans .plan').nth(1)).toContainText('2 utilisateurs');
@@ -1282,7 +1285,7 @@ test('dossier de réponse : étapes repliables, dépôt avant « si vous êtes r
 });
 
 test('mémoire technique : faits connus remplis, phrases à compléter, PDF refusé s’il reste des […], reprise du dernier', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await pret(page);
   await page.evaluate(async () => {
     window.route = () => {}; window.MAJ = [];
     window.ANC = null;
@@ -1320,7 +1323,7 @@ test('mémoire technique : faits connus remplis, phrases à compléter, PDF refu
 });
 
 test('dépôt : heure limite, pièces sans fichier, ZIP bien rangé, offre déposée', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await pret(page);
   const r = await page.evaluate(async () => {
     window.route = () => {}; document.querySelectorAll('section[id^="v-"]').forEach(v => { v.hidden = v.id != 'v-dossier'; });
     const T = { 'e/a': 'contenu dc1', 'e/b': 'prix é' };
