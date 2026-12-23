@@ -2,8 +2,8 @@
 function fillM(){var o='<option value="">Tous</option>'+cats.slice(1).map(function(c){return'<option>'+esc(c)+'</option>'}).join("");["m_c","a_c"].forEach(function(i){var v=$(i).value;$(i).innerHTML=o;$(i).value=v})}
 function okurl(u){return/^https?:\/\//.test(u||"")}
 // Annonces privées (et leur messagerie) : toutes les formules (choix de l'utilisateur, 23/12/2026, pour le lancement).
-// Marchés publics, alertes par e-mail et dossiers de réponse : formule Équipe.
-function offreEquipe(){return'<div class="empty m-eq">La veille des marchés publics, les alertes et les dossiers de réponse sont inclus dans la formule Équipe.<br><br><button type="button" class="btn sm" '+(ABO&&ABO.stripe_subscription_id&&ABO.statut!="annule"?'data-portail="1">Passer à la formule Équipe':'data-payer="equipe">Choisir la formule Équipe')+'</button></div>'}
+// Alertes par e-mail : annonces privées pour toutes les formules, marchés publics en plus pour Équipe. Marchés publics et dossiers de réponse : formule Équipe.
+function offreEquipe(){return'<div class="empty m-eq">La veille des marchés publics, leurs alertes et les dossiers de réponse sont inclus dans la formule Équipe.<br><br><button type="button" class="btn sm" '+(ABO&&ABO.stripe_subscription_id&&ABO.statut!="annule"?'data-portail="1">Passer à la formule Équipe':'data-payer="equipe">Choisir la formule Équipe')+'</button></div>'}
 async function marches(){
  var l=$("m_l");if(!E)return;
  if(!AB){l.innerHTML='<div class="empty">Votre essai est terminé : choisissez une formule pour accéder aux marchés.</div>';return}
@@ -20,7 +20,7 @@ var mT;$("m_q").oninput=function(){clearTimeout(mT);mT=setTimeout(marches,350)};
 $("m_l").onclick=async function(e){var ds=e.target.dataset;if(ds.d!=null){creerDossier(MK[+ds.d],e.target);return}
  if(ds.i!=null){interet(+ds.i);return}if(ds.sg!=null){signaler(MK[+ds.sg]);return}if(ds.is!=null){envoyerInteret(+ds.is,e.target);return}if(ds.ic!=null){var f=document.querySelector(".ifo");if(f)f.remove();return}var i=e.target.dataset.s;if(i==null)return;var m=MK[+i];
  if(SU[m.id])await SB.from("marches_suivis").delete().eq("entreprise_id",E.id).eq("marche_id",m.id);else await SB.from("marches_suivis").insert({entreprise_id:E.id,marche_id:m.id});marches()};
-async function alertes(){if(!E)return;var am=$("a_mail");if(am){am.checked=E.alertes_email!==false;am.disabled=ROLE=="membre"}var r=await SB.from("alertes_marches").select("id,nom").eq("entreprise_id",E.id).order("created_at");
+async function alertes(){if(!E)return;var am=$("a_mail");if(am){am.checked=E.alertes_email!==false;am.disabled=ROLE=="membre"}if($("a_n"))$("a_n").hidden=niveauEquipe();var r=await SB.from("alertes_marches").select("id,nom").eq("entreprise_id",E.id).order("created_at");
  $("a_l").innerHTML=(r.data||[]).map(function(a){return'<div class="item" style="cursor:default"><span>'+esc(a.nom)+'</span><button class="x" data-a="'+a.id+'" aria-label="Supprimer">×</button></div>'}).join("")||'<div class="empty">Aucune alerte</div>'}
 $("a_ok").onclick=async function(){var t=$("a_t").value,c=$("a_c").value,k=$("a_k").value.split(",").map(function(x){return x.trim()}).filter(Boolean);
  if(!E||(!t&&!c&&!k.length))return;

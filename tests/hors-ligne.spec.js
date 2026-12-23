@@ -1212,3 +1212,12 @@ test('annonces privées pour toutes les formules : Essentiel voit les privés, m
   }
   const eq = await voir('equipe', ''); expect(eq.types).toEqual([]); expect(eq.texte).not.toContain('formule Équipe');
 });
+
+test('alertes : la note « annonces privées » s’affiche en Essentiel et Pro, pas en Équipe', async ({ page }) => {
+  await page.goto('/');
+  for (const [fo, cachee] of [['essentiel', false], ['pro', false], ['equipe', true]]) {
+    expect(await page.evaluate(async fo => { window.E = { id: 'e' }; AB = true; FO = fo;
+      SB.from = () => { const q = { then: ok => ok({ data: [] }) }; ['select', 'eq', 'order'].forEach(k => { q[k] = () => q; }); return q; };
+      await alertes(); return document.getElementById('a_n').hidden; }, fo)).toBe(cachee);
+  }
+});
