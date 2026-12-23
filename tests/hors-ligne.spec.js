@@ -1474,3 +1474,9 @@ test('accueil : les parties apparaissent en descendant, et tout est affiché en 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?r'); await expect(page.locator('.ap')).toHaveCount(0);
 });
+
+test('formules : les trois boutons ont le même aspect', async ({ page }) => {
+  await page.goto('/');
+  const l = await page.locator('[data-pl]').evaluateAll(b => b.map(x => { const c = getComputedStyle(x); return [c.backgroundColor, c.color, c.borderTopColor].join('|'); }));
+  expect(l).toHaveLength(3); expect(new Set(l).size).toBe(1);
+});
