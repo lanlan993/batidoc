@@ -33,7 +33,7 @@ function appareil(){var u=navigator.userAgent;return/iPhone|iPad|iPod/.test(u)||
 var OUV={ios:"Ouvrez l’application Fichiers, puis Téléchargements. <b>Touchez le ZIP une fois :</b> un dossier apparaît à côté. Touchez ce dossier pour voir vos documents.",
 android:"Ouvrez l’application Fichiers, puis Téléchargements. <b>Touchez le ZIP, puis « Extraire »</b> : vos documents sont dans le dossier créé.",
 ordi:"Ouvrez le dossier Téléchargements et <b>double-cliquez sur le ZIP</b>. Sous Windows, choisissez ensuite « Extraire tout »."};
-// Téléphone : enregistrer les fichiers sans ZIP par le menu de partage (essai demandé par l'utilisateur, 23/12/2026)
+// Téléphone : enregistrer les fichiers sans ZIP par le menu de partage (testé sur iPhone et gardé par l'utilisateur, 23/12/2026)
 function sansZipOk(){try{return appareil()!="ordi"&&!!navigator.share&&navigator.canShare({files:[new File(["a"],"a.pdf",{type:"application/pdf"})]})}catch(e){return false}}
 function carteZip(){var P=piecesDepot(),n=P.filter(function(p){return p.fichier_path}).length,s=n>1?"s":"",m=DS.marches||{},en=DS.statut=="en_cours",i=PC.map(function(p){return p.code}).indexOf("depot"),ac=i>-1&&PC[i].fichier_path,
  suite=en&&n&&DS.zip_le,per=suite&&zipPerime(),fini=!en&&DS.statut=="depose",
