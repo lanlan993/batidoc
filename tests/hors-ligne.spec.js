@@ -1496,6 +1496,11 @@ test('formules : étiquette « Recommandé » sur Pro seulement, entière et lis
 test('accueil : la flèche apparaît en descendant, remonte en haut et ne couvre pas le pied de page', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#haut')).toBeHidden();
+  // En descendant : cachée ; dès qu'on remonte un peu : visible
+  await page.evaluate(() => scrollTo(0, innerHeight * 2.5)); await page.waitForTimeout(400);
+  await expect(page.locator('#haut')).toBeHidden();
+  await page.evaluate(() => scrollBy(0, -200));
+  await expect(page.locator('#haut')).toBeVisible();
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await expect(page.locator('#haut')).toBeVisible();
   await expect(page.locator('.ap')).toHaveCount(0);
@@ -1506,4 +1511,23 @@ test('accueil : la flèche apparaît en descendant, remonte en haut et ne couvre
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await expect(page.locator('#haut')).toBeHidden();
   await page.goto('/#faq'); await expect(page.locator('#haut')).toBeHidden();
+});
+
+test('formules sur téléphone : les trois tiennent sur un écran, « Détails » ouvre la liste', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const w of [340, 390]) {
+    await page.setViewportSize({ width: w, height: 660 });
+    await page.goto('/?w=' + w);
+    const h = await page.evaluate(() => { const p = [...document.querySelectorAll('.plan')]; return p[2].getBoundingClientRect().bottom - document.querySelector('.pl-r').getBoundingClientRect().top + p[0].getBoundingClientRect().height + 20; });
+    expect(h, 'hauteur des trois cartes à ' + w).toBeLessThan(560);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  await expect(page.locator('#pl_pro')).toBeHidden();
+  await page.click('.plan.hl .pl-d');
+  await expect(page.locator('#pl_pro')).toBeVisible(); await expect(page.locator('#pl_equipe')).toBeHidden();
+  await expect(page.locator('.plan.hl .pl-d')).toContainText('Masquer');
+  await expect(page.locator('.plan.hl .pl-d')).toHaveAttribute('aria-expanded', 'true');
+  await page.click('.plan.hl .pl-d'); await expect(page.locator('#pl_pro')).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator('#pl_equipe')).toBeVisible(); await expect(page.locator('.pl-d').first()).toBeHidden();
 });
