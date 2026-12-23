@@ -17,25 +17,33 @@ async function ouvrirDossier(){
  var r=await SB.from("dossiers").select("id,statut,notes,marches(id,titre,acheteur,territoire,date_limite,url),dossier_pieces(*)").eq("id",DID).maybeSingle();
  if(r.error){$("d_c").innerHTML='<div class="card"><p class="note">Impossible de charger le dossier. Vérifiez votre connexion, puis rechargez la page.</p></div>';return}
  if(!r.data){DID=null;try{localStorage.removeItem("bd_did")}catch(x){}location.hash="#marches";return}
- DS=r.data;PC=DS.dossier_pieces.sort(function(a,b){return a.position-b.position});rendu()}
+ DS=r.data;PC=DS.dossier_pieces.sort(function(a,b){return rangEt(a.categorie)-rangEt(b.categorie)||a.position-b.position});DSO=null;rendu()}
+// Page refaite le 23/12/2026 (demande de l'utilisateur) : carte du marché (date limite, pièces prêtes), puis 4 étapes repliables.
+// Le dépôt passe avant « Si vous êtes retenu » ; DSO = étapes ouvertes (au départ : la première qui n'est pas finie).
+var DSO=null,ETD=["Candidature","Offre","Dépôt","Si vous êtes retenu"],ETA=["Présentez votre entreprise","Vos prix et votre méthode","Envoyez votre offre à temps","À préparer seulement si vous gagnez"];
+function nomEt(c){return String(c||"").replace(/^\d+\.\s*/,"")}
+function rangEt(c){var i=ETD.indexOf(nomEt(c));return i<0?9:i}
+function lienPiece(p){var u=p.url_aide||"";return okurl(u)?'<a class="ds-l" href="'+esc(u)+'" target="_blank" rel="noopener">'+(p.code=="urssaf"?"Aller sur urssaf.fr":p.code=="fisc"?"Aller sur impots.gouv.fr":"Formulaire officiel")+' ↗</a>':""}
+function pieceD(p,i,m){var a=(p.fichier_path?'<span class="ds-f"><button type="button" class="ds-l" data-o="'+i+'">📎 '+esc(p.fichier_nom||"fichier")+'</button><button type="button" class="x" data-x="'+i+'" aria-label="Retirer le fichier">×</button></span>':"")+lienPiece(p)
+  +(p.code=="prix"?'<button type="button" class="ds-l" data-q="1">Créer un devis Kazdom</button>':"")+(p.code=="depot"&&okurl(m.url)?'<a class="ds-l" href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir l’avis officiel ↗</a>':"");
+ return'<div class="ds-p'+(p.fait?" ok":"")+'"><input type="checkbox" id="ds_f'+i+'" data-f="'+i+'"'+(p.fait?" checked":"")+'><div class="ds-t"><label for="ds_f'+i+'">'+esc(p.libelle)+(p.obligatoire?"":' <span class="ds-o">selon l’avis</span>')+'</label><p>'+esc(p.aide||"")+'</p>'+(a?'<div class="ds-a">'+a+'</div>':"")+'</div>'
+  +(p.fichier_path?"":'<label class="ds-j" title="Joindre un fichier"><span aria-hidden="true">📎</span><input type="file" class="vh" data-u="'+i+'" aria-label="Joindre un fichier : '+esc(p.libelle)+'"></label>')+'</div>'}
 function rendu(){
- var m=DS.marches||{titre:"Marché"},ob=PC.filter(function(p){return p.obligatoire}),ok=ob.filter(function(p){return p.fait}).length,j=m.date_limite?Math.ceil((new Date(m.date_limite)-Date.now())/864e5):null;
- var h='<div class="card"><h2>'+esc(m.titre)+'</h2><p class="note">'+esc(m.acheteur||"")+(j!=null?' · '+(j>=0?'date limite le '+new Date(m.date_limite).toLocaleDateString("fr-FR")+' ('+j+' jour'+(j>1?'s':'')+' restant'+(j>1?'s':'')+')':'date limite dépassée'):'')+'</p><div class="bar2"><i style="width:'+(ob.length?Math.round(100*ok/ob.length):0)+'%"></i></div><p class="note">'+ok+' pièce(s) obligatoire(s) prête(s) sur '+ob.length+'</p>'
- +'<div class="row"><div><label for="d_st">Statut du dossier</label><select id="d_st">'+Object.keys(ST).map(function(k){return'<option value="'+k+'"'+(k==DS.statut?' selected':'')+'>'+ST[k]+'</option>'}).join("")+'</select></div></div>'
- +(okurl(m.url)?'<p><a href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir l’avis officiel</a></p>':'')
- +'<p class="note">Cette liste est un aide-mémoire. Seuls l’avis et le règlement de consultation font foi.</p></div>';
- var cat="";
- PC.forEach(function(p,i){
-  if(p.categorie!=cat){if(cat)h+='</div>';cat=p.categorie;h+='<div class="card"><h2>'+esc(cat)+'</h2>'}
-  h+='<div class="line"><label style="display:flex;gap:10px;align-items:flex-start;color:var(--tx);font-size:15px"><input type="checkbox" style="width:auto;margin-top:4px" data-f="'+i+'"'+(p.fait?' checked':'')+'><span><b>'+esc(p.libelle)+'</b>'+(p.obligatoire?'':' <small class="note">(selon l’avis)</small>')+'<br><small class="note">'+esc(p.aide||"")+'</small></span></label>'
-  +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 0 30px">'
-  +(p.fichier_path?'<button class="chip" data-o="'+i+'">Ouvrir « '+esc(p.fichier_nom||"fichier")+' »</button><button class="chip" data-x="'+i+'">Retirer</button>':'<label class="chip" style="display:inline-block;margin:0;color:var(--tx);font-size:13px;position:relative">Joindre un fichier<input type="file" class="vh" data-u="'+i+'"></label>')
-  +(okurl(p.url_aide)?'<a href="'+esc(p.url_aide)+'" target="_blank" rel="noopener">Modèle officiel</a>':'')
-  +(p.code=="prix"?'<button class="chip" data-q="1">Créer un devis Kazdom</button>':'')+'</div></div>'});
- if(cat)h+='</div>';
- h+='<div class="card"><h2>Notes</h2><textarea id="d_n" placeholder="Questions à poser à l’acheteur, idées pour le mémoire…">'+esc(DS.notes||"")+'</textarea><p class="note">Enregistré automatiquement quand vous quittez le champ.</p></div>'
- +'<div class="card"><button class="btn sm danger" data-del="1">Supprimer ce dossier</button><p class="note">Supprime la checklist et les fichiers joints. Le marché reste dans la liste.</p></div>';
+ var m=DS.marches||{titre:"Marché"},ob=PC.filter(function(p){return p.obligatoire}),ok=ob.filter(function(p){return p.fait}).length,j=m.date_limite?Math.ceil((new Date(m.date_limite)-Date.now())/864e5):null,E4=[];
+ PC.forEach(function(p,i){var n=nomEt(p.categorie),e=E4.filter(function(x){return x.n==n})[0];if(!e)E4.push(e={n:n,l:[]});e.l.push(i)});
+ E4.forEach(function(e){var o=e.l.filter(function(i){return PC[i].obligatoire});e.t=o.length;e.ok=o.filter(function(i){return PC[i].fait}).length;e.fini=e.t>0&&e.ok==e.t});
+ if(!DSO){DSO={};var p1=E4.filter(function(e){return!e.fini})[0];if(p1)DSO[p1.n]=1}
+ var h='<div class="card ds-h"><p class="kick">Dossier de réponse</p><h2>'+esc(m.titre)+'</h2><p class="note">'+esc(m.acheteur||"")+'</p>'
+ +'<div class="ds-c"><div'+(j!=null&&j<=7?' class="al"':'')+'><small>Date limite</small><b>'+(m.date_limite?new Date(m.date_limite).toLocaleDateString("fr-FR"):"Voir l’avis")+'</b><small>'+(j==null?"&nbsp;":j<0?"dépassée":j==0?"aujourd’hui":j+" jour"+(j>1?"s":"")+" restant"+(j>1?"s":""))+'</small></div>'
+ +'<div><small>Pièces prêtes</small><b>'+ok+' sur '+ob.length+'</b><div class="bar2" role="presentation"><i style="width:'+(ob.length?Math.round(100*ok/ob.length):0)+'%"></i></div></div></div>'
+ +'<div class="ds-s"><label for="d_st">Où en êtes-vous ?</label><select id="d_st">'+Object.keys(ST).map(function(k){return'<option value="'+k+'"'+(k==DS.statut?' selected':'')+'>'+ST[k]+'</option>'}).join("")+'</select></div>'
+ +(okurl(m.url)?'<a class="btn o sm" href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir l’avis officiel</a>':'')
+ +'<p class="note">Cochez une pièce quand elle est prête, touchez 📎 pour joindre le fichier. Cette liste est un aide-mémoire : seuls l’avis et le règlement de consultation font foi.</p></div>';
+ h+=E4.map(function(e,k){return'<details class="card ds-e'+(e.fini?" fini":"")+'" data-et="'+esc(e.n)+'"'+(DSO[e.n]?" open":"")+'><summary><span class="ds-n" aria-hidden="true">'+(e.fini?"✓":k+1)+'</span><span class="ds-st"><b>'+esc(e.n)+'</b><small>'+esc(ETA[ETD.indexOf(e.n)]||"")+'</small></span><span class="ds-nb" aria-label="'+e.ok+' pièces prêtes sur '+e.t+'">'+e.ok+'/'+e.t+'</span></summary>'+e.l.map(function(i){return pieceD(PC[i],i,m)}).join("")+'</details>'}).join("");
+ h+='<div class="card"><h2>Notes</h2><textarea id="d_n" aria-label="Notes" placeholder="Questions à poser à l’acheteur, idées pour le mémoire…">'+esc(DS.notes||"")+'</textarea><p class="note">Enregistré automatiquement quand vous quittez le champ.</p></div>'
+ +'<div class="ds-del"><button type="button" class="ds-l" data-del="1">Supprimer ce dossier</button><p class="note">Supprime la liste et les fichiers joints. Le marché reste visible.</p></div>';
  $("d_c").innerHTML=h}
+$("d_c").addEventListener("toggle",function(e){var n=e.target.dataset&&e.target.dataset.et;if(n&&DSO&&e.target.isConnected){if(e.target.open)DSO[n]=1;else delete DSO[n]}},true);
 $("d_c").onchange=async function(e){var t=e.target,d=t.dataset,p,r;
  if(t.id=="d_st"){var old=DS.statut;r=await SB.from("dossiers").update({statut:t.value}).eq("id",DS.id);if(r.error){t.value=old;dmsg("Statut non enregistré. Réessayez.");return}DS.statut=t.value;dmsg("Statut enregistré ✓")}
  else if(t.id=="d_n"){r=await SB.from("dossiers").update({notes:t.value}).eq("id",DS.id);if(r.error){dmsg("Notes non enregistrées. Réessayez.");return}DS.notes=t.value;dmsg("Notes enregistrées ✓")}

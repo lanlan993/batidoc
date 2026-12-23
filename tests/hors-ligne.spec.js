@@ -1248,3 +1248,27 @@ test('formules : tarifs, comparatif, PDF en Essentiel, 2 personnes en Pro', asyn
   expect(await eq('pro', [P, A, B])).toContain('accès en pause');
   expect(await eq('equipe', [P, A, { ...B, acces: true }])).toContain('Inviter un employé');
 });
+
+test('dossier de réponse : étapes repliables, dépôt avant « si vous êtes retenu », étapes ouvertes gardées', async ({ page }) => {
+  await page.goto('/#marches');
+  await page.evaluate(() => {
+    const P = (code, categorie, position, o) => ({ id: code, code, categorie, position, libelle: 'Pièce ' + code, aide: 'Aide ' + code, obligatoire: true, fait: false, ...o });
+    window.PIECES = [P('dc1', '1. Candidature', 0, { url_aide: 'https://www.economie.gouv.fr/x' }), P('kbis', '1. Candidature', 1, { obligatoire: false }), P('prix', '2. Offre', 2), P('urssaf', '3. Si vous êtes retenu', 3, { url_aide: 'https://www.urssaf.fr' }), P('depot', '4. Dépôt', 4, { fichier_path: 'a/b', fichier_nom: 'un-fichier-au-nom-vraiment-tres-long-pour-le-telephone.pdf' })];
+    SB.from = () => { const q = { then: ok => ok({ data: null }) }; ['select', 'eq', 'update'].forEach(k => { q[k] = () => q; });
+      q.maybeSingle = async () => ({ data: { id: 'd', statut: 'en_cours', marches: { titre: 'Rénovation de la mairie', acheteur: 'Commune', url: 'https://www.boamp.fr/x', date_limite: new Date(Date.now() + 3 * 864e5).toISOString() }, dossier_pieces: PIECES } }); return q; };
+    DID = 'd'; document.querySelectorAll('main').forEach(x => 0); ['accueil', 'marches', 'connexion'].forEach(k => { const v = document.getElementById('v-' + k); if (v) v.hidden = true; }); document.getElementById('v-dossier').hidden = false;
+    return ouvrirDossier();
+  });
+  await expect(page.locator('#d_c .ds-st b')).toHaveText(['Candidature', 'Offre', 'Dépôt', 'Si vous êtes retenu']);
+  await expect(page.locator('#d_c details[open]')).toHaveCount(1);
+  await expect(page.locator('#d_c [data-et="Candidature"]')).toHaveAttribute('open', '');
+  await expect(page.locator('#d_c .ds-c .al')).toContainText('3 jours restants');
+  await page.click('#d_c [data-et="Dépôt"] summary');
+  await page.locator('#d_c [data-f="0"]').check();
+  await expect(page.locator('#d_c .ds-c')).toContainText('1 sur 4');
+  await expect(page.locator('#d_c .ds-e.fini')).toHaveCount(1);
+  await expect(page.locator('#d_c details[open]')).toHaveCount(2);
+  await expect(page.locator('#d_c [data-et="Dépôt"]')).toContainText('📎 un-fichier');
+  await expect(page.locator('#d_c [data-et="Si vous êtes retenu"]')).toContainText('Aller sur urssaf.fr');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

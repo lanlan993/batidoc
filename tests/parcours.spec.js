@@ -138,13 +138,13 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
   await expect(page.locator('#d_c input[type=checkbox]')).toHaveCount(15);
 
   await page.locator('#d_c [data-f="0"]').check();
-  await expect(page.locator('#d_c')).toContainText('1 pièce(s) obligatoire(s) prête(s) sur 11', { timeout: 15_000 });
+  await expect(page.locator('#d_c')).toContainText('1 sur 11', { timeout: 15_000 });
   await page.selectOption('#d_st', 'depose');
   await expect(page.locator('#d_m')).toHaveText('Statut enregistré ✓');
   await page.fill('#d_n', 'Visite de site obligatoire ?'); await page.locator('#d_st').focus();
   await expect(page.locator('#d_m')).toHaveText('Notes enregistrées ✓');
   await page.locator('#d_c [data-u="1"]').setInputFiles(path.join(__dirname, 'fichiers', 'piece.txt'));
-  await expect(page.locator('#d_c [data-o]')).toHaveText('Ouvrir « piece.txt »');
+  await expect(page.locator('#d_c [data-o]')).toHaveText('📎 piece.txt');
   const contenu = await page.evaluate(async () => { const s = await SB.storage.from('dossiers').createSignedUrl(PC[1].fichier_path, 60); return (await fetch(s.data.signedUrl)).text(); });
   expect(contenu).toContain('Pièce de test Kazdom');
 
@@ -155,6 +155,7 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
   await page.locator('#d_c [data-x]').click();
   await expect(page.locator('#d_c [data-o]')).toHaveCount(0);
 
+  await page.locator('#d_c [data-et="Offre"] summary').click();
   await page.locator('#d_c [data-q]').click();
   await expect(page).toHaveURL(/#espace$/);
   await expect(page.locator('#type')).toHaveValue('Devis');

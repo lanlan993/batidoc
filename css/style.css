@@ -881,3 +881,27 @@ body.cv-on{overflow:hidden}
 #cmp_p{max-width:880px;margin:-26px auto 40px;padding:0 18px}
 @media(max-width:699px){.cmp table{font-size:12.5px}.cmp th,.cmp td{padding:8px 2px}#cmp_p{margin-top:-22px}}
 .plan .pr{text-align:center}
+/* Dossier de réponse refait (23/12/2026) : carte du marché, étapes repliables, pièces compactes, couleurs du site */
+.ds-h{text-align:center}.ds-h .kick{margin:0 0 6px}.ds-h h2{font-size:19px;line-height:1.3;margin:0 0 4px;overflow-wrap:anywhere}.ds-h>.note{margin:0 0 12px}.ds-h>.btn+.note{margin:14px 0 0}
+.ds-c{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.ds-c>div{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;justify-content:center}
+.ds-c small{color:var(--mu);font-size:12.5px;line-height:1.35}.ds-c b{font-size:17px;line-height:1.3}.ds-c .bar2{margin:6px 0 2px;width:100%}.ds-c .al b,.ds-c .al b+small{color:var(--tc)}
+.ds-s{margin:0 0 14px;text-align:left}
+.ds-e{padding:0;overflow:hidden}
+.ds-e>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px}
+.ds-e>summary::-webkit-details-marker{display:none}
+.ds-e>summary::after{content:"›";font-size:22px;line-height:1;color:var(--mu);transition:transform .15s}.ds-e[open]>summary::after{transform:rotate(90deg)}
+.ds-n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--ac);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}.ds-e.fini .ds-n{background:var(--ac);color:var(--act)}
+.ds-st{flex:1;min-width:0;display:flex;flex-direction:column}.ds-st b{font-family:Fraunces,Georgia,serif;font-size:17px;line-height:1.25}.ds-st small{color:var(--mu);font-size:13px;line-height:1.35}
+.ds-nb{flex:none;font-size:13px;font-weight:600;color:var(--ac);background:var(--soft);border-radius:99px;padding:3px 10px}
+.ds-p{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-top:1px solid var(--bd)}
+.ds-p>input[type=checkbox]{flex:none;margin:0}
+.ds-t{flex:1;min-width:0}.ds-t>label{display:block;margin:0;color:var(--tx);font-size:15px;font-weight:600;line-height:1.35;cursor:pointer}.ds-t>p{margin:3px 0 0;color:var(--mu);font-size:13px;line-height:1.4}
+.ds-p.ok .ds-t>label{color:var(--ac)}
+.ds-o{display:inline-block;font-size:11.5px;font-weight:500;color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:0 7px;white-space:nowrap}
+.ds-a{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;align-items:center}
+.ds-l{background:none;border:0;padding:5px 0;margin:0;font:inherit;font-size:13.5px;font-weight:600;color:var(--ac);text-decoration:none;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+.ds-f{display:inline-flex;align-items:center;gap:4px;max-width:100%}
+.ds-j{flex:none;width:40px;height:40px;margin:0;border-radius:50%;border:1px solid var(--bd);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;position:relative}.ds-j:focus-within,.ds-j:hover{border-color:var(--ac)}
+.ds-del{text-align:center;margin:6px 0 24px}.ds-del .ds-l{color:var(--tc)}.ds-del .note{margin:0}
+a{color:var(--ac)}
