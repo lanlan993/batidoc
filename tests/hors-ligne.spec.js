@@ -1405,3 +1405,30 @@ test('marchés : rien avant le choix du territoire, choix gardé au retour d’u
   await aller('#espace'); await aller('#marches'); await expect(page.locator('#m_t')).toHaveValue('');
   await expect(page.locator('#m_l')).toContainText('Choisissez votre territoire'); await expect(page.locator('#m_tabs .on')).toHaveCount(0);
 });
+
+test('dossier complet sur téléphone : explication par appareil, fichiers enregistrés sans ZIP', async ({ page }) => {
+  await page.goto('/'); await pret(page);
+  await page.evaluate(() => {
+    window.route = () => {}; document.querySelectorAll('section[id^="v-"]').forEach(v => { v.hidden = v.id != 'v-dossier'; });
+    window.PARTS = []; window.LECT = 0; window.ERR = 'NotAllowedError';
+    navigator.canShare = o => !!o.files.length; navigator.share = async o => { if (ERR) { const e = new Error('x'); e.name = ERR; throw e; } PARTS.push(o.files.map(f => f.name + '|' + f.type)); };
+    Object.defineProperty(SB, 'storage', { value: { from: () => ({ download: async () => { LECT++; return { data: new Blob(['x']), error: null }; } }) } });
+    SB.from = () => { const q = { then: ok => ok({ error: null }) }; q.update = () => q; q.eq = () => q; return q; };
+    DS = { id: 'd', statut: 'en_cours', marches: { titre: 'M' } };
+    PC = [['dc1', '1. Candidature', 'e/a', 'a.pdf'], ['prix', '2. Offre', 'e/b', 'b.xlsx'], ['depot', '4. Dépôt']].map((x, i) => ({ id: x[0], code: x[0], categorie: x[1], libelle: x[0], position: i, obligatoire: true, fait: false, fichier_path: x[2] || null, fichier_nom: x[3] || null }));
+    DSO = {}; rendu();
+  });
+  const b = page.locator('[data-dps]');
+  await b.click(); await expect(b).toContainText('touchez pour enregistrer');           // menu refusé : fichiers gardés prêts
+  await page.evaluate(() => { ERR = 'AbortError'; }); await b.click(); await expect(page.locator('#dp_n')).toHaveText('Enregistrement annulé.');
+  await expect(page.locator('.dp-et')).toHaveCount(0);
+  await page.evaluate(() => { ERR = null; }); await b.click(); await expect(page.locator('#dp_n')).toHaveText('2 fichiers transmis ✓');
+  expect(await page.evaluate(() => [LECT, PARTS])).toEqual([2, [['Candidature-01-DC1.pdf|application/pdf', 'Offre-01-Prix.xlsx|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']]]);
+  await expect(page.locator('.dp-et li').first()).toContainText('Touchez le ZIP une fois');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // Android, puis ordinateur (pas de bouton)
+  for (const [ua, txt, n] of [['Mozilla/5.0 (Linux; Android 15)', 'Extraire', 1], ['Mozilla/5.0 (Windows NT 10.0)', 'double-cliquez', 0]]) {
+    await page.evaluate(ua => { Object.defineProperty(navigator, 'userAgent', { value: ua, configurable: true }); Object.defineProperty(navigator, 'platform', { value: 'x', configurable: true }); rendu(); }, ua);
+    await expect(page.locator('.dp-et li').first()).toContainText(txt); await expect(b).toHaveCount(n);
+  }
+});

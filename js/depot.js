@@ -28,20 +28,27 @@ function blocDepot(m){var P=piecesDepot(),M=P.filter(function(p){return p.obliga
 // Cadre toujours visible sous les 4 étapes (23/12/2026 : l'utilisateur ne trouvait pas le bouton, caché dans l'étape Dépôt)
 // Après le téléchargement (dossiers.zip_le) : « Et maintenant ? », 3 actions (demande de l'utilisateur, 23/12/2026), jusqu'à l'accusé de réception
 function zipPerime(){var z=DS.zip_le?+new Date(DS.zip_le):0;return z&&piecesDepot().some(function(p){var a=/-(\d{13})-/.exec((p.fichier_path||"").split("/").pop());return a&&+a[1]>z})}
+// Appareil : l'explication « Ouvrez le ZIP » s'y adapte
+function appareil(){var u=navigator.userAgent;return/iPhone|iPad|iPod/.test(u)||navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1?"ios":/Android/.test(u)?"android":"ordi"}
+var OUV={ios:"Ouvrez l’application Fichiers, puis Téléchargements. <b>Touchez le ZIP une fois :</b> un dossier apparaît à côté. Touchez ce dossier pour voir vos documents.",
+android:"Ouvrez l’application Fichiers, puis Téléchargements. <b>Touchez le ZIP, puis « Extraire »</b> : vos documents sont dans le dossier créé.",
+ordi:"Ouvrez le dossier Téléchargements et <b>double-cliquez sur le ZIP</b>. Sous Windows, choisissez ensuite « Extraire tout »."};
+// Téléphone : enregistrer les fichiers sans ZIP par le menu de partage (essai demandé par l'utilisateur, 23/12/2026)
+function sansZipOk(){try{return appareil()!="ordi"&&!!navigator.share&&navigator.canShare({files:[new File(["a"],"a.pdf",{type:"application/pdf"})]})}catch(e){return false}}
 function carteZip(){var P=piecesDepot(),n=P.filter(function(p){return p.fichier_path}).length,s=n>1?"s":"",m=DS.marches||{},en=DS.statut=="en_cours",i=PC.map(function(p){return p.code}).indexOf("depot"),ac=i>-1&&PC[i].fichier_path,
  suite=en&&n&&DS.zip_le,per=suite&&zipPerime(),fini=!en&&DS.statut=="depose",
  joindre=i>-1&&!ac?'<label class="btn'+(en?"":" o")+' sm dp-j">📎 Joindre l’accusé<input type="file" class="vh" data-u="'+i+'" aria-label="Joindre l’accusé de réception"></label>':"",
  h='<div class="card dp-z"><h2>'+(fini?"✅ Offre déposée":"📦 Mon dossier complet")+'</h2>';
  if(fini)h+=ac?'<p>L’accusé de réception est gardé ici : c’est votre preuve de dépôt. Il reste à attendre la réponse de l’acheteur.</p><button type="button" class="ds-l" data-o="'+i+'">📎 '+esc(PC[i].fichier_nom||"Accusé de réception")+'</button>':'<p>Joignez l’accusé de réception donné par le site de l’acheteur : c’est votre preuve de dépôt.</p>'+joindre;
  else h+='<p><b>'+(n?n+" fichier"+s+" joint"+s:"Aucun fichier joint pour l’instant")+'</b></p>';
- h+='<div class="dp-zb"><button type="button" class="btn'+(suite&&!per||!en?" o sm":"")+'" data-dpz="1"'+(n?"":" disabled")+'>'+(suite?"Télécharger à nouveau":"Télécharger tout mon dossier")+'</button>'
- +'<p class="note" id="dp_n" role="status">'+(per?"⚠️ Vous avez joint des fichiers depuis le dernier téléchargement : téléchargez à nouveau avant de déposer.":n?"Un seul fichier ZIP, rangé en « Candidature » et « Offre ».":"Ouvrez les étapes 1 et 2, puis touchez 📎 pour joindre vos fichiers. Le bouton s’activera.")+'</p></div>';
+ h+='<div class="dp-zb"><button type="button" class="btn'+(suite&&!per||!en?" o sm":"")+'" data-dpz="1"'+(n?"":" disabled")+'>'+(suite?"Télécharger à nouveau le ZIP":"Télécharger tout mon dossier")+'</button>'+(n&&sansZipOk()?'<button type="button" class="btn o sm dp-sz" data-dps="1">Enregistrer les fichiers sans ZIP</button>':"")
+ +'<p class="note" id="dp_n" role="status">'+(per?"⚠️ Vous avez joint des fichiers depuis le dernier téléchargement : téléchargez à nouveau avant de déposer.":n?"Le ZIP contient tout, rangé en « Candidature » et « Offre ».":"Ouvrez les étapes 1 et 2, puis touchez 📎 pour joindre vos fichiers. Le bouton s’activera.")+'</p></div>';
  if(suite){var l=limiteDepot(m),lk=lienDce({url_dce:m.url_depot||m.url_dce,url_depot:m.url_dce}),av=okurl(m.url)?m.url:"";
   h+='<div class="dp-et"><h3>Et maintenant ?</h3><ol>'
-  +'<li><b>Ouvrez le ZIP</b><p>Sur ordinateur : dossier Téléchargements, puis double-cliquez dessus. Sur téléphone : application Fichiers, puis Téléchargements.</p></li>'
+  +'<li><b>Ouvrez le ZIP</b><p>'+OUV[appareil()]+'</p>'+(sansZipOk()?'<p>Enregistrés sans ZIP ? Ils sont directement dans le dossier que vous avez choisi.</p>':"")+'</li>'
   +'<li><b>Déposez votre offre</b><p class="dp-l'+(l.u?" al":"")+'">'+(l.r?"<strong>"+l.r+".</strong> ":"")+l.t+'</p>'+(l.n?'<p>'+l.n+'</p>':"")
   +(lk.u||av?'<a class="btn sm" href="'+esc(lk.u||av)+'" target="_blank" rel="noopener">'+(lk.u?"Ouvrir le site de l’acheteur":"Chercher le site dans l’avis officiel")+'</a>':"")
-  +'<p>'+(lk.u?"Sur "+esc(lk.hote)+". ":"")+'Retrouvez le marché, touchez « Déposer un pli » ou « Répondre », puis ajoutez les fichiers du ZIP.</p></li>'
+  +'<p>'+(lk.u?"Sur "+esc(lk.hote)+". ":"")+'Retrouvez le marché, touchez « Déposer un pli » ou « Répondre », puis ajoutez vos fichiers.</p></li>'
   +'<li><b>Joignez l’accusé de réception</b><p>Le site vous le donne après le dépôt. C’est votre preuve : le dossier passera à « Déposé ».</p>'+(ac?'<p>📎 '+esc(PC[i].fichier_nom||"Accusé joint")+'</p>':joindre)+'</li></ol></div>'}
  if(n&&en)h+='<button type="button" class="ds-l" data-dpo="1">'+(suite?"Voir le guide complet du dépôt":"Et après ? Comment déposer mon offre")+'</button>';
  return h+'</div>'}
@@ -56,13 +63,26 @@ function faireZip(fs){var P=[],C=[],off=0,cl=0,d=new Date(),dt=(d.getFullYear()-
  return new Blob(P.concat(C,[e.buffer]),{type:"application/zip"})}
 function nomsZip(){var n={Candidature:0,Offre:0};return piecesDepot().filter(function(p){return p.fichier_path}).map(function(p){var c=nomEt(p.categorie),i=++n[c],x=/\.([A-Za-z0-9]{1,8})$/.exec(p.fichier_nom||p.fichier_path);
   return{path:p.fichier_path,nom:(c=="Offre"?"2-Offre/":"1-Candidature/")+(i<10?"0":"")+i+"-"+(DPN[p.code]||"Piece")+(x?"."+x[1].toLowerCase():"")}})}
-async function zipDossier(b){var F=nomsZip(),t=((DS.marches||{}).titre||"marche").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,50),fin=attente(b,"Préparation du dossier…"),n=$("dp_n"),fait=0,deb=Date.now();if(!F.length){fin();return}
- try{var i=0,suite=async function(){while(i<F.length){var f=F[i++],r=await SB.storage.from("dossiers").download(f.path);if(r.error||!r.data)throw new Error(f.nom);f.data=new Uint8Array(await r.data.arrayBuffer());n.textContent=++fait+" fichier"+(fait>1?"s":"")+" sur "+F.length+"…"}};
-  await Promise.all([suite(),suite(),suite()]);
-  var u=URL.createObjectURL(faireZip(F)),a=document.createElement("a");a.href=u;a.download="Dossier-"+t+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);
-  // Retenu en base pour revoir « Et maintenant ? » plus tard ou sur un autre appareil ; un échec ici ne gêne pas le téléchargement
-  var ds=DS,q=new Date(deb).toISOString();try{await SB.from("dossiers").update({zip_le:q}).eq("id",ds.id)}catch(x){}
-  ds.zip_le=q;if(DS===ds){rendu();$("dp_n").textContent="Dossier téléchargé ✓ ("+F.length+" fichier"+(F.length>1?"s":"")+")";var et=document.querySelector("#d_c .dp-et");if(et)et.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+// Lit les fichiers joints (3 à la fois) ; une erreur arrête tout : jamais de dossier incomplet
+async function lireFichiers(F,n){var i=0,fait=0,suite=async function(){while(i<F.length){var f=F[i++],r=await SB.storage.from("dossiers").download(f.path);if(r.error||!r.data)throw new Error(f.nom);f.data=new Uint8Array(await r.data.arrayBuffer());n.textContent=++fait+" fichier"+(fait>1?"s":"")+" sur "+F.length+"…"}};
+ await Promise.all([suite(),suite(),suite()])}
+// Retenu en base pour revoir « Et maintenant ? » plus tard ou sur un autre appareil ; un échec ici ne gêne pas l'enregistrement
+async function dossierPris(deb,txt){var ds=DS,q=new Date(deb).toISOString();try{await SB.from("dossiers").update({zip_le:q}).eq("id",ds.id)}catch(x){}
+ ds.zip_le=q;if(DS===ds){rendu();$("dp_n").textContent=txt;var et=document.querySelector("#d_c .dp-et");if(et)et.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+var MIME={pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",heic:"image/heic",webp:"image/webp",txt:"text/plain",csv:"text/csv",xls:"application/vnd.ms-excel",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",odt:"application/vnd.oasis.opendocument.text",ods:"application/vnd.oasis.opendocument.spreadsheet"},FPR=null;
+// Le menu de partage doit suivre un toucher : si la lecture a été trop longue, les fichiers restent prêts (FPR) et un second toucher suffit
+async function sansZip(b){var F=nomsZip(),n=$("dp_n"),cle=DS.id+F.map(function(f){return f.path}).join();if(!F.length)return;
+ if(!FPR||FPR.cle!=cle){var deb=Date.now(),fin=attente(b,"Préparation des fichiers…");
+  try{await lireFichiers(F,n)}catch(e){n.textContent="Les fichiers n’ont pas pu être préparés. Vérifiez votre connexion et réessayez.";return}finally{fin()}
+  if(!b.isConnected)return;
+  FPR={cle:cle,deb:deb,f:F.map(function(f){var x=(/\.(\w+)$/.exec(f.nom)||[])[1];return new File([f.data],f.nom.replace(/^\d-/,"").replace("/","-"),{type:MIME[x]||"application/octet-stream"})})}}
+ var P=FPR,k=P.f.length;
+ if(!navigator.canShare({files:P.f})){n.textContent="Votre téléphone ne permet pas d’enregistrer ce type de fichiers de cette façon. Utilisez « Télécharger tout mon dossier ».";return}
+ try{await navigator.share({files:P.f})}catch(e){if(e&&e.name=="AbortError")n.textContent="Enregistrement annulé.";else if(e&&e.name=="NotAllowedError"){b.textContent="Fichiers prêts : touchez pour enregistrer";n.textContent="Choisissez ensuite « Enregistrer dans Fichiers »."}else n.textContent="Le menu de partage ne s’est pas ouvert. Utilisez « Télécharger tout mon dossier ».";return}
+ FPR=null;await dossierPris(P.deb,k+" fichier"+(k>1?"s":"")+" transmis ✓")}
+async function zipDossier(b){var F=nomsZip(),t=((DS.marches||{}).titre||"marche").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,50),fin=attente(b,"Préparation du dossier…"),n=$("dp_n"),deb=Date.now();if(!F.length){fin();return}
+ try{await lireFichiers(F,n);
+  var u=URL.createObjectURL(faireZip(F)),a=document.createElement("a");a.href=u;a.download="Dossier-"+t+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);await dossierPris(deb,"Dossier téléchargé ✓ ("+F.length+" fichier"+(F.length>1?"s":"")+")")}
  catch(e){n.textContent="Le dossier n’a pas pu être préparé. Vérifiez votre connexion et réessayez."}finally{fin()}}
-$("d_c").addEventListener("click",function(e){var b=e.target.closest("[data-dpz]");if(b&&!b.disabled)zipDossier(b);
+$("d_c").addEventListener("click",function(e){var b=e.target.closest("[data-dpz]"),z=e.target.closest("[data-dps]");if(b&&!b.disabled)zipDossier(b);if(z&&!z.disabled)sansZip(z);
  if(e.target.closest("[data-dpo]")){var d=document.querySelector('#d_c [data-et="Dépôt"]');if(d){d.open=true;var g=d.querySelector(".dp-g");if(g)g.open=true;(g||d).scrollIntoView({block:"center",behavior:"smooth"})}}});
