@@ -1351,8 +1351,29 @@ test('dépôt : heure limite, pièces sans fichier, ZIP bien rangé, offre dépo
   const f = await dl.path(), py = require('child_process').execFileSync('python3', ['-c', 'import zipfile,sys,json;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print(json.dumps({n:z.read(n).decode() for n in z.namelist()}))', f]).toString();
   expect(JSON.parse(py)).toEqual({ '1-Candidature/01-DC1.pdf': 'contenu dc1', '2-Offre/01-Prix.xlsx': 'prix é' });
   await expect(page.locator('#dp_n')).toContainText('Dossier téléchargé ✓');
+  // Et maintenant ? : 3 actions, mention d'un fichier ajouté depuis, puis offre déposée avec l'accusé
+  await expect(page.locator('.dp-et li > b')).toHaveText(['Ouvrez le ZIP', 'Déposez votre offre', 'Joignez l’accusé de réception']);
+  await expect(page.locator('.dp-et a')).toHaveAttribute('href', 'https://www.achatpublic.com');
+  await expect(page.locator('.dp-et .dp-l')).toContainText('Il reste 10 jours');
+  await expect(page.locator('.dp-z')).not.toContainText('⚠️');
+  expect(await page.evaluate(() => { const p = PC.find(x => x.code == 'assur'); p.fichier_path = 'e/d/assur-' + (Date.now() + 5000) + '-a.pdf'; rendu(); const t = document.querySelector('.dp-z').textContent; p.fichier_path = null; rendu(); return t; })).toContain('téléchargez à nouveau avant de déposer');
   await page.click('[data-dpo]'); await expect(page.locator('.dp-g ol')).toBeVisible(); await expect(page.locator('.dp-g li')).toHaveCount(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.evaluate(() => { DS.statut = 'depose'; rendu(); });
-  await expect(page.locator('.dp-m')).toHaveText('✅ Offre déposée'); await expect(page.locator('.dp-g')).toHaveCount(0);
+  await expect(page.locator('.dp-m')).toHaveText('✅ Offre déposée'); await expect(page.locator('.dp-z h2')).toHaveText('✅ Offre déposée'); await expect(page.locator('.dp-et')).toHaveCount(0); await expect(page.locator('.dp-z .dp-j')).toHaveCount(1); await expect(page.locator('.dp-g')).toHaveCount(0);
+});
+
+test('dossier : fin de connexion sans second chargement (la case cochée reste cochée)', async ({ page }) => {
+  await page.goto('/'); await pret(page);
+  expect(await page.evaluate(async () => {
+    window.route = () => {}; let n = 0; const vus = [];
+    SB.from = () => { const q = {}; ['select', 'eq'].forEach(k => { q[k] = () => q; }); q.maybeSingle = async () => { n++; await new Promise(r => setTimeout(r, 50)); return { data: { id: DID, statut: 'en_cours', marches: { titre: 'M' }, dossier_pieces: [{ id: 'p', code: 'dc1', categorie: '1. Candidature', libelle: 'DC1', obligatoire: true, position: 0, fait: false }] }, error: null }; }; return q; };
+    E = { id: 'e' }; DID = 'd1';
+    await Promise.all([ouvrirDossier(), ouvrirDossier(1)]); vus.push(n);          // en même temps : un seul
+    PC[0].fait = true; await ouvrirDossier(1); vus.push(n, PC[0].fait);           // déjà affiché : rien ne change
+    await ouvrirDossier(); vus.push(n);                                           // on revient sur la page : rechargé
+    DID = 'd1'; const a = ouvrirDossier(); DID = 'd2'; await Promise.all([a, ouvrirDossier()]); vus.push(n, DS.id); // autre dossier : le dernier gagne
+    E = { id: 'autre' }; await ouvrirDossier(1); vus.push(n);                     // autre entreprise : rechargé
+    return vus;
+  })).toEqual([1, 1, true, 2, 4, 'd2', 5]);
 });

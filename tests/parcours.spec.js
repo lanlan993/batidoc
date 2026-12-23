@@ -179,12 +179,17 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
   const [zip] = await Promise.all([page.waitForEvent('download'), page.locator('#d_c [data-dpz]').click()]);
   expect(zip.suggestedFilename()).toMatch(/^Dossier-.+\.zip$/);
   expect(require('fs').readFileSync(await zip.path()).toString('latin1')).toContain('2-Offre/01-Memoire-technique.pdf');
+  await expect(page.locator('#d_c .dp-et li')).toHaveCount(3);
+  await page.reload(); // retenu en base : toujours là en revenant
+  await expect(page.locator('#d_c .dp-et li')).toHaveCount(3, { timeout: 20_000 });
   await page.locator('#d_c [data-dpo]').click();
   await expect(page.locator('#d_c .dp-g ol')).toBeVisible();
-  await page.locator('#d_c [data-et="Dépôt"] [data-u]').setInputFiles(path.join(__dirname, 'fichiers', 'piece.txt'));
+  await page.locator('#d_c .dp-z [data-u]').setInputFiles(path.join(__dirname, 'fichiers', 'piece.txt'));
   await expect(page.locator('#d_st')).toHaveValue('depose', { timeout: 20_000 });
   expect(await page.evaluate(async () => (await SB.from('dossiers').select('statut').eq('id', DS.id).single()).data.statut)).toBe('depose');
+  await expect(page.locator('#d_c .dp-z h2')).toHaveText('✅ Offre déposée');
 
+  await page.locator('#d_c [data-et="Offre"] summary').click();
   await page.locator('#d_c [data-q]').click();
   await expect(page).toHaveURL(/#espace$/);
   await expect(page.locator('#type')).toHaveValue('Devis');

@@ -9,15 +9,20 @@ async function creerDossier(m,btn){
  if(btn){btn.disabled=false;btn.textContent="Répondre"}
  if(r.error||!r.data){alert(/abonnement_inactif/.test(r.error&&r.error.message)?"Votre période d’essai est terminée. Choisissez une formule pour continuer.":/formule_equipe_requise/.test(r.error&&r.error.message)?"Les dossiers de réponse sont inclus dans la formule Équipe.":"Impossible de créer le dossier. Vérifiez votre connexion et réessayez.");return}
  DID=r.data;if(location.hash=="#dossier")ouvrirDossier();else location.hash="#dossier"}
-async function ouvrirDossier(){
+// Un seul chargement à la fois ; reste = fin de connexion (compte.js) : ne pas recharger un dossier déjà affiché, cela effaçait la case tout juste cochée
+var DCH=null,DSE=null;
+function ouvrirDossier(reste){var e=E&&E.id;if(DCH&&DCH.id==DID&&DCH.e==e)return DCH.p;if(reste&&DS&&DS.id==DID&&DSE==e)return Promise.resolve();
+ var c={e:e};DCH=c;c.p=lireDossier(c).finally(function(){if(DCH===c)DCH=null});return c.p}
+async function lireDossier(c){
  if(!DID){try{DID=localStorage.getItem("bd_did")}catch(x){}}
  if(!DID){location.hash="#marches";return}
- try{localStorage.setItem("bd_did",DID)}catch(x){}
+ c.id=DID;try{localStorage.setItem("bd_did",DID)}catch(x){}
  $("d_c").innerHTML='<div class="card"><p class="note">Chargement du dossier…</p></div>';
- var r=await SB.from("dossiers").select("id,statut,notes,memoire,marches(id,titre,acheteur,territoire,date_limite,limite_avis,url,url_dce,url_depot),dossier_pieces(*)").eq("id",DID).maybeSingle();
+ var r=await SB.from("dossiers").select("id,statut,notes,memoire,zip_le,marches(id,titre,acheteur,territoire,date_limite,limite_avis,url,url_dce,url_depot),dossier_pieces(*)").eq("id",DID).maybeSingle();
+ if(DCH!==c)return;
  if(r.error){$("d_c").innerHTML='<div class="card"><p class="note">Impossible de charger le dossier. Vérifiez votre connexion, puis rechargez la page.</p></div>';return}
  if(!r.data){DID=null;try{localStorage.removeItem("bd_did")}catch(x){}location.hash="#marches";return}
- DS=r.data;PC=DS.dossier_pieces.sort(function(a,b){return rangEt(a.categorie)-rangEt(b.categorie)||a.position-b.position});DSO=null;rendu()}
+ DS=r.data;DSE=c.e;PC=DS.dossier_pieces.sort(function(a,b){return rangEt(a.categorie)-rangEt(b.categorie)||a.position-b.position});DSO=null;rendu()}
 // Page refaite le 23/12/2026 (demande de l'utilisateur) : carte du marché (date limite, pièces prêtes), puis 4 étapes repliables.
 // Le dépôt passe avant « Si vous êtes retenu » ; DSO = étapes ouvertes (au départ : aucune, choix de l'utilisateur du 23/12/2026).
 var DSO=null,ETD=["Candidature","Offre","Dépôt","Si vous êtes retenu"],ETA=["Présentez votre entreprise","Vos prix et votre méthode","Envoyez votre offre à temps","À préparer seulement si vous gagnez"];
