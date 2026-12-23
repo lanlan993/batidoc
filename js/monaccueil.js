@@ -4,7 +4,7 @@
 // avec leur avancement de facturation, et les choses à faire. Chaque bulle mène à la bonne page de « Mon espace ».
 var AMN=0,AMD=null;
 function amBulle(ic,lib,val,sous,go,cl){return'<button type="button" class="am-bu'+(cl?" "+cl:"")+'" data-am="'+go+'"><span class="am-ic" aria-hidden="true">'+ic+'</span><small>'+lib+'</small><b>'+val+'</b>'+(sous?'<small class="am-s">'+sous+'</small>':'')+'</button>'}
-async function monAccueil(){if(!S||!E)return;var n=++AMN;
+async function monAccueil(){if(!S||!E)return;var n=++AMN;annoncesAccueil();
  var r=await Promise.all([SB.from("chantiers").select("id,nom,commune,created_at,clients(nom)").eq("entreprise_id",E.id),
   SB.from("documents").select("id,type,statut,chantier_id,total_ht,total_ttc,acompte_deduit,date_emission,avenant_de,created_at").eq("entreprise_id",E.id),
   SB.from("paiements").select("montant,date_paiement,objet").eq("entreprise_id",E.id),
@@ -41,6 +41,7 @@ function dessinerAccueil(){var D=AMD,b=$("am_b");if(!D||!b)return;
   +(faire.length>4?'<div class="row cl-h"><button class="btn o sm" type="button" data-am="faire">Voir tout ('+faire.length+')</button></div>':'')}
 function allerEspace(k){if(location.hash!="#espace")location.hash="#espace";ongletEspace(k)}
 $("acc_moi").addEventListener("click",async function(e){var t=e.target.closest("[data-am]");if(!t)return;var g=t.dataset.am;
+ if(g=="pub"){ANGO="pub";return}
  if(t.tagName=="A"&&g)e.preventDefault();
  if(g=="doc"||g=="docs"){allerEspace(g);return}
  if(g=="cha"||g=="fact"){if(g=="fact"&&typeof choisirVue=="function"){RTV="glob";RTP="mois";RTC=null}allerEspace("cha");return}

@@ -9,7 +9,7 @@ var ATXT="",ROLE="",INV="";
 function accueilEtat(){
  if(typeof accueilMoi=="function"&&!$("v-accueil").hidden)accueilMoi();
  var a=!!S,h=$("h_cta"),pn=$("p_note");
- var p=estPart();h.textContent=p?"Voir mes annonces":a?"Accéder à mon espace":"Essayer gratuitement 5 jours";h.setAttribute("href",p?"#annonces":a?"#espace":"#inscription");$("h_part").setAttribute("href",a?"#annonces":"#particulier");
+ var p=estPart();h.textContent=p?"Voir mes annonces":a?"Accéder à mon espace":"Essayer gratuitement 5 jours";h.setAttribute("href",p?"#annonces":a?"#espace":"#inscription");$("h_part").setAttribute("href",a?"#annonces":"#particulier");$("h_part2").setAttribute("href",a?"#annonces":"#particulier");
  pn.textContent=p?"Ces formules sont destinées aux entreprises. Pour les particuliers, Kazdom est gratuit.":a?(ATXT||"Vous êtes connecté."):"5 jours d’essai gratuit sur toutes les formules.";
  document.querySelectorAll("[data-pl]").forEach(function(b){
   if(!b.dataset.t)b.dataset.t=b.textContent;

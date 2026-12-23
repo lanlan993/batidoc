@@ -1170,3 +1170,25 @@ test('FAQ « Que peut faire Kazdom ? » : mène à la présentation', async ({ p
   await expect(page).toHaveURL(/#presentation$/);
   await expect(page.locator('#acc_pub h1')).toBeVisible();
 });
+
+test('« Publier une annonce » en évidence : présentation, Marchés, raccourci et carte « Mes annonces » de Mon accueil', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#acc_part')).toBeVisible();
+  await expect(page.locator('#h_part2')).toHaveAttribute('href', '#particulier');
+  await page.evaluate(() => {
+    const fin = new Date(Date.now() + 864e5).toISOString();
+    S = { user: { id: 'u', user_metadata: {} } }; window.E = { id: 'e', nom: 'Bati Test' };
+    AMAN = [{ id: 'a1', titre: 'Pose de carrelage', commune: 'Schoelcher', territoire: 'martinique', statut: 'publie', date_limite: fin }, { id: 'a2', titre: 'Annonce finie', statut: 'clos', date_limite: fin }];
+    AMIN = [{ marche_id: 'a1' }, { marche_id: 'a1' }];
+    CVL = [{ marche_id: 'a1', entreprise_id: 'x', role: 'auteur', titre: 'Pose de carrelage', interlocuteur: 'X', non_lus: 1, dernier_message_le: fin }];
+    document.getElementById('acc_pub').hidden = true; document.getElementById('acc_moi').hidden = false; majBadgesConv();
+  });
+  await expect(page.locator('.am-pub')).toBeVisible();
+  await expect(page.locator('#am_an .am-ch')).toHaveCount(1);
+  await expect(page.locator('#am_an')).toContainText('2 entreprises intéressées');
+  await expect(page.locator('#am_an')).toContainText('1 nouveau message');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= 390)).toBe(true);
+  await page.evaluate(() => { AMAN = []; dessinerAnnoncesAcc(); });
+  await expect(page.locator('#am_an_c')).toBeHidden();
+  await expect(page.locator('#m_pub a')).toHaveCount(2);
+});

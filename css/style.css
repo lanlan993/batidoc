@@ -841,3 +841,13 @@ body.cv-on{overflow:hidden}
 .cv-fv iframe{flex:1;width:100%;min-height:0;border:1px solid var(--bd);border-radius:10px;background:#fff}
 /* Marchés : boutons d'une annonce (Suivre, Intéressé, Discuter, Signaler) qui passent à la ligne sur téléphone au lieu d'élargir la page */
 #m_l .item>span:last-child{flex:0 1 auto;max-width:100%;flex-wrap:wrap;white-space:normal;justify-content:flex-end;min-width:0}
+/* « Publier une annonce » mis en évidence (23/12/2026) : raccourci de Mon accueil, haut de Marchés, encadré de la présentation */
+.am-q a.am-pub{grid-column:1/-1;flex-direction:row;justify-content:center;gap:8px;padding:12px;font-size:14.5px;border-color:var(--ac);color:var(--ac)}
+.am-an-i{display:block;margin-top:6px;font-size:13px;color:var(--mu)}.am-an-i .am-r{color:var(--tc);white-space:nowrap}
+.pub-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;border-color:var(--ac)}
+.pub-b p{margin:0;flex:1 1 260px;text-align:center}.pub-a{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pub-a .btn{margin:0}
+.pub-v{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 20px;max-width:860px;margin:32px auto;padding:22px 20px;border:2px solid var(--ac);border-radius:24px;background:var(--card);text-align:center}
+.pub-v .ic{font-size:34px;line-height:1}.pub-v>div{flex:1 1 300px}.pub-v h2{margin:0 0 6px;font-size:22px}.pub-v p{margin:0;color:var(--mu)}
+@media(min-width:700px){.pub-b p,.pub-v>div{text-align:left}}
+@media(max-width:899px){.pub-v{margin:28px 16px}}
+.am-q{align-items:stretch}.am-q a{position:relative}.am-q a .bdg{position:absolute;top:6px;right:6px;margin:0;font-size:12px}

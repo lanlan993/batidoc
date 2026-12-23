@@ -149,7 +149,7 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
   expect(contenu).toContain('Pièce de test Kazdom');
 
   await page.reload();
-  await expect(page.locator('#d_st')).toHaveValue('depose');
+  await expect(page.locator('#d_st')).toHaveValue('depose', { timeout: 20_000 });
   await expect(page.locator('#d_n')).toHaveValue('Visite de site obligatoire ?');
   await expect(page.locator('#d_c [data-f="0"]')).toBeChecked();
   await page.locator('#d_c [data-x]').click();
@@ -334,7 +334,7 @@ test('messagerie entre entreprises : équipe de l’auteur, fiche client remplie
   await expect(emp).toHaveURL(/#accueil$/, { timeout: 20_000 }); nouveaux.push(emp);
   await expect.poll(() => emp.evaluate(() => E && E.nom), { timeout: 20_000 }).toBe('Entreprise Auteur Test');
   // Le patron publie l'annonce au nom de l'entreprise
-  await A.goto('/#annonces');
+  await A.goto('/#accueil'); await A.click('.am-pub'); await expect(A.locator('#an_ti')).toBeFocused();
   await A.fill('#an_ti', titre); await A.fill('#an_co', 'Le Lamentin');
   await A.fill('#an_d', 'Annonce de test automatique.'); await A.click('#an_ok');
   await expect(A.locator('#an_m')).toContainText('Annonce publiée');
@@ -351,6 +351,14 @@ test('messagerie entre entreprises : équipe de l’auteur, fiche client remplie
   await expect(B.locator('#cv_t')).toHaveText('Entreprise Auteur Test');
   await B.fill('#cv_s', 'Bonjour, quelle surface de carrelage ?'); await B.click('#cv_go');
   await expect(B.locator('#cv_m .cv-bu.moi').last()).toContainText('surface');
+  // L'annonce est en évidence sur « Mon accueil » de toute l'équipe, et pas proposée à sa propre entreprise dans Marchés
+  await emp.goto('/#marches'); await emp.click('#m_tabs [data-ty="prive"]');
+  await expect(emp.locator('#m_l .item', { hasText: titre }).locator('a[data-an-go]')).toHaveText('Votre annonce', { timeout: 20_000 });
+  await emp.goto('/#accueil');
+  await expect(emp.locator('#am_an')).toContainText('1 entreprise intéressée', { timeout: 20_000 });
+  await expect(emp.locator('#am_an')).toContainText('1 nouveau message');
+  await emp.locator('#am_an [data-an-go]').first().click();
+  await expect(emp.locator('#an_l .line', { hasText: titre })).toBeInViewport({ timeout: 20_000 });
 
   // 1. L'employé de l'auteur voit la conversation dans « Mes conversations » et répond
   await emp.goto('/#marches');
@@ -1837,7 +1845,7 @@ test('mes prestations (étoile) et modèles de devis : garder, mettre à jour le
 test('« Mon entreprise » en sections : encart « À compléter » qui se met à jour', async ({ page }) => {
   await inscrire(page, 'ent', 'Sections Entreprise');
   await page.click('#es_tabs [data-es="ent"]');
-  for (const t of ['Identité', 'Coordonnées', 'Assurance décennale', 'TVA', 'Déchets de chantier']) await expect(page.locator('.ent-s h3', { hasText: t })).toBeVisible();
+  for (const t of ['Identité', '📞 Coordonnées', '🏦 Coordonnées bancaires', 'Assurance décennale', 'TVA', 'Déchets de chantier']) await expect(page.locator('.ent-s h3', { hasText: t })).toBeVisible();
   await expect(page.locator('#e_mq')).toContainText('e-mail');
   await expect(page.locator('#e_mq')).toContainText('téléphone');
   await page.fill('#e_mail', 'patron@exemple.fr');

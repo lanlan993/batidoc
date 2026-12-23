@@ -10,6 +10,7 @@ function convDe(m,e){return CVL.filter(function(c){return c.marche_id==m&&c.entr
 function pastille(n){return n?' <span class="bdg cv-n">'+n+'</span>':""}
 function heureCv(d){d=new Date(d);var a=new Date();return d.toDateString()==a.toDateString()?d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 function majBadgesConv(){
+ if(typeof dessinerAnnoncesAcc=="function")dessinerAnnoncesAcc();
  document.querySelectorAll("button[data-cvm]").forEach(function(b){var c=convDe(b.dataset.cvm,b.dataset.cve);b.innerHTML="💬 Discuter"+pastille(c?c.non_lus:0)});
  var L=CVL.filter(function(c){return c.role=="entreprise"||(E&&E.id)}),cc=$("cv_c");
  if(cc){cc.hidden=!L.length;$("cv_l").innerHTML=L.map(function(c){return'<button type="button" class="cv-it'+(c.non_lus?" nl":"")+'" data-cvo="'+c.marche_id+'" data-cvoe="'+c.entreprise_id+'"><span><b>'+esc(c.interlocuteur)+'</b> · <small>'+(c.role=="auteur"?"📢 Votre annonce : ":"")+esc(c.titre)+'</small><br><small class="note">'+esc(c.dernier_texte||c.premier_message||"Vous êtes intéressé par cette annonce.")+'</small></span><span class="cv-d">'+heureCv(c.dernier_message_le)+pastille(c.non_lus)+'</span></button>'}).join("")}
