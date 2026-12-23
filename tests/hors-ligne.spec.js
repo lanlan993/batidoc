@@ -1339,12 +1339,19 @@ test('dépôt : heure limite, pièces sans fichier, ZIP bien rangé, offre dépo
   expect(r).toEqual(['Il reste 4 jours / Avant le 15/01/2027 à 12 h 00. ?', 'Il reste 5 jours / Avant le 15/01/2027 à 12 h 00 en Martinique, 17 h 00 à Paris.', 'Il reste 22 heures / Avant le 11/01/2027.', 'Délai dépassé / Avant le 10/01/2027 à 08 h 00 en Guyane, 12 h 00 à Paris.']);
   await expect(page.locator('.dp-c')).toContainText('Il reste 10 jours');
   await expect(page.locator('.dp-m li')).toHaveText(['Pièce assur']);
+  // Bouton visible même quand toutes les étapes sont fermées ; sans fichier, il explique quoi faire
+  await page.evaluate(() => { DSO = {}; rendu(); });
+  await expect(page.locator('#d_c .ds-e[open]')).toHaveCount(0);
+  await expect(page.locator('.dp-z')).toContainText('2 fichiers joints');
+  await page.evaluate(() => { window.SP = PC; PC = PC.map(p => ({ ...p, fichier_path: null })); rendu(); });
+  await expect(page.locator('[data-dpz]')).toBeDisabled(); await expect(page.locator('.dp-z')).toContainText('touchez 📎');
+  await page.evaluate(() => { PC = SP; rendu(); });
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-dpz]')]);
   expect(dl.suggestedFilename()).toBe('Dossier-Reno-mairie.zip');
   const f = await dl.path(), py = require('child_process').execFileSync('python3', ['-c', 'import zipfile,sys,json;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print(json.dumps({n:z.read(n).decode() for n in z.namelist()}))', f]).toString();
   expect(JSON.parse(py)).toEqual({ '1-Candidature/01-DC1.pdf': 'contenu dc1', '2-Offre/01-Prix.xlsx': 'prix é' });
   await expect(page.locator('#dp_n')).toContainText('Dossier téléchargé ✓');
-  await page.click('.dp-g summary'); await expect(page.locator('.dp-g li')).toHaveCount(5);
+  await page.click('[data-dpo]'); await expect(page.locator('.dp-g ol')).toBeVisible(); await expect(page.locator('.dp-g li')).toHaveCount(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.evaluate(() => { DS.statut = 'depose'; rendu(); });
   await expect(page.locator('.dp-m')).toHaveText('✅ Offre déposée'); await expect(page.locator('.dp-g')).toHaveCount(0);

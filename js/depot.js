@@ -12,20 +12,25 @@ function limiteDepot(m,now){if(!m.date_limite)return{t:"Date limite : voir l’
  else{t=d.toLocaleDateString("fr-FR",{timeZone:"Europe/Paris"});n="Vérifiez l’heure dans le règlement (RC)."}
  return{t:"Avant le "+t+".",r:r,n:n,u:ms<1728e5}}
 function piecesDepot(){return PC.filter(function(p){var n=nomEt(p.categorie);return n=="Candidature"||n=="Offre"})}
-function blocDepot(m){var P=piecesDepot(),F=P.filter(function(p){return p.fichier_path}),M=P.filter(function(p){return p.obligatoire&&!p.fichier_path}),l=limiteDepot(m),en=DS.statut=="en_cours",s=okurl(m.url_depot)?m.url_depot:okurl(m.url_dce)?m.url_dce:"",
+function blocDepot(m){var P=piecesDepot(),M=P.filter(function(p){return p.obligatoire&&!p.fichier_path}),l=limiteDepot(m),en=DS.statut=="en_cours",s=okurl(m.url_depot)?m.url_depot:okurl(m.url_dce)?m.url_dce:"",
  h='<div class="dp-b">';
  if(en)h+='<div class="dp-c'+(l.u?" al":"")+'"><b>'+(l.r||"Date limite")+'</b><p>'+l.t+'</p>'+(l.n?'<p class="note">'+l.n+'</p>':"")+'</div>'
   +(M.length?'<div class="dp-m"><b>⚠️ '+M.length+' pièce'+(M.length>1?"s":"")+' sans fichier joint</b><ul>'+M.map(function(p){return'<li>'+esc(p.libelle)+(p.fait?' <small>(cochée)</small>':"")+'</li>'}).join("")+'</ul><p class="note">Toutes ne sont pas forcément demandées : comparez avec le règlement.</p></div>':'<div class="dp-m ok"><b>✅ Toutes les pièces principales sont jointes</b></div>');
  else h+='<div class="dp-m ok"><b>✅ Offre déposée</b></div>';
- h+='<button type="button" class="btn'+(en?"":" o sm")+'" data-dpz="1"'+(F.length?"":" disabled")+'>Télécharger tout mon dossier</button><p class="note" id="dp_n" role="status">'+(F.length?F.length+" fichier"+(F.length>1?"s":"")+" dans un ZIP, rangé"+(F.length>1?"s":"")+" en « Candidature » et « Offre ».":"Joignez d’abord vos pièces avec 📎 dans les étapes 1 et 2.")+'</p>';
  if(en)h+='<details class="ds-lx dp-g"><summary>Comment déposer mon offre ?</summary><ol>'
   +'<li><b>Prenez un ordinateur, la veille au plus tard.</b> Une offre en retard est refusée, même d’une minute.</li>'
-  +'<li><b>Téléchargez votre dossier</b> avec le bouton ci-dessus, puis ouvrez le ZIP pour en sortir les fichiers.</li>'
+  +'<li><b>Téléchargez votre dossier</b> avec « Télécharger tout mon dossier », sous les 4 étapes, puis ouvrez le ZIP pour en sortir les fichiers.</li>'
   +'<li><b>Allez sur le site de l’acheteur</b>'+(s?' ('+esc(s.replace(/^https?:\/\/(www\.)?/,"").split(/[\/?#]/)[0])+')':"")+', connectez-vous et retrouvez le marché.</li>'
   +'<li><b>Choisissez « Déposer un pli » ou « Répondre »</b>, puis ajoutez les fichiers de la candidature et ceux de l’offre.</li>'
   +'<li><b>Validez et gardez l’accusé de réception.</b> Joignez-le ci-dessous avec 📎 : c’est votre preuve de dépôt.</li></ol>'
   +'<p class="note"><b>Signature :</b> souvent, on ne signe qu’une fois le marché gagné. Si le règlement demande une signature électronique dès le dépôt, prévoyez plusieurs jours pour l’obtenir. <b>Papier :</b> n’imprimez rien, sauf si le règlement le demande.</p></details>';
  return h+'</div>'}
+// Cadre toujours visible sous les 4 étapes (23/12/2026 : l'utilisateur ne trouvait pas le bouton, caché dans l'étape Dépôt)
+function carteZip(){var P=piecesDepot(),n=P.filter(function(p){return p.fichier_path}).length,s=n>1?"s":"";
+ return'<div class="card dp-z"><h2>📦 Mon dossier complet</h2><p><b>'+(n?n+" fichier"+s+" joint"+s:"Aucun fichier joint pour l’instant")+'</b></p>'
+ +'<button type="button" class="btn" data-dpz="1"'+(n?"":" disabled")+'>Télécharger tout mon dossier</button>'
+ +'<p class="note" id="dp_n" role="status">'+(n?"Un seul fichier ZIP, rangé en « Candidature » et « Offre ».":"Ouvrez les étapes 1 et 2, puis touchez 📎 pour joindre vos fichiers. Le bouton s’activera.")+'</p>'
+ +(n&&DS.statut=="en_cours"?'<button type="button" class="ds-l" data-dpo="1">Et après ? Comment déposer mon offre</button>':"")+'</div>'}
 // ZIP sans compression (les PDF et photos sont déjà compressés), noms en UTF-8
 var CRCT;function crc32(b){if(!CRCT){CRCT=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRCT[n]=c>>>0}}var r=0xFFFFFFFF;for(var i=0;i<b.length;i++)r=CRCT[(r^b[i])&255]^(r>>>8);return(r^0xFFFFFFFF)>>>0}
 function faireZip(fs){var P=[],C=[],off=0,cl=0,d=new Date(),dt=(d.getFullYear()-1980<<9|d.getMonth()+1<<5|d.getDate())&65535,tm=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1;
@@ -42,4 +47,5 @@ async function zipDossier(b){var F=nomsZip(),t=((DS.marches||{}).titre||"marche"
   await Promise.all([suite(),suite(),suite()]);
   var u=URL.createObjectURL(faireZip(F)),a=document.createElement("a");a.href=u;a.download="Dossier-"+t+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);n.textContent="Dossier téléchargé ✓ ("+F.length+" fichier"+(F.length>1?"s":"")+")"}
  catch(e){n.textContent="Le dossier n’a pas pu être préparé. Vérifiez votre connexion et réessayez."}finally{fin()}}
-$("d_c").addEventListener("click",function(e){var b=e.target.closest("[data-dpz]");if(b&&!b.disabled)zipDossier(b)});
+$("d_c").addEventListener("click",function(e){var b=e.target.closest("[data-dpz]");if(b&&!b.disabled)zipDossier(b);
+ if(e.target.closest("[data-dpo]")){var d=document.querySelector('#d_c [data-et="Dépôt"]');if(d){d.open=true;var g=d.querySelector(".dp-g");if(g)g.open=true;(g||d).scrollIntoView({block:"center",behavior:"smooth"})}}});

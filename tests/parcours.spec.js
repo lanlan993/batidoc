@@ -176,10 +176,11 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
   // Dépôt : dossier complet en ZIP, accusé de réception = dossier déposé
   await page.selectOption('#d_st', 'en_cours');
   await expect(page.locator('.dp-c')).toHaveCount(1);
-  await page.locator('#d_c [data-et="Dépôt"] summary').first().click();
   const [zip] = await Promise.all([page.waitForEvent('download'), page.locator('#d_c [data-dpz]').click()]);
   expect(zip.suggestedFilename()).toMatch(/^Dossier-.+\.zip$/);
   expect(require('fs').readFileSync(await zip.path()).toString('latin1')).toContain('2-Offre/01-Memoire-technique.pdf');
+  await page.locator('#d_c [data-dpo]').click();
+  await expect(page.locator('#d_c .dp-g ol')).toBeVisible();
   await page.locator('#d_c [data-et="Dépôt"] [data-u]').setInputFiles(path.join(__dirname, 'fichiers', 'piece.txt'));
   await expect(page.locator('#d_st')).toHaveValue('depose', { timeout: 20_000 });
   expect(await page.evaluate(async () => (await SB.from('dossiers').select('statut').eq('id', DS.id).single()).data.statut)).toBe('depose');

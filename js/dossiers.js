@@ -55,6 +55,7 @@ function rendu(){
  +'<p class="note">Cochez une pièce quand elle est prête, touchez 📎 pour joindre le fichier. Cette liste est un aide-mémoire : seuls l’avis et le règlement de consultation font foi.</p></div>';
  h+=carteDce(m);
  h+=E4.map(function(e,k){return'<details class="card ds-e'+(e.fini?" fini":"")+'" data-et="'+esc(e.n)+'"'+(DSO[e.n]?" open":"")+'><summary><span class="ds-n" aria-hidden="true">'+(e.fini?"✓":k+1)+'</span><span class="ds-st"><b>'+esc(e.n)+'</b><small>'+esc(ETA[ETD.indexOf(e.n)]||"")+'</small></span><span class="ds-nb" aria-label="'+e.ok+' pièces prêtes sur '+e.t+'">'+e.ok+'/'+e.t+'</span></summary>'+(e.n=="Dépôt"?blocDepot(m):"")+e.l.map(function(i){return pieceD(PC[i],i,m)}).join("")+'</details>'}).join("");
+ h+=carteZip();
  h+='<div class="card"><h2>Notes</h2><textarea id="d_n" aria-label="Notes" placeholder="Questions à poser à l’acheteur, idées pour le mémoire…">'+esc(DS.notes||"")+'</textarea><p class="note">Enregistré automatiquement quand vous quittez le champ.</p></div>'
  +'<div class="ds-del"><button type="button" class="ds-l" data-del="1">Supprimer ce dossier</button><p class="note">Supprime la liste et les fichiers joints. Le marché reste visible.</p></div>';
  $("d_c").innerHTML=h}
