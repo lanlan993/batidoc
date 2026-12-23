@@ -137,7 +137,10 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
   await expect(page).toHaveURL(/#dossier$/);
   await expect(page.locator('#d_c input[type=checkbox]')).toHaveCount(15);
   await expect(page.locator('#d_c .ds-dce > a')).toHaveAttribute('href', /^https?:/);
+  await expect(page.locator('#d_c .ds-e')).toHaveCount(4);
+  await expect(page.locator('#d_c .ds-e[open]')).toHaveCount(0);
 
+  await page.locator('#d_c [data-et="Candidature"] summary').click();
   await page.locator('#d_c [data-f="0"]').check();
   await expect(page.locator('#d_c')).toContainText('1 sur 11', { timeout: 15_000 });
   await page.selectOption('#d_st', 'depose');
@@ -153,6 +156,7 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
   await expect(page.locator('#d_st')).toHaveValue('depose', { timeout: 20_000 });
   await expect(page.locator('#d_n')).toHaveValue('Visite de site obligatoire ?');
   await expect(page.locator('#d_c [data-f="0"]')).toBeChecked();
+  await page.locator('#d_c [data-et="Candidature"] summary').click();
   await page.locator('#d_c [data-x]').click();
   await expect(page.locator('#d_c [data-o]')).toHaveCount(0);
 

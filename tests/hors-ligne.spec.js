@@ -1264,7 +1264,9 @@ test('dossier de réponse : étapes repliables, dépôt avant « si vous êtes r
     return ouvrirDossier();
   });
   await expect(page.locator('#d_c .ds-st b')).toHaveText(['Candidature', 'Offre', 'Dépôt', 'Si vous êtes retenu']);
-  await expect(page.locator('#d_c details[open]')).toHaveCount(1);
+  // En arrivant, les étapes sont toutes fermées ; on touche pour ouvrir
+  await expect(page.locator('#d_c .ds-e[open]')).toHaveCount(0);
+  await page.click('#d_c [data-et="Candidature"] summary');
   await expect(page.locator('#d_c [data-et="Candidature"]')).toHaveAttribute('open', '');
   await expect(page.locator('#d_c .ds-c .al')).toContainText('3 jours restants');
   // Dossier de l'acheteur : lien direct, site seul, ou avis officiel

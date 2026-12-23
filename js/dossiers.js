@@ -19,7 +19,7 @@ async function ouvrirDossier(){
  if(!r.data){DID=null;try{localStorage.removeItem("bd_did")}catch(x){}location.hash="#marches";return}
  DS=r.data;PC=DS.dossier_pieces.sort(function(a,b){return rangEt(a.categorie)-rangEt(b.categorie)||a.position-b.position});DSO=null;rendu()}
 // Page refaite le 23/12/2026 (demande de l'utilisateur) : carte du marché (date limite, pièces prêtes), puis 4 étapes repliables.
-// Le dépôt passe avant « Si vous êtes retenu » ; DSO = étapes ouvertes (au départ : la première qui n'est pas finie).
+// Le dépôt passe avant « Si vous êtes retenu » ; DSO = étapes ouvertes (au départ : aucune, choix de l'utilisateur du 23/12/2026).
 var DSO=null,ETD=["Candidature","Offre","Dépôt","Si vous êtes retenu"],ETA=["Présentez votre entreprise","Vos prix et votre méthode","Envoyez votre offre à temps","À préparer seulement si vous gagnez"];
 function nomEt(c){return String(c||"").replace(/^\d+\.\s*/,"")}
 function rangEt(c){var i=ETD.indexOf(nomEt(c));return i<0?9:i}
@@ -46,7 +46,7 @@ function rendu(){
  var m=DS.marches||{titre:"Marché"},ob=PC.filter(function(p){return p.obligatoire}),ok=ob.filter(function(p){return p.fait}).length,ms=m.date_limite?new Date(m.date_limite)-Date.now():null,j=ms==null?null:Math.floor(ms/864e5),E4=[];
  PC.forEach(function(p,i){var n=nomEt(p.categorie),e=E4.filter(function(x){return x.n==n})[0];if(!e)E4.push(e={n:n,l:[]});e.l.push(i)});
  E4.forEach(function(e){var o=e.l.filter(function(i){return PC[i].obligatoire});e.t=o.length;e.ok=o.filter(function(i){return PC[i].fait}).length;e.fini=e.t>0&&e.ok==e.t});
- if(!DSO){DSO={};var p1=E4.filter(function(e){return!e.fini})[0];if(p1)DSO[p1.n]=1}
+ if(!DSO)DSO={};
  var h='<div class="card ds-h"><p class="kick">Dossier de réponse</p><h2>'+esc(m.titre)+'</h2><p class="note">'+esc(m.acheteur||"")+'</p>'
  +'<div class="ds-c"><div'+(j!=null&&j<=7?' class="al"':'')+'><small>Date limite</small><b>'+(m.date_limite?new Date(m.date_limite).toLocaleDateString("fr-FR"):"Voir l’avis")+'</b><small>'+(j==null?"&nbsp;":ms<=0?"dépassée":j==0?"moins de 24 h":j+" jour"+(j>1?"s":"")+" restant"+(j>1?"s":""))+'</small></div>'
  +'<div><small>Pièces prêtes</small><b>'+ok+' sur '+ob.length+'</b><div class="bar2" role="presentation"><i style="width:'+(ob.length?Math.round(100*ok/ob.length):0)+'%"></i></div></div></div>'
