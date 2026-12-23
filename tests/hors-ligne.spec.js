@@ -1255,7 +1255,7 @@ test('dossier de réponse : étapes repliables, dépôt avant « si vous êtes r
     const P = (code, categorie, position, o) => ({ id: code, code, categorie, position, libelle: 'Pièce ' + code, aide: 'Aide ' + code, obligatoire: true, fait: false, ...o });
     window.PIECES = [P('dc1', '1. Candidature', 0, { url_aide: 'https://www.economie.gouv.fr/x' }), P('kbis', '1. Candidature', 1, { obligatoire: false }), P('prix', '2. Offre', 2), P('urssaf', '3. Si vous êtes retenu', 3, { url_aide: 'https://www.urssaf.fr' }), P('depot', '4. Dépôt', 4, { fichier_path: 'a/b', fichier_nom: 'un-fichier-au-nom-vraiment-tres-long-pour-le-telephone.pdf' })];
     SB.from = () => { const q = { then: ok => ok({ data: null }) }; ['select', 'eq', 'update'].forEach(k => { q[k] = () => q; });
-      q.maybeSingle = async () => ({ data: { id: 'd', statut: 'en_cours', marches: { titre: 'Rénovation de la mairie', acheteur: 'Commune', url: 'https://www.boamp.fr/x', url_dce: 'https://www.achatpublic.com/dce?id=1', url_depot: 'https://www.achatpublic.com', date_limite: new Date(Date.now() + 3 * 864e5).toISOString() }, dossier_pieces: PIECES } }); return q; };
+      q.maybeSingle = async () => ({ data: { id: 'd', statut: 'en_cours', marches: { titre: 'Rénovation de la mairie', acheteur: 'Commune', url: 'https://www.boamp.fr/x', url_dce: 'https://www.achatpublic.com/dce?id=1', url_depot: 'https://www.achatpublic.com', date_limite: new Date(Date.now() + 3 * 864e5 + 36e5).toISOString() }, dossier_pieces: PIECES } }); return q; };
     window.route = () => {}; // la fin du chargement ne doit pas remplacer la page simulée
     DID = 'd'; ['accueil', 'marches', 'connexion'].forEach(k => { const v = document.getElementById('v-' + k); if (v) v.hidden = true; }); document.getElementById('v-dossier').hidden = false;
     return ouvrirDossier();
@@ -1317,4 +1317,30 @@ test('mémoire technique : faits connus remplis, phrases à compléter, PDF refu
   await expect(page.locator('#mt_meth')).toHaveValue('');
   await page.click('[data-mt="x"]');
   await expect(page.locator('#mt')).toBeHidden();
+});
+
+test('dépôt : heure limite, pièces sans fichier, ZIP bien rangé, offre déposée', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(async () => {
+    window.route = () => {}; document.querySelectorAll('section[id^="v-"]').forEach(v => { v.hidden = v.id != 'v-dossier'; });
+    const T = { 'e/a': 'contenu dc1', 'e/b': 'prix é' };
+    Object.defineProperty(SB, 'storage', { value: { from: () => ({ download: async k => ({ data: new Blob([T[k]]), error: null }) }) } });
+    DS = { id: 'd', statut: 'en_cours', marches: { titre: 'Réno. mairie', territoire: 'martinique', date_limite: new Date(Date.now() + 10 * 864e5 + 36e5).toISOString(), url_depot: 'https://www.achatpublic.com' } };
+    PC = [['dc1', '1. Candidature', 'e/a', 'Mon DC1.PDF'], ['assur', '1. Candidature'], ['prix', '2. Offre', 'e/b', 'tableau.xlsx'], ['urssaf', '3. Si vous êtes retenu', 'e/x', 'u.pdf'], ['depot', '4. Dépôt']].map((x, i) => ({ id: x[0], code: x[0], categorie: x[1], libelle: 'Pièce ' + x[0], position: i, obligatoire: true, fait: false, fichier_path: x[2] || null, fichier_nom: x[3] || null })).sort((a, b) => rangEt(a.categorie) - rangEt(b.categorie));
+    DSO = { 'Dépôt': 1 }; rendu();
+    const lim = (a, d, t) => { const l = limiteDepot({ limite_avis: a, date_limite: d, territoire: t }, Date.parse('2027-01-10T12:00:00Z')); return l.r + ' / ' + l.t.replace(/\s/g, ' ') + (/ne dit pas/.test(l.n) ? ' ?' : ''); };
+    return [lim('2027-01-15T12:00:00', '2027-01-15T11:00:00Z', 'guadeloupe'), lim('2027-01-15T12:00:00-04:00', '2027-01-15T16:00:00Z', 'martinique'), lim(null, '2027-01-11T10:00:00Z', 'guyane'), lim('2027-01-10T12:00:00+01:00', '2027-01-10T11:00:00Z', 'guyane')];
+  });
+  expect(r).toEqual(['Il reste 4 jours / Avant le 15/01/2027 à 12 h 00. ?', 'Il reste 5 jours / Avant le 15/01/2027 à 12 h 00 en Martinique, 17 h 00 à Paris.', 'Il reste 22 heures / Avant le 11/01/2027.', 'Délai dépassé / Avant le 10/01/2027 à 08 h 00 en Guyane, 12 h 00 à Paris.']);
+  await expect(page.locator('.dp-c')).toContainText('Il reste 10 jours');
+  await expect(page.locator('.dp-m li')).toHaveText(['Pièce assur']);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-dpz]')]);
+  expect(dl.suggestedFilename()).toBe('Dossier-Reno-mairie.zip');
+  const f = await dl.path(), py = require('child_process').execFileSync('python3', ['-c', 'import zipfile,sys,json;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print(json.dumps({n:z.read(n).decode() for n in z.namelist()}))', f]).toString();
+  expect(JSON.parse(py)).toEqual({ '1-Candidature/01-DC1.pdf': 'contenu dc1', '2-Offre/01-Prix.xlsx': 'prix é' });
+  await expect(page.locator('#dp_n')).toContainText('Dossier téléchargé ✓');
+  await page.click('.dp-g summary'); await expect(page.locator('.dp-g li')).toHaveCount(5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.evaluate(() => { DS.statut = 'depose'; rendu(); });
+  await expect(page.locator('.dp-m')).toHaveText('✅ Offre déposée'); await expect(page.locator('.dp-g')).toHaveCount(0);
 });

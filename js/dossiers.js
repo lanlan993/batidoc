@@ -14,7 +14,7 @@ async function ouvrirDossier(){
  if(!DID){location.hash="#marches";return}
  try{localStorage.setItem("bd_did",DID)}catch(x){}
  $("d_c").innerHTML='<div class="card"><p class="note">Chargement du dossier…</p></div>';
- var r=await SB.from("dossiers").select("id,statut,notes,memoire,marches(id,titre,acheteur,territoire,date_limite,url,url_dce,url_depot),dossier_pieces(*)").eq("id",DID).maybeSingle();
+ var r=await SB.from("dossiers").select("id,statut,notes,memoire,marches(id,titre,acheteur,territoire,date_limite,limite_avis,url,url_dce,url_depot),dossier_pieces(*)").eq("id",DID).maybeSingle();
  if(r.error){$("d_c").innerHTML='<div class="card"><p class="note">Impossible de charger le dossier. Vérifiez votre connexion, puis rechargez la page.</p></div>';return}
  if(!r.data){DID=null;try{localStorage.removeItem("bd_did")}catch(x){}location.hash="#marches";return}
  DS=r.data;PC=DS.dossier_pieces.sort(function(a,b){return rangEt(a.categorie)-rangEt(b.categorie)||a.position-b.position});DSO=null;rendu()}
@@ -40,27 +40,27 @@ function sourcePiece(p,m){var l=lienDce(m);
  return""}
 function pieceD(p,i,m){var a=(p.fichier_path?'<span class="ds-f"><button type="button" class="ds-l" data-o="'+i+'">📎 '+esc(p.fichier_nom||"fichier")+'</button><button type="button" class="x" data-x="'+i+'" aria-label="Retirer le fichier">×</button></span>':"")+lienPiece(p)+sourcePiece(p,m)
   +(p.code=="prix"?'<button type="button" class="ds-l" data-q="1">Créer un devis Kazdom</button>':"")+(p.code=="depot"&&okurl(m.url)?'<a class="ds-l" href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir l’avis officiel ↗</a>':"");
- return'<div class="ds-p'+(p.fait?" ok":"")+'"><input type="checkbox" id="ds_f'+i+'" data-f="'+i+'"'+(p.fait?" checked":"")+'><div class="ds-t"><label for="ds_f'+i+'">'+esc(p.libelle)+(p.obligatoire?"":' <span class="ds-o">selon l’avis</span>')+'</label><p>'+esc(p.aide||"")+'</p>'+(a?'<div class="ds-a">'+a+'</div>':"")+'</div>'
+ return'<div class="ds-p'+(p.fait?" ok":"")+'"><input type="checkbox" id="ds_f'+i+'" data-f="'+i+'"'+(p.fait?" checked":"")+'><div class="ds-t"><label for="ds_f'+i+'">'+esc(p.libelle)+(p.obligatoire?"":' <span class="ds-o">selon l’avis</span>')+'</label><p>'+(p.code=="depot"?(p.fichier_path?"Votre preuve de dépôt est gardée ici.":"Une fois l’offre déposée, joignez l’accusé de réception avec 📎 : le dossier passera à « Déposé »."):esc(p.aide||""))+'</p>'+(a?'<div class="ds-a">'+a+'</div>':"")+'</div>'
   +(p.fichier_path?"":'<label class="ds-j" title="Joindre un fichier"><span aria-hidden="true">📎</span><input type="file" class="vh" data-u="'+i+'" aria-label="Joindre un fichier : '+esc(p.libelle)+'"></label>')+'</div>'}
 function rendu(){
- var m=DS.marches||{titre:"Marché"},ob=PC.filter(function(p){return p.obligatoire}),ok=ob.filter(function(p){return p.fait}).length,j=m.date_limite?Math.ceil((new Date(m.date_limite)-Date.now())/864e5):null,E4=[];
+ var m=DS.marches||{titre:"Marché"},ob=PC.filter(function(p){return p.obligatoire}),ok=ob.filter(function(p){return p.fait}).length,ms=m.date_limite?new Date(m.date_limite)-Date.now():null,j=ms==null?null:Math.floor(ms/864e5),E4=[];
  PC.forEach(function(p,i){var n=nomEt(p.categorie),e=E4.filter(function(x){return x.n==n})[0];if(!e)E4.push(e={n:n,l:[]});e.l.push(i)});
  E4.forEach(function(e){var o=e.l.filter(function(i){return PC[i].obligatoire});e.t=o.length;e.ok=o.filter(function(i){return PC[i].fait}).length;e.fini=e.t>0&&e.ok==e.t});
  if(!DSO){DSO={};var p1=E4.filter(function(e){return!e.fini})[0];if(p1)DSO[p1.n]=1}
  var h='<div class="card ds-h"><p class="kick">Dossier de réponse</p><h2>'+esc(m.titre)+'</h2><p class="note">'+esc(m.acheteur||"")+'</p>'
- +'<div class="ds-c"><div'+(j!=null&&j<=7?' class="al"':'')+'><small>Date limite</small><b>'+(m.date_limite?new Date(m.date_limite).toLocaleDateString("fr-FR"):"Voir l’avis")+'</b><small>'+(j==null?"&nbsp;":j<0?"dépassée":j==0?"aujourd’hui":j+" jour"+(j>1?"s":"")+" restant"+(j>1?"s":""))+'</small></div>'
+ +'<div class="ds-c"><div'+(j!=null&&j<=7?' class="al"':'')+'><small>Date limite</small><b>'+(m.date_limite?new Date(m.date_limite).toLocaleDateString("fr-FR"):"Voir l’avis")+'</b><small>'+(j==null?"&nbsp;":ms<=0?"dépassée":j==0?"moins de 24 h":j+" jour"+(j>1?"s":"")+" restant"+(j>1?"s":""))+'</small></div>'
  +'<div><small>Pièces prêtes</small><b>'+ok+' sur '+ob.length+'</b><div class="bar2" role="presentation"><i style="width:'+(ob.length?Math.round(100*ok/ob.length):0)+'%"></i></div></div></div>'
  +'<div class="ds-s"><label for="d_st">Où en êtes-vous ?</label><select id="d_st">'+Object.keys(ST).map(function(k){return'<option value="'+k+'"'+(k==DS.statut?' selected':'')+'>'+ST[k]+'</option>'}).join("")+'</select></div>'
  +(okurl(m.url)?'<a class="btn o sm" href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir l’avis officiel</a>':'')
  +'<p class="note">Cochez une pièce quand elle est prête, touchez 📎 pour joindre le fichier. Cette liste est un aide-mémoire : seuls l’avis et le règlement de consultation font foi.</p></div>';
  h+=carteDce(m);
- h+=E4.map(function(e,k){return'<details class="card ds-e'+(e.fini?" fini":"")+'" data-et="'+esc(e.n)+'"'+(DSO[e.n]?" open":"")+'><summary><span class="ds-n" aria-hidden="true">'+(e.fini?"✓":k+1)+'</span><span class="ds-st"><b>'+esc(e.n)+'</b><small>'+esc(ETA[ETD.indexOf(e.n)]||"")+'</small></span><span class="ds-nb" aria-label="'+e.ok+' pièces prêtes sur '+e.t+'">'+e.ok+'/'+e.t+'</span></summary>'+e.l.map(function(i){return pieceD(PC[i],i,m)}).join("")+'</details>'}).join("");
+ h+=E4.map(function(e,k){return'<details class="card ds-e'+(e.fini?" fini":"")+'" data-et="'+esc(e.n)+'"'+(DSO[e.n]?" open":"")+'><summary><span class="ds-n" aria-hidden="true">'+(e.fini?"✓":k+1)+'</span><span class="ds-st"><b>'+esc(e.n)+'</b><small>'+esc(ETA[ETD.indexOf(e.n)]||"")+'</small></span><span class="ds-nb" aria-label="'+e.ok+' pièces prêtes sur '+e.t+'">'+e.ok+'/'+e.t+'</span></summary>'+(e.n=="Dépôt"?blocDepot(m):"")+e.l.map(function(i){return pieceD(PC[i],i,m)}).join("")+'</details>'}).join("");
  h+='<div class="card"><h2>Notes</h2><textarea id="d_n" aria-label="Notes" placeholder="Questions à poser à l’acheteur, idées pour le mémoire…">'+esc(DS.notes||"")+'</textarea><p class="note">Enregistré automatiquement quand vous quittez le champ.</p></div>'
  +'<div class="ds-del"><button type="button" class="ds-l" data-del="1">Supprimer ce dossier</button><p class="note">Supprime la liste et les fichiers joints. Le marché reste visible.</p></div>';
  $("d_c").innerHTML=h}
 $("d_c").addEventListener("toggle",function(e){var n=e.target.dataset&&e.target.dataset.et;if(n&&DSO&&e.target.isConnected){if(e.target.open)DSO[n]=1;else delete DSO[n]}},true);
 $("d_c").onchange=async function(e){var t=e.target,d=t.dataset,p,r;
- if(t.id=="d_st"){var old=DS.statut;r=await SB.from("dossiers").update({statut:t.value}).eq("id",DS.id);if(r.error){t.value=old;dmsg("Statut non enregistré. Réessayez.");return}DS.statut=t.value;dmsg("Statut enregistré ✓")}
+ if(t.id=="d_st"){var old=DS.statut;r=await SB.from("dossiers").update({statut:t.value}).eq("id",DS.id);if(r.error){t.value=old;dmsg("Statut non enregistré. Réessayez.");return}DS.statut=t.value;dmsg("Statut enregistré ✓");rendu()}
  else if(t.id=="d_n"){r=await SB.from("dossiers").update({notes:t.value}).eq("id",DS.id);if(r.error){dmsg("Notes non enregistrées. Réessayez.");return}DS.notes=t.value;dmsg("Notes enregistrées ✓")}
  else if(d.f!=null){p=PC[+d.f];r=await SB.from("dossier_pieces").update({fait:t.checked}).eq("id",p.id);if(r.error){t.checked=!t.checked;dmsg("Non enregistré. Réessayez.");return}p.fait=t.checked;rendu()}
  else if(d.u!=null){p=PC[+d.u];var f=t.files[0];if(!f)return;
@@ -70,7 +70,10 @@ $("d_c").onchange=async function(e){var t=e.target,d=t.dataset,p,r;
   if(u.error){t.value="";dmsg("Envoi impossible. Vérifiez votre connexion et réessayez.");return}
   r=await SB.from("dossier_pieces").update({fichier_path:path,fichier_nom:f.name,fait:true}).eq("id",p.id);
   if(r.error){await SB.storage.from("dossiers").remove([path]);dmsg("Envoi impossible. Réessayez.");return}
-  p.fichier_path=path;p.fichier_nom=f.name;p.fait=true;dmsg("Fichier joint ✓");rendu()}};
+  p.fichier_path=path;p.fichier_nom=f.name;p.fait=true;var fm="Fichier joint ✓";
+  // Accusé de réception joint : le dossier passe à « Déposé »
+  if(p.code=="depot"&&DS.statut=="en_cours"){r=await SB.from("dossiers").update({statut:"depose"}).eq("id",DS.id);if(r.error)fm="Accusé joint. Le statut n’a pas pu changer : choisissez « Déposé » en haut.";else{DS.statut="depose";fm="Accusé joint, dossier déposé ✓"}}
+  dmsg(fm);rendu()}};
 $("d_c").onclick=async function(e){var d=e.target.dataset,p,r;
  if(d.o!=null){p=PC[+d.o];var w=window.open("","_blank"),s=await SB.storage.from("dossiers").createSignedUrl(p.fichier_path,300);if(s.data&&w)w.location=s.data.signedUrl;else{if(w)w.close();dmsg("Impossible d’ouvrir le fichier.")}}
  else if(d.x!=null){p=PC[+d.x];if(!confirm("Retirer « "+(p.fichier_nom||"ce fichier")+" » du dossier ?"))return;

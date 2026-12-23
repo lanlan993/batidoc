@@ -929,3 +929,9 @@ body.mt-on{overflow:hidden}
 .mt-f{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;margin-top:18px}#mt_r{margin:0;color:var(--tc);font-weight:600;font-size:14px;line-height:1.4}#mt_r:empty{display:none}
 .pdf-s.mt-pdf{font-size:14px;line-height:1.55}.mt-pdf p{margin:0 0 7px;overflow-wrap:anywhere}.mt-pdf h3{margin:20px 0 8px;font-size:18px;border-bottom:2px solid #1f6b58;padding-bottom:4px}.mt-pdf .mt-li{padding-left:16px;text-indent:-11px}
 .mt-c{text-align:center;padding:26px 10px 20px;border-bottom:1px solid #ddd}.mt-c .logo{max-width:220px;max-height:90px;margin:0 auto 14px;display:block;float:none}.mt-pdf .mt-c1{font-family:Fraunces,Georgia,serif;font-size:28px;font-weight:700;color:#1f6b58;margin:0 0 10px}.mt-pdf .mt-c2{font-size:17px;font-weight:700;margin:0 0 12px}
+/* Étape Dépôt (23/12/2026) */
+.dp-b{padding:14px 16px;border-top:1px solid var(--bd);text-align:center}.dp-b .note{margin:6px 0 0;font-size:13px}
+.dp-c{background:var(--soft);border-radius:14px;padding:12px;margin:0 0 10px}.dp-c b{font-size:18px;font-family:Fraunces,Georgia,serif}.dp-c.al b{color:var(--tc)}.dp-c p{margin:3px 0 0;line-height:1.4;font-size:14.5px}
+.dp-m{border:1px solid var(--tc);border-radius:14px;padding:12px;margin:0 0 14px;font-size:14.5px}.dp-m.ok{border-color:var(--ac);color:var(--ac)}.dp-m ul{margin:8px 0 0;padding-left:20px;text-align:left}.dp-m li{margin:3px 0;line-height:1.35}.dp-m small{color:var(--mu)}
+.dp-b .btn:disabled{opacity:.5}
+.dp-g ol{margin:8px 0;padding-left:22px}.dp-g li{margin:0 0 9px;line-height:1.45;font-size:14px}
