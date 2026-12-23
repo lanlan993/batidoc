@@ -950,3 +950,6 @@ body.mt-on{overflow:hidden}
 /* Accueil : apparition au fil du défilement (js/apparition.js) */
 .ap{opacity:0!important;transform:translateY(28px)!important}.ap.vu{opacity:1!important;transform:none!important;transition:opacity .6s ease-out,transform .6s ease-out!important}
 @media print{.ap{opacity:1!important;transform:none!important}}
+/* Formule Pro : étiquette « Recommandé » posée sur le cadre */
+.plan.hl{position:relative}.pl-r{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);background:var(--ac);color:var(--bg);font-size:13px;font-weight:700;line-height:1;padding:7px 14px;border-radius:99px;white-space:nowrap}
+@media(max-width:899px){.plan.hl{margin-top:12px;padding-top:28px}}

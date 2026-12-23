@@ -1480,3 +1480,15 @@ test('formules : les trois boutons ont le même aspect', async ({ page }) => {
   const l = await page.locator('[data-pl]').evaluateAll(b => b.map(x => { const c = getComputedStyle(x); return [c.backgroundColor, c.color, c.borderTopColor].join('|'); }));
   expect(l).toHaveLength(3); expect(new Set(l).size).toBe(1);
 });
+
+test('formules : étiquette « Recommandé » sur Pro seulement, entière et lisible', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('.pl-r')).toHaveCount(1);
+  await expect(page.locator('.plan.hl .pl-r')).toHaveText('Recommandé');
+  for (const w of [340, 390, 1280]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    const d = await page.evaluate(() => { const r = document.querySelector('.pl-r').getBoundingClientRect(), h = document.querySelector('.plan.hl h3').getBoundingClientRect(), p = document.querySelector('.plan').getBoundingClientRect(); return { titre: h.top - r.bottom, carte: p.right <= r.left || r.top >= p.bottom }; });
+    expect(d.titre, 'titre à ' + w).toBeGreaterThan(0); expect(d.carte, 'carte voisine à ' + w).toBe(true);
+  }
+});
