@@ -14,3 +14,10 @@
   if(el.offsetParent&&el.getBoundingClientRect().top<innerHeight)return; // déjà à l'écran à l'ouverture
   el.classList.add("ap");o.observe(el)})
 })();
+// Flèche « remonter en haut » : visible seulement après avoir descendu d'un écran et demi (demande de l'utilisateur, 23/12/2026)
+(function(){
+ var b=$("haut"),t=0;
+ function voir(){t=0;b.classList.toggle("on",scrollY>innerHeight*1.5)}
+ addEventListener("scroll",function(){if(!t)t=requestAnimationFrame(voir)},{passive:true});
+ b.onclick=function(){var r=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;scrollTo({top:0,behavior:r?"auto":"smooth"});b.blur()};
+})();

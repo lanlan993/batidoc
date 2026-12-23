@@ -1492,3 +1492,18 @@ test('formules : étiquette « Recommandé » sur Pro seulement, entière et lis
     expect(d.titre, 'titre à ' + w).toBeGreaterThan(0); expect(d.carte, 'carte voisine à ' + w).toBe(true);
   }
 });
+
+test('accueil : la flèche apparaît en descendant, remonte en haut et ne couvre pas le pied de page', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#haut')).toBeHidden();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator('#haut')).toBeVisible();
+  await expect(page.locator('.ap')).toHaveCount(0);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  const libre = await page.evaluate(() => { const h = $('haut').getBoundingClientRect(); return [...document.querySelectorAll('#v-accueil footer a')].every(a => [...a.getClientRects()].every(r => r.right <= h.left || r.bottom <= h.top || r.left >= h.right)); });
+  expect(libre).toBe(true);
+  await page.click('#haut');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.locator('#haut')).toBeHidden();
+  await page.goto('/#faq'); await expect(page.locator('#haut')).toBeHidden();
+});
