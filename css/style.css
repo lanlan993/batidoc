@@ -882,10 +882,12 @@ body.cv-on{overflow:hidden}
 @media(max-width:699px){.cmp table{font-size:12.5px}.cmp th,.cmp td{padding:8px 2px}#cmp_p{margin-top:-22px}}
 .plan .pr{text-align:center}
 /* Dossier de réponse refait (23/12/2026) : carte du marché, étapes repliables, pièces compactes, couleurs du site */
-.ds-h{text-align:center}.ds-h .kick{margin:0 0 6px}.ds-h h2{font-size:19px;line-height:1.3;margin:0 0 4px;overflow-wrap:anywhere}.ds-h>.note{margin:0 0 12px}.ds-h>.btn+.note{margin:14px 0 0}
+.ds-h{text-align:center}.ds-h .kick{margin:0 0 6px}.ds-h h2{font-size:19px;line-height:1.3;margin:0 0 4px;overflow-wrap:anywhere}.ds-h>.note{margin:0 0 12px}.ds-h>h2+.note{color:var(--tx);font-size:15px}.ds-h>.btn+.note{margin:14px 0 0}
 .ds-c{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
-.ds-c>div{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;justify-content:center}
-.ds-c small{color:var(--mu);font-size:12.5px;line-height:1.35}.ds-c b{font-size:17px;line-height:1.3}.ds-c .bar2{margin:6px 0 2px;width:100%}.ds-c .al b,.ds-c .al b+small{color:var(--tc)}
+.ds-c>div{background:var(--soft);border:1px solid var(--ac);border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:flex-start}
+.ds-c small{color:var(--tx);font-size:14.5px;line-height:1.35}#d_c .ds-c b{color:var(--tx);font-size:20px;line-height:1.25}.ds-c .bar2{margin:7px 0 0;width:calc(100% - 12px);height:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--mu)}
+.ds-c .al{border-color:var(--tc)}.ds-c .al b+small{background:var(--tc);color:var(--card);font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}@media(max-width:370px){.ds-c .al b+small{font-size:13px;padding:3px 8px}}:root:not([data-theme="dark"]) .ds-c .al b+small{background:#a84a25}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ds-c .al b+small{background:var(--tc)}}
 .ds-s{margin:0 0 14px;text-align:left}
 .ds-e{padding:0;overflow:hidden}
 .ds-e>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px}
