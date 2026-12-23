@@ -1458,3 +1458,19 @@ test('inscriptions fermées : bandeau, « Ouverture prochaine », pas de formula
   expect(await page.evaluate(() => $('ouv_b').hidden)).toBe(true);
   expect(await page.evaluate(() => $('h_part').textContent)).toBe('Publier une annonce gratuite');
 });
+
+test('accueil : les parties apparaissent en descendant, et tout est affiché en bas de page', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.locator('.ap').count()).toBeGreaterThan(10);
+  await expect(page.locator('.hero .ap')).toHaveCount(0);
+  const op = () => page.evaluate(() => +getComputedStyle(document.querySelector('.plan')).opacity);
+  expect(await op()).toBe(0);
+  await page.evaluate(() => document.querySelector('.plan').scrollIntoView({ block: 'center' }));
+  await expect.poll(op).toBe(1);
+  // Ce qui a été sauté au-dessus et tout le bas de page : rien ne reste caché
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator('.ap')).toHaveCount(0);
+  // « Réduire les animations » : tout est là tout de suite
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?r'); await expect(page.locator('.ap')).toHaveCount(0);
+});
