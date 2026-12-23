@@ -1193,7 +1193,7 @@ test('« Publier une annonce » en évidence : présentation, Marchés, raccourc
   await expect(page.locator('#m_pub a')).toHaveCount(2);
 });
 
-test('annonces privées pour toutes les formules : Essentiel voit les privés, marchés publics réservés à Équipe', async ({ page }) => {
+test('annonces privées pour toutes les formules : Essentiel voit les privés, marchés publics à partir de Pro', async ({ page }) => {
   await page.goto('/');
   const voir = (fo, ty) => page.evaluate(async ([fo, ty]) => {
     S = { user: { id: 'u' } }; window.E = { id: 'e', nom: 'X' }; AB = true; FO = fo; ABO = { formule: fo, statut: 'actif' };
@@ -1203,14 +1203,15 @@ test('annonces privées pour toutes les formules : Essentiel voit les privés, m
     document.getElementById('m_ty').value = ty; await marches();
     return { types: TYPES_LUS, texte: document.getElementById('m_l').textContent };
   }, [fo, ty]);
-  for (const fo of ['essentiel', 'pro']) {
-    const tous = await voir(fo, '');
-    expect(tous.types).toEqual(['prive']);
-    expect(tous.texte).toContain('Pose de carrelage'); expect(tous.texte).toContain('Je suis intéressé'); expect(tous.texte).toContain('Choisir la formule Équipe');
-    expect((await voir(fo, 'prive')).texte).not.toContain('formule Équipe');
-    const pub = await voir(fo, 'public'); expect(pub.types).toEqual([]); expect(pub.texte).toContain('inclus dans la formule Équipe');
-  }
-  const eq = await voir('equipe', ''); expect(eq.types).toEqual([]); expect(eq.texte).not.toContain('formule Équipe');
+  const tous = await voir('essentiel', '');
+  expect(tous.types).toEqual(['prive']);
+  expect(tous.texte).toContain('Pose de carrelage'); expect(tous.texte).toContain('Je suis intéressé'); expect(tous.texte).toContain('Choisir la formule Pro');
+  expect((await voir('essentiel', 'prive')).texte).not.toContain('Choisir la formule');
+  const pub = await voir('essentiel', 'public'); expect(pub.types).toEqual([]); expect(pub.texte).toContain('formules Pro et Équipe');
+  // Pro voit aussi les marchés publics (choix de l'utilisateur, 23/12/2026)
+  const pro = await voir('pro', ''); expect(pro.types).toEqual([]); expect(pro.texte).not.toContain('Choisir la formule');
+  expect((await voir('pro', 'public')).types).toEqual(['public']);
+  const eq = await voir('equipe', ''); expect(eq.types).toEqual([]); expect(eq.texte).not.toContain('Choisir la formule');
 });
 
 test('alertes : la note « annonces privées » s’affiche en Essentiel et Pro, pas en Équipe', async ({ page }) => {
@@ -1220,4 +1221,30 @@ test('alertes : la note « annonces privées » s’affiche en Essentiel et Pro,
       SB.from = () => { const q = { then: ok => ok({ data: [] }) }; ['select', 'eq', 'order'].forEach(k => { q[k] = () => q; }); return q; };
       await alertes(); return document.getElementById('a_n').hidden; }, fo)).toBe(cachee);
   }
+});
+
+test('formules : tarifs, comparatif, PDF en Essentiel, 2 personnes en Pro', async ({ page }) => {
+  await page.goto('/');
+  const plan = n => page.locator('.plans .plan', { hasText: n }).first();
+  await expect(plan('Essentiel')).toContainText('10 devis par mois, factures et avoirs illimités');
+  await expect(page.locator('.plans .plan').nth(1)).toContainText('2 utilisateurs');
+  await page.click('#cmp_p summary');
+  await expect(page.locator('#cmp_p tbody tr')).toHaveCount(11);
+  await expect(page.locator('#cmp_p tbody tr').last()).toHaveText('Utilisateurs125');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // PDF et envoi : toutes les formules avec un accès actif ; accès terminé : renvoi vers les formules
+  const pdf = (ab, fo) => page.evaluate(([ab, fo]) => { AB = ab; FO = fo; ABO = { formule: fo }; DVF = { type: 'devis', statut: 'brouillon' }; preparerPartage();
+    return [document.getElementById('dv_p').hidden, document.getElementById('dv_pro').hidden]; }, [ab, fo]);
+  for (const fo of ['essentiel', 'pro', 'equipe']) expect(await pdf(true, fo)).toEqual([false, true]);
+  expect(await pdf(false, 'essentiel')).toEqual([true, false]);
+  // Équipe : 1, 2 ou 5 personnes selon la formule
+  const eq = (fo, m) => page.evaluate(async ([fo, m]) => { window.E = { id: 'e', nom: 'X' }; AB = true; FO = fo; ROLE = 'proprietaire';
+    SB.rpc = async () => ({ data: m }); SB.from = () => { const q = { then: ok => ok({ data: [] }) }; ['select', 'eq', 'is', 'gt', 'order'].forEach(k => { q[k] = () => q; }); return q; };
+    await equipeRendu(); return document.getElementById('eq').textContent; }, [fo, m]);
+  const P = { user_id: '1', role: 'proprietaire', email: 'p@x.fr', nom: 'Patron', acces: true }, A = { user_id: '2', role: 'membre', email: 'a@x.fr', nom: 'Ana', acces: true }, B = { user_id: '3', role: 'membre', email: 'b@x.fr', nom: 'Bob', acces: false };
+  expect(await eq('essentiel', [P])).toContain('2 personnes avec la formule Pro');
+  expect(await eq('pro', [P])).toContain('Inviter un employé');
+  const plein = await eq('pro', [P, A]); expect(plein).toContain('sur 2'); expect(plein).toContain('passez à la formule Équipe'); expect(plein).not.toContain('Inviter');
+  expect(await eq('pro', [P, A, B])).toContain('accès en pause');
+  expect(await eq('equipe', [P, A, { ...B, acces: true }])).toContain('Inviter un employé');
 });

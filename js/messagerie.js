@@ -110,7 +110,7 @@ async function clientDeConv(c){var r=await SB.rpc("client_conversation",{p_march
   if(ins.error)return{nom:k.nom,territoire:k.territoire};await chargerClients();ex={id:ins.data.id}}
  return{id:ex.id,nom:k.nom,territoire:k.territoire}}
 // Entreprise auteur : facture reçue → dépense « Sous-traitance » sur un de ses chantiers (une seule fois par facture, depenses.facture_recue)
-async function majDepConv(F){if(!F.length)return;var r=await SB.from("depenses").select("facture_recue,chantier_id").eq("entreprise_id",E.id).in("facture_recue",F.map(function(x){return x.id}));if(r.error)return;
+async function majDepConv(F){if(!F.length||!niveauPro())return;var r=await SB.from("depenses").select("facture_recue,chantier_id").eq("entreprise_id",E.id).in("facture_recue",F.map(function(x){return x.id}));if(r.error)return;
  var CVOP=window.CVOP||0;if(typeof OPS!="undefined"&&typeof chargerOps=="function"&&(!OPS.ok||(!(OPS.ch||[]).length&&Date.now()-CVOP>30000))){window.CVOP=Date.now();await chargerOps()}var ch=(typeof OPS!="undefined"&&OPS.ch)||[],deja={};(r.data||[]).forEach(function(d){deja[d.facture_recue]=d});
  F.forEach(function(x){var el=document.querySelector('[data-cvdep="'+x.id+'"]');if(!el||el.dataset.k==(deja[x.id]?"o":"n")+ch.length)return;el.dataset.k=(deja[x.id]?"o":"n")+ch.length;
   if(deja[x.id]){var c=ch.filter(function(y){return y.id==deja[x.id].chantier_id})[0];el.innerHTML='<small>✅ Ajoutée à vos dépenses'+(c?' (chantier « '+esc(c.nom)+' »)':'')+'.</small>';return}

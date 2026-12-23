@@ -22,5 +22,6 @@ function bienDemarrer(){var aide=[];if(!$("aide_l"))return;if(!E||estPart()){$("
  if(ROLE!="membre"&&(!E.siret||!E.assurance_decennale))aide.push(["ent","Complétez la fiche de votre entreprise (SIRET, assurance décennale) : elle apparaît sur vos devis et factures."]);
  if(!DOCS.length)aide.push(["doc","Faites votre premier devis : choisissez des prestations dans le catalogue et ajustez les prix."]);
  if(niveauEquipe())aide.push(["marches","Consultez les marchés de votre territoire et touchez « Répondre » pour préparer un dossier."]);
+ else if(niveauPro())aide.push(["marches","Consultez les marchés publics et les annonces de travaux de votre territoire."]);
  else if(AB)aide.push(["marches","Consultez les annonces de travaux de votre territoire et touchez « Je suis intéressé »."]);
  $("aide_l").innerHTML=aide.map(function(x){return'<li><a href="'+(x[0]=="marches"?"#marches":"#espace")+'"'+(x[0]=="marches"?"":' data-es-go="'+x[0]+'"')+'>'+esc(x[1])+'</a></li>'}).join("");$("aide_c").hidden=!aide.length}

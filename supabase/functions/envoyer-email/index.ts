@@ -1,7 +1,7 @@
 // Envoi d'un devis, d'une facture ou d'une relance par e-mail, depuis contact@kazdom.fr (OVH Zimbra, smtp.mail.ovh.net:465).
 // Expéditeur « <Entreprise> via Kazdom », réponse (Reply-To) vers l'e-mail de l'entreprise. PDF joint facultatif.
 // Appelée par le site avec la session de l'utilisateur (JWT requis) : membre de l'entreprise du document,
-// accès actif, formule Pro ou Équipe (essai compris). 40 e-mails par jour et par entreprise au plus.
+// accès actif, toutes les formules (23/12/2026). 40 e-mails par jour et par entreprise au plus.
 // Chaque envoi (réussi ou non) est noté dans la table emails_envoyes. Mot de passe : secret SMTP_PASSWORD.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
@@ -49,13 +49,11 @@ Deno.serve(async (req) => {
     if (!doc.data) return reponse(origine, { erreur: "document" }, 404);
     if (doc.data.type !== "devis" && doc.data.statut === "brouillon") return reponse(origine, { erreur: "brouillon" }, 400);
     const eid = doc.data.entreprise_id;
-    const [acc, abo, ent] = await Promise.all([
+    const [acc, ent] = await Promise.all([
       utilisateur.rpc("acces_actif", { eid }),
-      admin.from("abonnements").select("formule").eq("entreprise_id", eid).maybeSingle(),
       admin.from("entreprises").select("nom,email").eq("id", eid).single(),
     ]);
     if (!acc.data) return reponse(origine, { erreur: "abonnement" }, 403);
-    if (!["pro", "equipe"].includes(abo.data?.formule ?? "")) return reponse(origine, { erreur: "formule" }, 403);
     const depuis = new Date(Date.now() - 864e5).toISOString();
     const nb = await admin.from("emails_envoyes").select("id", { count: "exact", head: true }).eq("entreprise_id", eid).eq("statut", "envoye").gte("created_at", depuis);
     if ((nb.count ?? 0) >= LIMITE_JOUR) return reponse(origine, { erreur: "limite" }, 429);

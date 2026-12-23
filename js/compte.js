@@ -32,19 +32,19 @@ route=function(){var h=location.hash,a=!!S,p=estPart(),prot=["#espace","#marches
 async function boot(){
  if(estPart()){mesAnnonces();return}
  if(INV){var ai=await SB.rpc("accepter_invitation",{p_code:INV});try{sessionStorage.removeItem("bd_inv")}catch(e){}INV="";if(typeof invitationVue=="function")invitationVue();
-  if(ai.error){var em=ai.error.message;alert(/deja_membre/.test(em)?"Ce compte fait déjà partie d’une entreprise sur Kazdom. Pour rejoindre une autre équipe, créez un compte avec une autre adresse e-mail.":/formule_equipe/.test(em)?"L’entreprise qui vous invite n’a plus la formule Équipe. Prévenez votre patron.":"Ce lien d’invitation n’est plus valable. Demandez un nouveau lien à votre patron.")}}
+  if(ai.error){var em=ai.error.message;alert(/deja_membre/.test(em)?"Ce compte fait déjà partie d’une entreprise sur Kazdom. Pour rejoindre une autre équipe, créez un compte avec une autre adresse e-mail.":/formule_equipe/.test(em)?"La formule de l’entreprise qui vous invite ne permet plus d’ajouter un employé. Prévenez votre patron.":/equipe_complete/.test(em)?"L’équipe est déjà complète. Prévenez votre patron.":"Ce lien d’invitation n’est plus valable. Demandez un nouveau lien à votre patron.")}}
  var m=await SB.from("membres").select("entreprise_id,role").eq("user_id",S.user.id).order("role").limit(1),id=m.data&&m.data[0]&&m.data[0].entreprise_id;ROLE=(m.data&&m.data[0]&&m.data[0].role)||"";
  // Compte créé par invitation (employé) sans équipe : retiré ou lien non valable. Aucune entreprise créée.
  if(!id&&(S.user.user_metadata||{}).invite){ROLE="retire";BOOT_FINI=true;sansEntreprise();accueilEtat();return}
  if(!id){var r=await SB.rpc("creer_entreprise",{p_nom:(S.user.user_metadata||{}).nom_entreprise||"Mon entreprise"});id=r.data;ROLE="proprietaire"}
  if(!id)return;
  var e=await SB.from("entreprises").select("*").eq("id",id).single();E=e.data;
- if(!E){BOOT_FINI=true;accueilEtat();if(ROLE=="membre")alert("L’abonnement Équipe de votre entreprise n’est plus actif : demandez à votre patron de le rétablir.");return}
+ if(!E){BOOT_FINI=true;accueilEtat();if(ROLE=="membre")alert("Votre accès à l’entreprise est en pause (abonnement terminé, ou formule prévue pour moins de personnes). Voyez avec votre patron.");return}
  var md=S.user.user_metadata||{};if(md.siret&&!E.siret){var o={siret:md.siret,adresse:md.adresse||null,forme_juridique:md.forme_juridique||null};await SB.from("entreprises").update(o).eq("id",id);Object.assign(E,o)}
- LOGO=E.logo||"";if(typeof logoVue=="function")logoVue();P.forEach(function(p){$("e_"+p).value=E[COL[p]]||"";$("e_"+p).disabled=ROLE=="membre"});$("e_tvad").checked=!!E.tva_debits;if(typeof majEntMq=="function")setTimeout(majEntMq,0);$("e_tvad").disabled=ROLE=="membre";$("e_notsig").checked=E.notif_signature!==false;$("e_rauto").checked=!!E.relances_auto;$("e_notsig").disabled=$("e_rauto").disabled=ROLE=="membre";if(!$("e_forme").value&&E.forme_juridique)$("e_forme").value=E.forme_juridique;
+ LOGO=E.logo||"";if(typeof logoVue=="function")logoVue();P.forEach(function(p){$("e_"+p).value=E[COL[p]]||"";$("e_"+p).disabled=ROLE=="membre"});$("e_tvad").checked=!!E.tva_debits;if(typeof majEntMq=="function")setTimeout(majEntMq,0);$("e_tvad").disabled=ROLE=="membre";$("e_notsig").checked=E.notif_signature!==false;$("e_rauto").checked=!!E.relances_auto;$("e_notsig").disabled=ROLE=="membre";if(!$("e_forme").value&&E.forme_juridique)$("e_forme").value=E.forme_juridique;
  var c=await SB.from("catalogue_base").select("corps_metier,designation,unite,prix_indicatif").order("corps_metier");
  if(c.data&&c.data.length){C=c.data.map(function(x){return[x.corps_metier,x.designation,x.unite,+x.prix_indicatif]});if(typeof ajouterMesPrest=="function")ajouterMesPrest(true);rangerCatalogue();chips();cat()}
- await chargerAbo(id);BOOT_FINI=true;accueilEtat();
+ await chargerAbo(id);$("e_rauto").disabled=ROLE=="membre"||!niveauPro();BOOT_FINI=true;accueilEtat();
  await docs();$("num").value=nextNum();tot();fillM();accueilEtat();if(typeof equipeRendu=="function")equipeRendu();if(ES=="cha"&&typeof rentabilite=="function")rentabilite();if(location.hash=="#marches"){marches();alertes();dossiers()}if(location.hash=="#dossier")ouvrirDossier()}
 $("c_in").onclick=async function(){var r=await SB.auth.signInWithPassword({email:$("c_mail").value.trim(),password:$("c_pw").value});if(r.error){msg("E-mail ou mot de passe incorrect.");return}msg("");location.hash=((r.data.user&&r.data.user.user_metadata)||{}).type=="particulier"?"#annonces":"#accueil"};
 var CGU_VERSION="2026-12-22";
