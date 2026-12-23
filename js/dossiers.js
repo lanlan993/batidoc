@@ -14,7 +14,7 @@ async function ouvrirDossier(){
  if(!DID){location.hash="#marches";return}
  try{localStorage.setItem("bd_did",DID)}catch(x){}
  $("d_c").innerHTML='<div class="card"><p class="note">Chargement du dossier…</p></div>';
- var r=await SB.from("dossiers").select("id,statut,notes,marches(id,titre,acheteur,territoire,date_limite,url,url_dce,url_depot),dossier_pieces(*)").eq("id",DID).maybeSingle();
+ var r=await SB.from("dossiers").select("id,statut,notes,memoire,marches(id,titre,acheteur,territoire,date_limite,url,url_dce,url_depot),dossier_pieces(*)").eq("id",DID).maybeSingle();
  if(r.error){$("d_c").innerHTML='<div class="card"><p class="note">Impossible de charger le dossier. Vérifiez votre connexion, puis rechargez la page.</p></div>';return}
  if(!r.data){DID=null;try{localStorage.removeItem("bd_did")}catch(x){}location.hash="#marches";return}
  DS=r.data;PC=DS.dossier_pieces.sort(function(a,b){return rangEt(a.categorie)-rangEt(b.categorie)||a.position-b.position});DSO=null;rendu()}
@@ -34,7 +34,8 @@ function carteDce(m){var l=lienDce(m),av=okurl(m.url)?m.url:"";
  +'<details class="ds-lx"><summary>Que contient ce dossier ?</summary><dl><dt>RC, règlement de consultation</dt><dd>Les pièces demandées et les critères de notation. À lire en premier.</dd><dt>AE, acte d’engagement</dt><dd>Le contrat à remplir, avec votre prix.</dd><dt>DPGF, BPU ou DQE</dt><dd>Le tableau de prix à remplir, souvent un fichier Excel.</dd><dt>CCTP</dt><dd>La description technique des travaux.</dd><dt>CCAP</dt><dd>Les règles du contrat : délais, paiement, pénalités.</dd></dl></details></div>'}
 function sourcePiece(p,m){var l=lienDce(m);
  if(p.code=="ae"||p.code=="prix")return l.u?'<a class="ds-l" href="'+esc(l.u)+'" target="_blank" rel="noopener">Dans le dossier de l’acheteur ↗</a>':'<span class="ds-w">Dans le dossier de l’acheteur</span>';
- if(p.code=="memoire"||p.code=="planning")return'<span class="ds-w">✍️ À rédiger par vous</span>';
+ if(p.code=="memoire")return'<button type="button" class="ds-l" data-mto="1">✍️ '+(DS.memoire?"Continuer mon mémoire":"Préparer mon mémoire")+'</button>';
+ if(p.code=="planning")return'<span class="ds-w">✍️ À rédiger par vous</span>';
  if(p.code=="depot"&&okurl(m.url_depot||m.url_dce))return'<a class="ds-l" href="'+esc(m.url_depot||m.url_dce)+'" target="_blank" rel="noopener">Site où déposer l’offre ↗</a>';
  return""}
 function pieceD(p,i,m){var a=(p.fichier_path?'<span class="ds-f"><button type="button" class="ds-l" data-o="'+i+'">📎 '+esc(p.fichier_nom||"fichier")+'</button><button type="button" class="x" data-x="'+i+'" aria-label="Retirer le fichier">×</button></span>':"")+lienPiece(p)+sourcePiece(p,m)

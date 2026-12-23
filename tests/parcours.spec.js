@@ -157,6 +157,18 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
   await expect(page.locator('#d_c [data-o]')).toHaveCount(0);
 
   await page.locator('#d_c [data-et="Offre"] summary').click();
+  // Mémoire technique : rempli, enregistré, transformé en PDF et joint
+  await page.locator('#d_c [data-mto]').click();
+  await expect(page.locator('#mt_ent')).toHaveValue(/Entreprise Test Claude/, { timeout: 20_000 });
+  await page.fill('#mt_meth', 'Étape 1 : préparation.\n- protections\n- nettoyage');
+  await page.locator('#mt [data-mt="pdf"]').click();
+  await expect(page.locator('#d_c [data-o]')).toHaveText('📎 Memoire-technique.pdf', { timeout: 60_000 });
+  const pdf = await page.evaluate(async () => { const s = await SB.storage.from('dossiers').createSignedUrl(PC.find(p => p.code == 'memoire').fichier_path, 60); const b = new Uint8Array(await (await fetch(s.data.signedUrl)).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t); });
+  expect(Buffer.from(pdf, 'base64').subarray(0, 4).toString()).toBe('%PDF');
+  if (process.env.PDF_SORTIE) require('fs').writeFileSync(process.env.PDF_SORTIE, Buffer.from(pdf, 'base64'));
+  expect(await page.evaluate(async () => (await SB.from('dossiers').select('memoire').eq('id', DS.id).single()).data.memoire.meth)).toContain('protections');
+  await expect(page.locator('#d_c [data-mto]')).toContainText('Continuer mon mémoire');
+
   await page.locator('#d_c [data-q]').click();
   await expect(page).toHaveURL(/#espace$/);
   await expect(page.locator('#type')).toHaveValue('Devis');

@@ -1280,3 +1280,41 @@ test('dossier de réponse : étapes repliables, dépôt avant « si vous êtes r
   await expect(page.locator('#d_c [data-et="Si vous êtes retenu"]')).toContainText('Aller sur urssaf.fr');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('mémoire technique : faits connus remplis, phrases à compléter, PDF refusé s’il reste des […], reprise du dernier', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    window.route = () => {}; window.MAJ = [];
+    window.ANC = null;
+    SB.from = () => { const q = {}; ['select', 'eq', 'neq', 'not', 'order', 'limit'].forEach(k => { q[k] = () => q; }); q.update = o => { MAJ.push(o); return q; }; q.then = ok => ok({ data: ANC ? [{ memoire: ANC }] : [], error: null }); return q; };
+    E = { id: 'e', nom: 'SARL <b>Test</b>', siret: '12345678900011', dechets_collecte: 'Déchetterie de Kourou' };
+    OPS = { ok: true, deps: [], ch: [{ id: 'c1', nom: 'Villa Test', commune: 'Kourou' }], sal: [{ nom: 'A Nepaslire', poste: 'Maçon' }, { nom: 'B', poste: 'Maçon' }, { nom: 'C', poste: 'Peintre', actif: false }] };
+    DS = { id: 'd', statut: 'en_cours', memoire: null, marches: { titre: 'Rénovation de la mairie', acheteur: 'Commune' } }; PC = [{ id: 'p', code: 'memoire', categorie: '2. Offre', libelle: 'Mémoire technique', obligatoire: true }];
+    await ouvrirMemoire();
+  });
+  await expect(page.locator('#mt .mt-s')).toHaveCount(10);
+  await expect(page.locator('#mt_ent')).toHaveValue(/SARL <b>Test<\/b>\nSIRET.*12345678900011/);
+  await expect(page.locator('#mt_hum')).toHaveValue(/- Maçon.*2$/);
+  expect(await page.locator('#mt_hum').inputValue()).not.toMatch(/Nepaslire|Peintre/);
+  await expect(page.locator('#mt_env')).toHaveValue(/Déchetterie de Kourou/);
+  await expect(page.locator('#mt_e_ent')).toHaveText('à enrichir');
+  await page.locator('.mt-s', { has: page.locator('#mt_ref') }).locator('summary').click();
+  await page.click('[data-mc="c1"]');
+  await expect(page.locator('#mt_ref')).toHaveValue(/Villa Test \(Kourou\)/);
+  await expect(page.locator('#mt_e_ref')).toHaveText('à compléter');
+  await page.click('[data-mt="pdf"]');
+  await expect(page.locator('#mt_r')).toContainText('Références de chantiers similaires');
+  await page.fill('#mt_ref', '- Villa Test, 2026'); await page.fill('#mt_meth', 'Première étape\n- pose');
+  await expect(page.locator('#mt_e_ref')).toHaveText('✓');
+  await expect(page.locator('#mt_m')).toHaveText('Enregistré ✓');
+  expect(await page.evaluate(() => MAJ.at(-1).memoire.ref)).toBe('- Villa Test, 2026');
+  const h = await page.evaluate(() => mtHtml());
+  expect(h).toContain('SARL &lt;b&gt;Test'); expect(h).toContain('• pose'); expect(h).not.toContain('Planning et délais');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // Nouveau dossier : parties « entreprise » reprises, parties du chantier neuves
+  await page.evaluate(async () => { await fermerMemoire(); ANC = { ref: 'Ancienne référence', meth: 'Ancienne méthode' }; DS = { ...DS, id: 'd2', memoire: null }; await ouvrirMemoire(); });
+  await expect(page.locator('#mt_ref')).toHaveValue('Ancienne référence');
+  await expect(page.locator('#mt_meth')).toHaveValue('');
+  await page.click('[data-mt="x"]');
+  await expect(page.locator('#mt')).toBeHidden();
+});
