@@ -944,3 +944,6 @@ body.mt-on{overflow:hidden}
 #ds_l .item{align-items:center}#ds_l .item>span{min-width:0;flex:1}#ds_l .item b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.35;overflow-wrap:anywhere}#ds_l .item small{display:block;margin-top:3px}#ds_l .ds-tt{display:block;margin:10px auto 0}
 #m_l .m-ch{padding:22px 10px;font-size:16px;color:var(--tx)}#m_q{margin-bottom:12px}
 .dp-zb .dp-sz{margin:10px 0 0}.dp-et li p b{font-weight:700}
+/* Inscriptions fermées en attendant l'ouverture (23/12/2026) */
+.ouv{display:flex;gap:10px;align-items:center;justify-content:center;width:calc(100% - 32px);box-sizing:border-box;max-width:720px;margin:14px auto 0;padding:12px 16px;border:1.5px solid var(--ac);border-radius:14px;font-size:15.5px;line-height:1.4;color:var(--tx)}.ouv[hidden]{display:none}
+.cx.fer>*:not(#c_h):not(#c_mode):not(#c_fer):not(.cx-demo){display:none!important}#c_fer p{font-size:16px;line-height:1.5;margin:14px 0}

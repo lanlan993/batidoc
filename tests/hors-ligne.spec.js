@@ -1434,3 +1434,27 @@ test('dossier complet sur téléphone : explication par appareil, fichiers enreg
     await expect(page.locator('.dp-et li').first()).toContainText(txt); await expect(b).toHaveCount(n);
   }
 });
+
+test('inscriptions fermées : bandeau, « Ouverture prochaine », pas de formulaire, connexion possible', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('kz_ouvert'));
+  await page.goto('/'); await pret(page);
+  await expect(page.locator('#ouv_b')).toContainText('Kazdom ouvre bientôt');
+  for (const id of ['#h_cta', '#h_part', '#h_part2']) await expect(page.locator(id), id).toHaveText('Ouverture prochaine');
+  await expect(page.locator('[data-pl]')).toHaveText(Array(3).fill('Ouverture prochaine'));
+  let demandes = 0;
+  await page.route(/auth\/v1\/signup/, r => { demandes++; return r.abort(); });
+  for (const h of ['#inscription', '#particulier']) {
+    await page.goto('/' + h);
+    await expect(page.locator('#c_fer')).toBeVisible();
+    for (const id of ['#c_up', '#c_nom', '#c_mail', '#c_pw', '#c_cgu', '#c_in']) await expect(page.locator(id), h + ' ' + id).toBeHidden();
+  }
+  await page.evaluate(() => $('c_up').onclick());
+  expect(demandes).toBe(0);
+  await page.click('#c_mode [data-m="in"]');
+  for (const id of ['#c_mail', '#c_pw', '#c_in']) await expect(page.locator(id), id).toBeVisible();
+  await expect(page.locator('#c_fer')).toBeHidden();
+  // Connecté : tout redevient normal
+  await page.evaluate(() => { S = { user: { user_metadata: {} } }; accueilEtat(); });
+  expect(await page.evaluate(() => $('ouv_b').hidden)).toBe(true);
+  expect(await page.evaluate(() => $('h_part').textContent)).toBe('Publier une annonce gratuite');
+});

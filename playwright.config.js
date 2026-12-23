@@ -8,7 +8,9 @@ module.exports = defineConfig({
   timeout: 90_000,
   workers: 1,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:8765/', ...devices['iPhone 13'], browserName: 'chromium', trace: 'off', serviceWorkers: 'block' },
+  use: { baseURL: 'http://localhost:8765/', ...devices['iPhone 13'], browserName: 'chromium', trace: 'off', serviceWorkers: 'block',
+    // Inscriptions fermées en attendant l'ouverture : les tests voient les écrans d'inscription comme si le site était ouvert
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:8765', localStorage: [{ name: 'kz_ouvert', value: '1' }] }] } },
   webServer: { command: 'node tests/serveur.js', url: 'http://localhost:8765/', reuseExistingServer: true },
   projects: [
     { name: 'hors-ligne', testMatch: /hors-ligne\.spec\.js/ },
