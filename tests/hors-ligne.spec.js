@@ -1203,7 +1203,7 @@ test('annonces privées pour toutes les formules : Essentiel voit les privés, m
     window.TYPES_LUS = [];
     SB.from = t => { const q = { eq: (c, v) => { if (t == 'marches' && c == 'type') TYPES_LUS.push(v); return q; }, then: ok => ok({ data: t == 'marches' ? [{ id: 'a', type: 'prive', titre: 'Pose de carrelage', commune: 'Schoelcher', publie_par: 'autre' }] : [] }) };
       ['select', 'order', 'limit', 'contains', 'or'].forEach(k => { q[k] = () => q; }); return q; };
-    document.getElementById('m_ty').value = ty; await marches();
+    document.getElementById('m_t').value = 'tous'; document.getElementById('m_ty').value = ty; await marches();
     return { types: TYPES_LUS, texte: document.getElementById('m_l').textContent };
   }, [fo, ty]);
   const tous = await voir('essentiel', '');
@@ -1376,4 +1376,32 @@ test('dossier : fin de connexion sans second chargement (la case cochée reste c
     E = { id: 'autre' }; await ouvrirDossier(1); vus.push(n);                     // autre entreprise : rechargé
     return vus;
   })).toEqual([1, 1, true, 2, 4, 'd2', 5]);
+});
+
+test('marchés : rien avant le choix du territoire, choix gardé au retour d’un dossier, dossiers en haut', async ({ page }) => {
+  await page.goto('/'); await pret(page);
+  await page.evaluate(() => {
+    window.route = () => {}; window.LUS = []; E = { id: 'e' }; S = { user: { id: 'u' } }; AB = true; FO = 'equipe'; ABO = { formule: 'equipe', statut: 'actif' };
+    const D = [['d1', 'depose'], ['d2', 'en_cours'], ['d3', 'en_cours'], ['d4', 'en_cours']].map(x => ({ id: x[0], statut: x[1], marches: { titre: 'Dossier ' + x[0], date_limite: '2027-01-29T11:00:00Z' }, dossier_pieces: [{ obligatoire: true, fait: true }] }));
+    SB.from = t => { let te = '', liste = false; const q = { eq: (c, v) => { if (c == 'territoire') te = v; if (t == 'marches' && c == 'statut' && v == 'publie') liste = true; return q; }, then: ok => { if (liste) LUS.push(te); ok({ data: t == 'dossiers' ? D : t == 'marches' ? [{ id: 'a', type: 'public', titre: 'École ' + te, territoire: te || 'guyane' }] : [], error: null }); } };
+      ['select', 'order', 'limit', 'contains', 'or'].forEach(k => { q[k] = () => q; }); return q; };
+    document.querySelectorAll('section[id^="v-"]').forEach(v => { v.hidden = v.id != 'v-marches'; });
+    history.replaceState(null, '', '#accueil'); location.hash = '#marches'; dossiers();
+  });
+  await expect(page.locator('#m_l')).toContainText('Choisissez votre territoire');
+  await expect(page.locator('#m_tabs .on')).toHaveCount(0);
+  await page.click('#m_tabs [data-ty="public"]'); await expect(page.locator('#m_l .item')).toHaveCount(0);
+  expect(await page.evaluate(() => LUS)).toEqual([]);
+  await page.selectOption('#m_t', 'martinique'); await expect(page.locator('#m_l .item')).toContainText('École martinique');
+  expect(await page.evaluate(() => LUS)).toEqual(['martinique']);
+  await expect(page.locator('#m_l .item')).toContainText('Martinique');
+  // Dossiers : première carte de la page, en cours d'abord, 3 puis tous
+  expect(await page.evaluate(() => document.querySelector('#v-marches .card').id)).toBe('ds_c');
+  await expect(page.locator('#ds_l b')).toHaveText(['Dossier d2', 'Dossier d3', 'Dossier d4']);
+  await page.click('[data-dt]'); await expect(page.locator('#ds_l b')).toHaveCount(4);
+  await page.evaluate(() => { DSL = []; listeDossiers(); }); await expect(page.locator('#ds_c')).toBeHidden();
+  const aller = h => page.evaluate(h => new Promise(ok => { addEventListener('hashchange', () => setTimeout(ok, 0), { once: true }); location.hash = h; }), h);
+  await aller('#dossier'); await aller('#marches'); await expect(page.locator('#m_t')).toHaveValue('martinique');
+  await aller('#espace'); await aller('#marches'); await expect(page.locator('#m_t')).toHaveValue('');
+  await expect(page.locator('#m_l')).toContainText('Choisissez votre territoire'); await expect(page.locator('#m_tabs .on')).toHaveCount(0);
 });

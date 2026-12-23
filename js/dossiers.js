@@ -92,7 +92,13 @@ $("d_c").onclick=async function(e){var d=e.target.dataset,p,r;
   DID=null;DS=null;PC=[];try{localStorage.removeItem("bd_did")}catch(x){}location.hash="#marches"}
  else if(d.q!=null){if(L.length&&!confirm("Le document ouvert dans « Mon espace » va être remplacé par un nouveau devis. Pensez à l’enregistrer avant. Continuer ?"))return;
   var m=DS.marches||{},i=TERR.indexOf(m.territoire);$("type").value="Devis";if(typeof ongletEspace=="function")ongletEspace("doc");$("nw").click();$("cli").value=m.acheteur||"";$("cha").value=(m.titre||"").slice(0,120);if(i>-1){$("terr").selectedIndex=i;$("terr").onchange()}tot();location.hash="#espace"}};
+// En haut de la page Marchés : dossiers en cours d'abord, 3 visibles puis « Voir tous mes dossiers » (demande de l'utilisateur, 23/12/2026)
+var DSL=[],DST=false;
 async function dossiers(){if(!E)return;
- var r=await SB.from("dossiers").select("id,statut,marches(titre),dossier_pieces(obligatoire,fait)").eq("entreprise_id",E.id).order("created_at",{ascending:false});
- $("ds_l").innerHTML=(r.data||[]).map(function(d){var ps=(d.dossier_pieces||[]).filter(function(p){return p.obligatoire}),ok=ps.filter(function(p){return p.fait}).length;return'<div class="item"><span><b>'+esc(d.marches?d.marches.titre:"Marché")+'</b><br><small>'+ST[d.statut]+' · '+ok+'/'+ps.length+' pièces prêtes</small></span><button class="chip" data-g="'+d.id+'">Ouvrir</button></div>'}).join("")||'<div class="empty">Aucun dossier. Touchez « Répondre » sur un marché pour commencer.</div>'}
-$("ds_l").onclick=function(e){var g=e.target.dataset.g;if(g){DID=g;location.hash="#dossier"}};
+ var r=await SB.from("dossiers").select("id,statut,marches(titre,date_limite),dossier_pieces(obligatoire,fait)").eq("entreprise_id",E.id).order("created_at",{ascending:false});
+ if(r.error)return;DSL=(r.data||[]).filter(function(d){return d.statut=="en_cours"}).concat((r.data||[]).filter(function(d){return d.statut!="en_cours"}));listeDossiers()}
+function listeDossiers(){$("ds_c").hidden=!DSL.length;
+ $("ds_l").innerHTML=(DST?DSL:DSL.slice(0,3)).map(function(d){var ps=(d.dossier_pieces||[]).filter(function(p){return p.obligatoire}),ok=ps.filter(function(p){return p.fait}).length,m=d.marches||{};
+  return'<div class="item"><span><b>'+esc(m.titre||"Marché")+'</b><small>'+ST[d.statut]+' · '+ok+'/'+ps.length+' pièces'+(d.statut=="en_cours"&&m.date_limite?' · limite '+new Date(m.date_limite).toLocaleDateString("fr-FR"):"")+'</small></span><button class="chip" type="button" data-g="'+d.id+'">Ouvrir</button></div>'}).join("")
+ +(DSL.length>3?'<button type="button" class="ds-l ds-tt" data-dt="1" aria-expanded="'+DST+'">'+(DST?"Réduire la liste":"Voir tous mes dossiers ("+DSL.length+")")+'</button>':"")}
+$("ds_l").onclick=function(e){if(e.target.dataset.dt){DST=!DST;listeDossiers();return}var g=e.target.dataset.g;if(g){DID=g;location.hash="#dossier"}};

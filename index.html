@@ -27,7 +27,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261223M54">
+<link rel="stylesheet" href="css/style.css?v=20261223M55">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Kaz<i>dom</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -122,15 +122,15 @@
 <p class="note cx-sw" id="c_sw"></p>
 <a class="cx-demo" href="#demo">Voir d’abord une démonstration, sans compte <span aria-hidden="true">→</span></a></div></main></section>
 <section id="v-marches" hidden><main>
+<div class="card" id="ds_c" hidden><h2>📁 Mes dossiers de réponse</h2><div id="ds_l"></div></div>
 <div class="card pub-b" id="m_pub"><p><b>📢 Besoin d’un sous-traitant ?</b><small class="note">Votre annonce est vue par les entreprises inscrites.</small></p><div class="pub-a"><a class="btn sm" href="#annonces" data-an-go="pub">Publier une annonce</a><a class="btn sm o" href="#annonces" data-an-go="liste">Mes annonces</a></div></div>
 <div class="card" id="cv_c" hidden><h2>💬 Mes conversations</h2><div id="cv_l"></div><p class="note">Vos échanges avec les auteurs des annonces. Vous pouvez y envoyer vos devis à signer.</p></div>
 <div class="card"><h2>Marchés publics et privés</h2>
-<div class="tabs" id="m_tabs"><button type="button" class="chip on" data-ty="">Tous</button><button type="button" class="chip" data-ty="public">Publics</button><button type="button" class="chip" data-ty="prive">Privés</button></div><input type="hidden" id="m_ty">
-<div class="row"><div><label>Territoire</label><select id="m_t"><option value="">Tous</option><option value="martinique">Martinique</option><option value="guadeloupe">Guadeloupe</option><option value="guyane">Guyane</option><option value="saint_martin">Saint-Martin</option></select></div>
-<div><label>Corps de métier</label><select id="m_c"><option value="">Tous</option></select></div></div>
+<div class="tabs" id="m_tabs"><button type="button" class="chip" data-ty="">Tous</button><button type="button" class="chip" data-ty="public">Publics</button><button type="button" class="chip" data-ty="prive">Privés</button></div><input type="hidden" id="m_ty">
+<div class="row"><div><label for="m_t">Territoire</label><select id="m_t" autocomplete="off"><option value="">Choisir…</option><option value="martinique">Martinique</option><option value="guadeloupe">Guadeloupe</option><option value="guyane">Guyane</option><option value="saint_martin">Saint-Martin</option><option value="tous">Tous les territoires</option></select></div>
+<div><label for="m_c">Corps de métier</label><select id="m_c"><option value="">Tous</option></select></div></div>
 <input id="m_q" type="search" placeholder="Mot-clé : école, route, réseau…" style="margin-top:8px">
 <div id="m_l"></div><p class="note">Marchés publics : source BOAMP (DILA), Licence Ouverte, mis à jour toutes les 6 heures. Consultez toujours l’avis officiel avant de répondre. Marchés privés : annonces publiées sur Kazdom par des particuliers et des entreprises, visibles uniquement dans l’application.</p></div>
-<div class="card"><h2>Mes dossiers de réponse</h2><div id="ds_l"></div></div>
 <div class="card"><h2>Mes alertes</h2><p class="note" id="a_n" hidden>Avec votre formule, vos alertes portent sur les annonces privées. Les alertes sur les marchés publics sont incluses dans la formule Équipe.</p>
 <div class="row"><div><label>Territoire</label><select id="a_t"><option value="">Tous</option><option value="martinique">Martinique</option><option value="guadeloupe">Guadeloupe</option><option value="guyane">Guyane</option><option value="saint_martin">Saint-Martin</option></select></div>
 <div><label>Corps de métier</label><select id="a_c"><option value="">Tous</option></select></div>
@@ -224,42 +224,42 @@
 <button class="bulle noprint" data-es="doc" id="go" type="button" aria-label="Voir le rendu du document"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><b id="bt"></b></button></main></section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/catalogue.js?v=20261223M54"></script>
-<script src="js/devis.js?v=20261223M54"></script>
-<script src="js/compte.js?v=20261223M54"></script>
-<script src="js/abonnement.js?v=20261223M54"></script>
-<script src="js/accueil.js?v=20261223M54"></script>
-<script src="js/documents.js?v=20261223M54"></script>
-<script src="js/clients.js?v=20261223M54"></script>
-<script src="js/depenses.js?v=20261223M54"></script>
-<script src="js/salaries.js?v=20261223M54"></script>
-<script src="js/situations.js?v=20261223M54"></script>
-<script src="js/marches.js?v=20261223M54"></script>
-<script src="js/annonces.js?v=20261223M54"></script>
-<script src="js/messagerie.js?v=20261223M54"></script>
-<script src="js/dossiers.js?v=20261223M54"></script>
-<script src="js/depot.js?v=20261223M54"></script>
-<script src="js/memoire.js?v=20261223M54"></script>
-<script src="js/espace.js?v=20261223M54"></script>
-<script src="js/facturx.js?v=20261223M54"></script>
-<script src="js/partage.js?v=20261223M54"></script>
-<script src="js/courriel.js?v=20261223M54"></script>
-<script src="js/equipe.js?v=20261223M54"></script>
-<script src="js/rgpd.js?v=20261223M54"></script>
-<script src="js/appli.js?v=20261223M54"></script>
-<script src="js/signature.js?v=20261223M54"></script><script src="js/etat.js?v=20261223M54"></script>
-<script src="js/paiements.js?v=20261223M54"></script>
-<script src="js/rappels.js?v=20261223M54"></script>
-<script src="js/retenue.js?v=20261223M54"></script>
-<script src="js/export.js?v=20261223M54"></script>
-<script src="js/chantiers.js?v=20261223M54"></script>
-<script src="js/photo.js?v=20261223M54"></script>
-<script src="js/logo.js?v=20261223M54"></script>
-<script src="js/apercu.js?v=20261223M54"></script>
-<script src="js/rattacher.js?v=20261223M54"></script>
-<script src="js/demo.js?v=20261223M54"></script>
-<script src="js/details.js?v=20261223M54"></script><script src="js/modeles.js?v=20261223M54"></script>
-<script src="js/monaccueil.js?v=20261223M54"></script>
-<script src="js/demarrage.js?v=20261223M54"></script>
+<script src="js/catalogue.js?v=20261223M55"></script>
+<script src="js/devis.js?v=20261223M55"></script>
+<script src="js/compte.js?v=20261223M55"></script>
+<script src="js/abonnement.js?v=20261223M55"></script>
+<script src="js/accueil.js?v=20261223M55"></script>
+<script src="js/documents.js?v=20261223M55"></script>
+<script src="js/clients.js?v=20261223M55"></script>
+<script src="js/depenses.js?v=20261223M55"></script>
+<script src="js/salaries.js?v=20261223M55"></script>
+<script src="js/situations.js?v=20261223M55"></script>
+<script src="js/marches.js?v=20261223M55"></script>
+<script src="js/annonces.js?v=20261223M55"></script>
+<script src="js/messagerie.js?v=20261223M55"></script>
+<script src="js/dossiers.js?v=20261223M55"></script>
+<script src="js/depot.js?v=20261223M55"></script>
+<script src="js/memoire.js?v=20261223M55"></script>
+<script src="js/espace.js?v=20261223M55"></script>
+<script src="js/facturx.js?v=20261223M55"></script>
+<script src="js/partage.js?v=20261223M55"></script>
+<script src="js/courriel.js?v=20261223M55"></script>
+<script src="js/equipe.js?v=20261223M55"></script>
+<script src="js/rgpd.js?v=20261223M55"></script>
+<script src="js/appli.js?v=20261223M55"></script>
+<script src="js/signature.js?v=20261223M55"></script><script src="js/etat.js?v=20261223M55"></script>
+<script src="js/paiements.js?v=20261223M55"></script>
+<script src="js/rappels.js?v=20261223M55"></script>
+<script src="js/retenue.js?v=20261223M55"></script>
+<script src="js/export.js?v=20261223M55"></script>
+<script src="js/chantiers.js?v=20261223M55"></script>
+<script src="js/photo.js?v=20261223M55"></script>
+<script src="js/logo.js?v=20261223M55"></script>
+<script src="js/apercu.js?v=20261223M55"></script>
+<script src="js/rattacher.js?v=20261223M55"></script>
+<script src="js/demo.js?v=20261223M55"></script>
+<script src="js/details.js?v=20261223M55"></script><script src="js/modeles.js?v=20261223M55"></script>
+<script src="js/monaccueil.js?v=20261223M55"></script>
+<script src="js/demarrage.js?v=20261223M55"></script>
 </body>
 </html>

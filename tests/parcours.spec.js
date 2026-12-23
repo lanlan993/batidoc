@@ -132,7 +132,8 @@ const pvLibre = async (page, prix, lot = 'Supplément') => {
 test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression', async ({ page }) => {
   await inscrire(page, 'ent', 'Entreprise Test Claude');
   await page.goto('/#marches');
-  await page.click('#m_tabs [data-ty="public"]');
+  await expect(page.locator('#m_l')).toContainText('Choisissez votre territoire');
+  await page.click('#m_tabs [data-ty="public"]'); await page.selectOption('#m_t', 'tous');
   await page.locator('#m_l [data-d]').first().click();
   await expect(page).toHaveURL(/#dossier$/);
   await expect(page.locator('#d_c input[type=checkbox]')).toHaveCount(15);
@@ -199,7 +200,7 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
   await page.locator('#ds_l [data-g]').click();
   await page.locator('#d_c [data-del]').click();
   await expect(page).toHaveURL(/#marches$/);
-  await expect(page.locator('#ds_l')).toContainText('Aucun dossier');
+  await expect(page.locator('#ds_c')).toBeHidden();
 });
 
 test('annonce privée : un particulier publie, une entreprise est intéressée', async ({ browser }) => {
@@ -222,7 +223,7 @@ test('annonce privée : un particulier publie, une entreprise est intéressée',
   await P.goto('/#annonces');
 
   await inscrire(E, 'ent', 'Entreprise Test Claude');
-  await E.goto('/#marches'); await E.click('#m_tabs [data-ty="prive"]');
+  await E.goto('/#marches'); await E.click('#m_tabs [data-ty="prive"]'); await E.selectOption('#m_t', 'tous');
   const annonce = E.locator('#m_l .item', { hasText: titre });
   await expect(annonce).toContainText('budget 3 000,00 €');
   await annonce.locator('[data-i]').click();
@@ -259,7 +260,7 @@ test('messagerie : l’entreprise et le particulier discutent, devis envoyé dan
   // Un devis prêt à envoyer
   await choisirCli(E, 'Client Chat'); await unLot(E); await E.click('#free'); await E.fill('[data-p="1"]', '500');
   await E.click('#sv'); await expect(E.locator('#sv')).toHaveText('Enregistré ✓', { timeout: 30_000 });
-  await E.goto('/#marches'); await E.click('#m_tabs [data-ty="prive"]');
+  await E.goto('/#marches'); await E.click('#m_tabs [data-ty="prive"]'); await E.selectOption('#m_t', 'tous');
   const annonce = E.locator('#m_l .item', { hasText: titre });
   await expect(annonce.locator('[data-cvm]')).toHaveCount(0);
   await annonce.locator('[data-i]').click();
@@ -377,7 +378,7 @@ test('messagerie entre entreprises : équipe de l’auteur, fiche client remplie
   await emp.goto('/#annonces'); await expect(emp.locator('#an_l')).toContainText(titre, { timeout: 20_000 });
 
   await inscrire(B, 'ent', 'Entreprise Sous-traitant Test');
-  await B.goto('/#marches'); await B.click('#m_tabs [data-ty="prive"]');
+  await B.goto('/#marches'); await B.click('#m_tabs [data-ty="prive"]'); await B.selectOption('#m_t', 'tous');
   const annonce = B.locator('#m_l .item', { hasText: titre });
   await annonce.locator('[data-i]').click();
   await B.fill('#if_t', '0596 00 00 01'); await B.fill('#if_m', 'Disponible pour la sous-traitance.');
@@ -387,7 +388,7 @@ test('messagerie entre entreprises : équipe de l’auteur, fiche client remplie
   await B.fill('#cv_s', 'Bonjour, quelle surface de carrelage ?'); await B.click('#cv_go');
   await expect(B.locator('#cv_m .cv-bu.moi').last()).toContainText('surface');
   // L'annonce est en évidence sur « Mon accueil » de toute l'équipe, et pas proposée à sa propre entreprise dans Marchés
-  await emp.goto('/#marches'); await emp.click('#m_tabs [data-ty="prive"]');
+  await emp.goto('/#marches'); await emp.click('#m_tabs [data-ty="prive"]'); await emp.selectOption('#m_t', 'tous');
   await expect(emp.locator('#m_l .item', { hasText: titre }).locator('a[data-an-go]')).toHaveText('Votre annonce', { timeout: 20_000 });
   await emp.goto('/#accueil');
   await expect(emp.locator('#am_an')).toContainText('1 entreprise intéressée', { timeout: 20_000 });
@@ -619,6 +620,7 @@ test('abonnement : l’essai propose les 3 formules et le paiement répond', asy
     try { return 'erreur:' + (await x.error.context.json()).erreur; } catch (e) { return 'erreur:' + x.error.message; } });
   expect(r).toMatch(/^(erreur:stripe_non_configure|url:https:\/\/checkout\.stripe\.com)/);
   await page.goto('/#marches');
+  await page.selectOption('#m_t', 'tous');
   await expect(page.locator('#m_l .item').first()).toBeVisible();
 });
 
