@@ -851,3 +851,13 @@ body.cv-on{overflow:hidden}
 @media(min-width:700px){.pub-b p,.pub-v>div{text-align:left}}
 @media(max-width:899px){.pub-v{margin:28px 16px}}
 .am-q{align-items:stretch}.am-q a{position:relative}.am-q a .bdg{position:absolute;top:6px;right:6px;margin:0;font-size:12px}
+/* Encadré « Vous avez des travaux à faire ? » compact sur téléphone (23/12/2026) : comme les cartes en dessous (icône et titre sur une ligne, texte à gauche) */
+@media(max-width:899px){
+.pub-v{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:20px 18px 0;padding:14px 17px;border-width:1.5px;border-radius:18px;text-align:left}
+.pub-v>div{display:contents}
+.pub-v .ic{width:36px;height:36px;margin:0;font-size:20px;display:flex;align-items:center;justify-content:center;background:var(--soft);border:0;border-radius:50%}
+.pub-v h2{margin:0;font-size:17px;line-height:1.25;text-align:left}
+.pub-v p{grid-column:1/-1;font-size:14.5px;line-height:1.45;text-align:left}
+.pub-v .btn{grid-column:1/-1;justify-self:start;margin:4px 0 0;padding:9px 18px;font-size:14.5px;min-height:0}
+.pub-v+.hs{padding-top:28px}
+}
