@@ -136,6 +136,7 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
   await page.locator('#m_l [data-d]').first().click();
   await expect(page).toHaveURL(/#dossier$/);
   await expect(page.locator('#d_c input[type=checkbox]')).toHaveCount(15);
+  await expect(page.locator('#d_c .ds-dce > a')).toHaveAttribute('href', /^https?:/);
 
   await page.locator('#d_c [data-f="0"]').check();
   await expect(page.locator('#d_c')).toContainText('1 sur 11', { timeout: 15_000 });

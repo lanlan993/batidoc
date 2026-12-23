@@ -14,7 +14,7 @@ async function ouvrirDossier(){
  if(!DID){location.hash="#marches";return}
  try{localStorage.setItem("bd_did",DID)}catch(x){}
  $("d_c").innerHTML='<div class="card"><p class="note">Chargement du dossier…</p></div>';
- var r=await SB.from("dossiers").select("id,statut,notes,marches(id,titre,acheteur,territoire,date_limite,url),dossier_pieces(*)").eq("id",DID).maybeSingle();
+ var r=await SB.from("dossiers").select("id,statut,notes,marches(id,titre,acheteur,territoire,date_limite,url,url_dce,url_depot),dossier_pieces(*)").eq("id",DID).maybeSingle();
  if(r.error){$("d_c").innerHTML='<div class="card"><p class="note">Impossible de charger le dossier. Vérifiez votre connexion, puis rechargez la page.</p></div>';return}
  if(!r.data){DID=null;try{localStorage.removeItem("bd_did")}catch(x){}location.hash="#marches";return}
  DS=r.data;PC=DS.dossier_pieces.sort(function(a,b){return rangEt(a.categorie)-rangEt(b.categorie)||a.position-b.position});DSO=null;rendu()}
@@ -24,7 +24,20 @@ var DSO=null,ETD=["Candidature","Offre","Dépôt","Si vous êtes retenu"],ETA=["
 function nomEt(c){return String(c||"").replace(/^\d+\.\s*/,"")}
 function rangEt(c){var i=ETD.indexOf(nomEt(c));return i<0?9:i}
 function lienPiece(p){var u=p.url_aide||"";return okurl(u)?'<a class="ds-l" href="'+esc(u)+'" target="_blank" rel="noopener">'+(p.code=="urssaf"?"Aller sur urssaf.fr":p.code=="fisc"?"Aller sur impots.gouv.fr":"Formulaire officiel")+' ↗</a>':""}
-function pieceD(p,i,m){var a=(p.fichier_path?'<span class="ds-f"><button type="button" class="ds-l" data-o="'+i+'">📎 '+esc(p.fichier_nom||"fichier")+'</button><button type="button" class="x" data-x="'+i+'" aria-label="Retirer le fichier">×</button></span>':"")+lienPiece(p)
+// Dossier de l'acheteur (DCE) : lien lu dans l'avis BOAMP (marches.url_dce, url_depot). direct = page du marché, sinon accueil de la plateforme.
+function lienDce(m){var u=okurl(m.url_dce)?m.url_dce:okurl(m.url_depot)?m.url_depot:"",d=u&&u==m.url_dce&&/^https?:\/\/[^\/]+\/./.test(u),h=u.replace(/^https?:\/\/(www\.)?/,"").split(/[\/?#]/)[0];return{u:u,direct:!!d,hote:h}}
+function carteDce(m){var l=lienDce(m),av=okurl(m.url)?m.url:"";
+ if(!l.u&&!av)return"";
+ return'<div class="card ds-dce"><h2>📂 Le dossier de l’acheteur</h2><p>Les documents de l’offre (acte d’engagement, DPGF, règlement…) sont fournis par l’acheteur, gratuitement.</p>'
+ +'<a class="btn sm" href="'+esc(l.u||av)+'" target="_blank" rel="noopener">'+(l.direct?"Récupérer les documents":l.u?"Ouvrir le site de l’acheteur":"Chercher le lien dans l’avis officiel")+'</a>'
+ +(l.u?'<p class="note">Sur '+esc(l.hote)+'. '+(l.direct?"":"Cherchez-y ce marché par son titre ou par le nom de l’acheteur. ")+'Le site peut demander de créer un compte : créez-le, vous serez prévenu si l’acheteur modifie le dossier.</p>':'<p class="note">Dans l’avis, cherchez « profil d’acheteur » ou « documents de la consultation ».</p>')
+ +'<details class="ds-lx"><summary>Que contient ce dossier ?</summary><dl><dt>RC, règlement de consultation</dt><dd>Les pièces demandées et les critères de notation. À lire en premier.</dd><dt>AE, acte d’engagement</dt><dd>Le contrat à remplir, avec votre prix.</dd><dt>DPGF, BPU ou DQE</dt><dd>Le tableau de prix à remplir, souvent un fichier Excel.</dd><dt>CCTP</dt><dd>La description technique des travaux.</dd><dt>CCAP</dt><dd>Les règles du contrat : délais, paiement, pénalités.</dd></dl></details></div>'}
+function sourcePiece(p,m){var l=lienDce(m);
+ if(p.code=="ae"||p.code=="prix")return l.u?'<a class="ds-l" href="'+esc(l.u)+'" target="_blank" rel="noopener">Dans le dossier de l’acheteur ↗</a>':'<span class="ds-w">Dans le dossier de l’acheteur</span>';
+ if(p.code=="memoire"||p.code=="planning")return'<span class="ds-w">✍️ À rédiger par vous</span>';
+ if(p.code=="depot"&&okurl(m.url_depot||m.url_dce))return'<a class="ds-l" href="'+esc(m.url_depot||m.url_dce)+'" target="_blank" rel="noopener">Site où déposer l’offre ↗</a>';
+ return""}
+function pieceD(p,i,m){var a=(p.fichier_path?'<span class="ds-f"><button type="button" class="ds-l" data-o="'+i+'">📎 '+esc(p.fichier_nom||"fichier")+'</button><button type="button" class="x" data-x="'+i+'" aria-label="Retirer le fichier">×</button></span>':"")+lienPiece(p)+sourcePiece(p,m)
   +(p.code=="prix"?'<button type="button" class="ds-l" data-q="1">Créer un devis Kazdom</button>':"")+(p.code=="depot"&&okurl(m.url)?'<a class="ds-l" href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir l’avis officiel ↗</a>':"");
  return'<div class="ds-p'+(p.fait?" ok":"")+'"><input type="checkbox" id="ds_f'+i+'" data-f="'+i+'"'+(p.fait?" checked":"")+'><div class="ds-t"><label for="ds_f'+i+'">'+esc(p.libelle)+(p.obligatoire?"":' <span class="ds-o">selon l’avis</span>')+'</label><p>'+esc(p.aide||"")+'</p>'+(a?'<div class="ds-a">'+a+'</div>':"")+'</div>'
   +(p.fichier_path?"":'<label class="ds-j" title="Joindre un fichier"><span aria-hidden="true">📎</span><input type="file" class="vh" data-u="'+i+'" aria-label="Joindre un fichier : '+esc(p.libelle)+'"></label>')+'</div>'}
@@ -39,6 +52,7 @@ function rendu(){
  +'<div class="ds-s"><label for="d_st">Où en êtes-vous ?</label><select id="d_st">'+Object.keys(ST).map(function(k){return'<option value="'+k+'"'+(k==DS.statut?' selected':'')+'>'+ST[k]+'</option>'}).join("")+'</select></div>'
  +(okurl(m.url)?'<a class="btn o sm" href="'+esc(m.url)+'" target="_blank" rel="noopener">Voir l’avis officiel</a>':'')
  +'<p class="note">Cochez une pièce quand elle est prête, touchez 📎 pour joindre le fichier. Cette liste est un aide-mémoire : seuls l’avis et le règlement de consultation font foi.</p></div>';
+ h+=carteDce(m);
  h+=E4.map(function(e,k){return'<details class="card ds-e'+(e.fini?" fini":"")+'" data-et="'+esc(e.n)+'"'+(DSO[e.n]?" open":"")+'><summary><span class="ds-n" aria-hidden="true">'+(e.fini?"✓":k+1)+'</span><span class="ds-st"><b>'+esc(e.n)+'</b><small>'+esc(ETA[ETD.indexOf(e.n)]||"")+'</small></span><span class="ds-nb" aria-label="'+e.ok+' pièces prêtes sur '+e.t+'">'+e.ok+'/'+e.t+'</span></summary>'+e.l.map(function(i){return pieceD(PC[i],i,m)}).join("")+'</details>'}).join("");
  h+='<div class="card"><h2>Notes</h2><textarea id="d_n" aria-label="Notes" placeholder="Questions à poser à l’acheteur, idées pour le mémoire…">'+esc(DS.notes||"")+'</textarea><p class="note">Enregistré automatiquement quand vous quittez le champ.</p></div>'
  +'<div class="ds-del"><button type="button" class="ds-l" data-del="1">Supprimer ce dossier</button><p class="note">Supprime la liste et les fichiers joints. Le marché reste visible.</p></div>';

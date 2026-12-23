@@ -905,3 +905,8 @@ body.cv-on{overflow:hidden}
 .ds-j{flex:none;width:40px;height:40px;margin:0;border-radius:50%;border:1px solid var(--bd);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;position:relative}.ds-j:focus-within,.ds-j:hover{border-color:var(--ac)}
 .ds-del{text-align:center;margin:6px 0 24px}.ds-del .ds-l{color:var(--tc)}.ds-del .note{margin:0}
 a{color:var(--ac)}
+/* Dossier de l'acheteur (23/12/2026) */
+.ds-dce{text-align:center;border-color:var(--ac)}.ds-dce h2{font-size:18px;margin:0 0 6px}.ds-dce>p{margin:0 0 12px;font-size:14.5px;line-height:1.45}.ds-dce>.btn+.note{margin:12px 0 0;font-size:13px}
+.ds-lx{margin-top:12px;text-align:left}.ds-lx>summary{cursor:pointer;text-align:center;color:var(--ac);font-weight:600;font-size:14px;padding:6px 0}
+.ds-lx dl{margin:6px 0 0}.ds-lx dt{font-weight:600;font-size:14px;margin-top:8px}.ds-lx dd{margin:1px 0 0;color:var(--mu);font-size:13px;line-height:1.4}
+.ds-w{font-size:13px;color:var(--mu);padding:5px 0}
