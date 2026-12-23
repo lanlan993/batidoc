@@ -1192,3 +1192,23 @@ test('« Publier une annonce » en évidence : présentation, Marchés, raccourc
   await expect(page.locator('#am_an_c')).toBeHidden();
   await expect(page.locator('#m_pub a')).toHaveCount(2);
 });
+
+test('annonces privées pour toutes les formules : Essentiel voit les privés, marchés publics réservés à Équipe', async ({ page }) => {
+  await page.goto('/');
+  const voir = (fo, ty) => page.evaluate(async ([fo, ty]) => {
+    S = { user: { id: 'u' } }; window.E = { id: 'e', nom: 'X' }; AB = true; FO = fo; ABO = { formule: fo, statut: 'actif' };
+    window.TYPES_LUS = [];
+    SB.from = t => { const q = { eq: (c, v) => { if (t == 'marches' && c == 'type') TYPES_LUS.push(v); return q; }, then: ok => ok({ data: t == 'marches' ? [{ id: 'a', type: 'prive', titre: 'Pose de carrelage', commune: 'Schoelcher', publie_par: 'autre' }] : [] }) };
+      ['select', 'order', 'limit', 'contains', 'or'].forEach(k => { q[k] = () => q; }); return q; };
+    document.getElementById('m_ty').value = ty; await marches();
+    return { types: TYPES_LUS, texte: document.getElementById('m_l').textContent };
+  }, [fo, ty]);
+  for (const fo of ['essentiel', 'pro']) {
+    const tous = await voir(fo, '');
+    expect(tous.types).toEqual(['prive']);
+    expect(tous.texte).toContain('Pose de carrelage'); expect(tous.texte).toContain('Je suis intéressé'); expect(tous.texte).toContain('Choisir la formule Équipe');
+    expect((await voir(fo, 'prive')).texte).not.toContain('formule Équipe');
+    const pub = await voir(fo, 'public'); expect(pub.types).toEqual([]); expect(pub.texte).toContain('inclus dans la formule Équipe');
+  }
+  const eq = await voir('equipe', ''); expect(eq.types).toEqual([]); expect(eq.texte).not.toContain('formule Équipe');
+});
