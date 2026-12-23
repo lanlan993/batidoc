@@ -2,15 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Kazdom – Logiciel de devis et factures BTP en Martinique, Guadeloupe et Guyane</title>
-<meta name="description" content="Logiciel de devis et factures pour les entreprises du BTP en Martinique, Guadeloupe, Guyane et Saint-Martin : devis sur le chantier, factures électroniques, situations de travaux, marchés publics de votre territoire. Essai gratuit 5 jours.">
+<title>Kazdom – Devis et factures BTP Antilles-Guyane</title>
+<meta name="description" content="Kazdom, le logiciel des entreprises du BTP en Martinique, Guadeloupe, Guyane et Saint-Martin : devis, factures, chantiers et marchés publics. Essai gratuit 5 jours.">
 <link rel="canonical" href="https://kazdom.fr/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kazdom">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://kazdom.fr/">
 <meta property="og:title" content="Kazdom – Devis, factures et marchés du BTP aux Antilles et en Guyane">
-<meta property="og:description" content="Logiciel de devis et factures pour les entreprises du BTP en Martinique, Guadeloupe, Guyane et Saint-Martin : devis sur le chantier, factures électroniques, situations de travaux, marchés publics de votre territoire. Essai gratuit 5 jours.">
+<meta property="og:description" content="Kazdom, le logiciel des entreprises du BTP en Martinique, Guadeloupe, Guyane et Saint-Martin : devis, factures, chantiers et marchés publics. Essai gratuit 5 jours.">
 <meta property="og:image" content="https://kazdom.fr/icons/partage.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -18,7 +18,9 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Kazdom", "url": "https://kazdom.fr/", "inLanguage": "fr"}, {"@type": "SoftwareApplication", "name": "Kazdom", "url": "https://kazdom.fr/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web, iOS, Android", "inLanguage": "fr", "description": "Logiciel de devis et factures pour les entreprises du BTP en Martinique, Guadeloupe, Guyane et Saint-Martin : devis sur le chantier, factures électroniques, situations de travaux, marchés publics de votre territoire. Essai gratuit 5 jours.", "image": "https://kazdom.fr/icons/partage.png", "areaServed": [{"@type": "Place", "name": "Martinique"}, {"@type": "Place", "name": "Guadeloupe"}, {"@type": "Place", "name": "Guyane"}, {"@type": "Place", "name": "Saint-Martin"}], "offers": [{"@type": "Offer", "name": "Essentiel", "price": "29.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Pro", "price": "49.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Équipe", "price": "79.99", "priceCurrency": "EUR"}]}]}</script>
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="theme-color" content="#1f6b58">
-<link rel="icon" type="image/png" href="icons/favicon-48.png?v=2">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/icons/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,7 +29,7 @@
 <meta name="claude:search" content="Application de devis et factures pour les entreprises du bâtiment et des travaux publics en Guyane, Martinique, Guadeloupe et Saint-Martin. Page d'accueil apaisante aux tons sable et vert, puis un espace pour remplir sa fiche entreprise, piocher des prestations avec prix indicatifs et obtenir un document prêt pour le PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261223M56">
+<link rel="stylesheet" href="css/style.css?v=20261223M57">
 </head>
 <body>
 <header><a class="logo" href="#accueil">Kaz<i>dom</i></a><nav><a href="#accueil" id="n_a">Accueil</a><a href="#espace" id="n_e"><span class="lg">Mon espace</span><span class="sm">Espace</span></a><a href="#marches" id="n_m" hidden>Marchés</a><a href="#annonces" id="n_p" hidden><span class="lg">Mes annonces</span><span class="sm">Annonces</span></a><a href="#faq" id="n_f">FAQ</a><a href="#accueil" id="out" hidden aria-label="Déconnexion"><span class="lg">Déconnexion</span><span class="sm">Quitter</span></a></nav></header>
@@ -224,42 +226,42 @@
 <button class="bulle noprint" data-es="doc" id="go" type="button" aria-label="Voir le rendu du document"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><b id="bt"></b></button></main></section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/catalogue.js?v=20261223M56"></script>
-<script src="js/devis.js?v=20261223M56"></script>
-<script src="js/compte.js?v=20261223M56"></script>
-<script src="js/abonnement.js?v=20261223M56"></script>
-<script src="js/accueil.js?v=20261223M56"></script>
-<script src="js/documents.js?v=20261223M56"></script>
-<script src="js/clients.js?v=20261223M56"></script>
-<script src="js/depenses.js?v=20261223M56"></script>
-<script src="js/salaries.js?v=20261223M56"></script>
-<script src="js/situations.js?v=20261223M56"></script>
-<script src="js/marches.js?v=20261223M56"></script>
-<script src="js/annonces.js?v=20261223M56"></script>
-<script src="js/messagerie.js?v=20261223M56"></script>
-<script src="js/dossiers.js?v=20261223M56"></script>
-<script src="js/depot.js?v=20261223M56"></script>
-<script src="js/memoire.js?v=20261223M56"></script>
-<script src="js/espace.js?v=20261223M56"></script>
-<script src="js/facturx.js?v=20261223M56"></script>
-<script src="js/partage.js?v=20261223M56"></script>
-<script src="js/courriel.js?v=20261223M56"></script>
-<script src="js/equipe.js?v=20261223M56"></script>
-<script src="js/rgpd.js?v=20261223M56"></script>
-<script src="js/appli.js?v=20261223M56"></script>
-<script src="js/signature.js?v=20261223M56"></script><script src="js/etat.js?v=20261223M56"></script>
-<script src="js/paiements.js?v=20261223M56"></script>
-<script src="js/rappels.js?v=20261223M56"></script>
-<script src="js/retenue.js?v=20261223M56"></script>
-<script src="js/export.js?v=20261223M56"></script>
-<script src="js/chantiers.js?v=20261223M56"></script>
-<script src="js/photo.js?v=20261223M56"></script>
-<script src="js/logo.js?v=20261223M56"></script>
-<script src="js/apercu.js?v=20261223M56"></script>
-<script src="js/rattacher.js?v=20261223M56"></script>
-<script src="js/demo.js?v=20261223M56"></script>
-<script src="js/details.js?v=20261223M56"></script><script src="js/modeles.js?v=20261223M56"></script>
-<script src="js/monaccueil.js?v=20261223M56"></script>
-<script src="js/demarrage.js?v=20261223M56"></script>
+<script src="js/catalogue.js?v=20261223M57"></script>
+<script src="js/devis.js?v=20261223M57"></script>
+<script src="js/compte.js?v=20261223M57"></script>
+<script src="js/abonnement.js?v=20261223M57"></script>
+<script src="js/accueil.js?v=20261223M57"></script>
+<script src="js/documents.js?v=20261223M57"></script>
+<script src="js/clients.js?v=20261223M57"></script>
+<script src="js/depenses.js?v=20261223M57"></script>
+<script src="js/salaries.js?v=20261223M57"></script>
+<script src="js/situations.js?v=20261223M57"></script>
+<script src="js/marches.js?v=20261223M57"></script>
+<script src="js/annonces.js?v=20261223M57"></script>
+<script src="js/messagerie.js?v=20261223M57"></script>
+<script src="js/dossiers.js?v=20261223M57"></script>
+<script src="js/depot.js?v=20261223M57"></script>
+<script src="js/memoire.js?v=20261223M57"></script>
+<script src="js/espace.js?v=20261223M57"></script>
+<script src="js/facturx.js?v=20261223M57"></script>
+<script src="js/partage.js?v=20261223M57"></script>
+<script src="js/courriel.js?v=20261223M57"></script>
+<script src="js/equipe.js?v=20261223M57"></script>
+<script src="js/rgpd.js?v=20261223M57"></script>
+<script src="js/appli.js?v=20261223M57"></script>
+<script src="js/signature.js?v=20261223M57"></script><script src="js/etat.js?v=20261223M57"></script>
+<script src="js/paiements.js?v=20261223M57"></script>
+<script src="js/rappels.js?v=20261223M57"></script>
+<script src="js/retenue.js?v=20261223M57"></script>
+<script src="js/export.js?v=20261223M57"></script>
+<script src="js/chantiers.js?v=20261223M57"></script>
+<script src="js/photo.js?v=20261223M57"></script>
+<script src="js/logo.js?v=20261223M57"></script>
+<script src="js/apercu.js?v=20261223M57"></script>
+<script src="js/rattacher.js?v=20261223M57"></script>
+<script src="js/demo.js?v=20261223M57"></script>
+<script src="js/details.js?v=20261223M57"></script><script src="js/modeles.js?v=20261223M57"></script>
+<script src="js/monaccueil.js?v=20261223M57"></script>
+<script src="js/demarrage.js?v=20261223M57"></script>
 </body>
 </html>

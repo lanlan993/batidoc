@@ -888,7 +888,9 @@ test('démonstration sans compte : devis d’exemple, rien n’est enregistré, 
 
 test('référencement Google : description, adresse officielle, image de partage, données structurées, robots et plan du site', async ({ page, request }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle(/Kazdom – Logiciel de devis et factures BTP/);
+  await expect(page).toHaveTitle('Kazdom – Devis et factures BTP Antilles-Guyane');
+  expect(await page.evaluate(() => [...document.querySelectorAll('link[rel="icon"]')].map(l => l.getAttribute('href')))).toEqual(['/favicon.ico', '/icons/favicon-96.png', '/icons/icon-192.png']);
+  for (const u of ['/favicon.ico', '/icons/favicon-96.png', '/icons/icon-192.png']) expect((await request.get(u)).status()).toBe(200);
   const meta = n => page.locator(`meta[name="${n}"], meta[property="${n}"]`).getAttribute('content');
   expect(await meta('description')).toContain('Martinique, Guadeloupe, Guyane');
   expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://kazdom.fr/');

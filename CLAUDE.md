@@ -57,6 +57,7 @@ Styles dans `css/style.css`. Fonctions serveur (Edge Functions Supabase) dans `s
 
 ## Référencement Google (fait le 20/12/2026)
 - `index.html` : titre « Kazdom – Logiciel de devis et factures BTP en Martinique, Guadeloupe et Guyane », `meta description`, `canonical` https://kazdom.fr/, balises Open Graph / Twitter avec l'image de partage `icons/partage.png` (1200 × 630, faite avec PIL), données structurées JSON-LD (WebSite + SoftwareApplication avec les 3 prix, territoires) SANS note ni avis (rien d'inventé). `legal.html` : description et canonical. `robots.txt` et `sitemap.xml` à la racine (changer `lastmod` quand une page change). Vieilles captures d'écran retirées de la racine.
+- 23/12/2026 : Kazdom sort 1er sur Google pour « kazdom ». Titre et description raccourcis (choix de l'utilisateur), `favicon.ico` à la racine et `icons/favicon-96.png` pour le logo dans Google (délai de plusieurs jours à semaines).
 - Google Search Console : propriété « Domaine » kazdom.fr VALIDÉE le 20/12/2026 (TXT @ `google-site-verification=…` dans la zone OVH : NE PAS SUPPRIMER), sitemap envoyé (adresse complète https://kazdom.fr/sitemap.xml, 2 pages lues). GitHub : domaine kazdom.fr VÉRIFIÉ dans les réglages Pages du compte (TXT `_github-pages-challenge-lanlan993` : NE PAS SUPPRIMER). Plus tard : fiche Google Business Profile une fois la société créée, pages dédiées par territoire ou métier si besoin.
 
 ## Tests (à lancer avant chaque envoi)
