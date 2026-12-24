@@ -1531,3 +1531,14 @@ test('formules sur téléphone : les trois tiennent sur un écran, « Détails �
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.locator('#pl_equipe')).toBeVisible(); await expect(page.locator('.pl-d').first()).toBeHidden();
 });
+
+test('mentions légales : éditeur identifié, plus rien à compléter', async ({ page }) => {
+  await page.goto('/legal.html');
+  const t = (await page.locator('body').innerText()).replace(/\u00a0/g, ' ');
+  for (const x of ['entrepreneur individuel (EI)', 'R.C.S. Cayenne', 'SIRET : ', 'Directeur de la publication', 'aucune carte n’est débitée']) expect(t).toContain(x);
+  expect(t).not.toContain('projet en cours de création');
+  await expect(page.locator('.a-completer')).toHaveCount(0);
+  await expect(page.locator('a[href="mailto:contact@kazdom.fr"]')).toHaveCount(2);
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
