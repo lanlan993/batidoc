@@ -63,6 +63,8 @@ Accueil visiteur, apparition au défilement (23/12/2026, demande de l'utilisateu
 Même fichier : flèche `#haut` « remonter en haut » (présentation seulement, en bas de page ou dès qu'on remonte ; cachée en descendant). Formule Pro : étiquette « Recommandé » (`.pl-r`), les trois boutons des formules sont identiques (choix de l'utilisateur).
 Formules sur téléphone (moins de 900 px) : cartes courtes, les trois tiennent sur un écran ; la liste s'ouvre avec « Détails » (`.pl-d`, `.plan.ouvert`). Ordinateur : inchangé.
 
+LOGO (24/12/2026, choix de l'utilisateur, version « B ») : K géométrique blanc sous un toit sable, bras du K à la même pente que le toit, fond vert ; original vectoriel `icons/logo.svg`, dont sont tirées toutes les icônes (`icons/`, `favicon.ico`, `partage.png`, icônes `?v=3`). À utiliser pour la marque INPI et les réseaux sociaux.
+
 ## Référencement Google (fait le 20/12/2026)
 - `index.html` : titre « Kazdom – Logiciel de devis et factures BTP en Martinique, Guadeloupe et Guyane », `meta description`, `canonical` https://kazdom.fr/, balises Open Graph / Twitter avec l'image de partage `icons/partage.png` (1200 × 630, faite avec PIL), données structurées JSON-LD (WebSite + SoftwareApplication avec les 3 prix, territoires) SANS note ni avis (rien d'inventé). `legal.html` : description et canonical. `robots.txt` et `sitemap.xml` à la racine (changer `lastmod` quand une page change). Vieilles captures d'écran retirées de la racine.
 - 23/12/2026 : Kazdom sort 1er sur Google pour « kazdom ». Titre et description raccourcis (choix de l'utilisateur), `favicon.ico` à la racine et `icons/favicon-96.png` pour le logo dans Google (délai de plusieurs jours à semaines).
