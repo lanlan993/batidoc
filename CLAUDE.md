@@ -138,6 +138,9 @@ Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après cha
 - Messages de connexion et d'inscription : `errCx(erreur, inscription)` (compte.js), toujours en français. Adresse pas encore confirmée : message exact + bouton `#c_ren` (`renvoi(mail)`, `SB.auth.resend`). Touche Entrée active.
 - CGI → CIBS (vérifié le 25/12/2026, recherche web) : NE PAS changer les mentions des factures pour l'instant ; l'ordonnance 2025-1247, art. 46, dit que les anciennes références au CGI valent références au CIBS. Numéros des nouveaux articles (283-2 nonies, 294) non trouvés dans une source officielle.
 
+## Artisans invités avant l'ouverture (25/12/2026, migration `liens_artisans_invites`)
+Lien personnel `https://kazdom.fr/?artisan=CODE` : 3 liens créés (« Artisan 1 » à « 3 »), valables jusqu'au 31/01/2027, essai de 30 jours. Table `liens_artisans` (serveur seulement, seule l'EMPREINTE sha256 du code est gardée ; ne jamais mettre un code dans le dépôt). `infos_lien_artisan(code)` (anon) rend le nombre de jours ou null ; le trigger `bloquer_inscriptions` laisse passer un compte entreprise avec `lien_artisan` valable ; `creer_entreprise` donne l'essai long une seule fois. Un compte jamais confirmé (faute de frappe dans l'e-mail) ne bloque pas le lien. Site : `ART`, `ART_J`, `artisanVue()` (compte.js), `#c_art`. Les employés invités par ces artisans restent bloqués tant que le site n'est pas ouvert. Suivi : `select libelle, utilise_le, essai_donne_le from liens_artisans`.
+
 ## Réglages à rétablir avant le lancement
 - « Confirm email » : ACTIF, vérifié le 25/12/2026 (`mailer_autoconfirm` = false).
 - Supabase en formule gratuite (pas de sauvegarde automatique) : passer à la formule payante juste avant l'ouverture (l'utilisateur le fait).

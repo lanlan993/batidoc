@@ -14,4 +14,5 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
  if(location.hash!="#accueil"&&location.hash!="#annonces"){location.hash=estPart()?"#annonces":"#accueil"}});
 SB.auth.onAuthStateChange(function(ev,s){S=s;if(s){if(!BT){BT=1;setTimeout(boot,0)}}else{E=null;AB=false;BT=0;BOOT_FINI=false;AMD=null;$("am_b").innerHTML="";$("am_ch_c").hidden=true;$("am_f_c").hidden=true}route()});
 route();
+artisanVue();
 retourPaiement();

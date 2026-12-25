@@ -1621,3 +1621,27 @@ test('inscription et connexion : messages en français, e-mail à confirmer, ren
   expect(renvois).toBe(1); await expect(page.locator('#c_ren')).toBeDisabled();
   await page.unroute(/auth\/v1\/token/); await page.click('#c_in'); await dit('Pas de connexion à Internet');
 });
+
+test('lien personnel d’un artisan invité : inscription ouverte pour lui seul, 30 jours, lien déjà utilisé refusé', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('kz_ouvert'));
+  const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  let jours = 30, demande = null;
+  await page.route(/rpc\/infos_lien_artisan/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify(jours) }));
+  await page.route(/auth\/v1\/signup/, r => { demande = JSON.parse(r.request().postData()); return r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: '{"id":"u","email":"x@example.com","identities":[]}' }); });
+  await page.goto('/?artisan=CODE123'); await pret(page);
+  await expect(page.locator('#c_art')).toContainText('30 jours gratuits');
+  expect(page.url()).not.toContain('CODE123');
+  await expect(page.locator('#c_foot')).toContainText('30 jours');
+  await expect(page.locator('#c_fer')).toBeHidden(); await expect(page.locator('#c_who')).toBeHidden();
+  await page.fill('#c_nom', 'Essai BTP'); await page.fill('#c_mail', 'x@example.com'); await page.fill('#c_pw', 'abcdef1'); await page.check('#c_cgu'); await page.click('#c_up');
+  await expect(page.locator('#cmsg')).toContainText('Presque fini');
+  expect(demande.data.lien_artisan).toBe('CODE123'); expect(demande.data.type).toBeUndefined();
+  await page.goto('/#accueil'); await expect(page.locator('#h_cta')).toHaveText('Essayer gratuitement 30 jours');
+  // Lien déjà utilisé : retour à « Kazdom ouvre bientôt »
+  jours = null; await page.goto('/?artisan=VIEUX'); await pret(page);
+  await expect(page.locator('#c_art')).toContainText('a déjà servi');
+  await expect(page.locator('#c_fer')).toBeVisible(); await expect(page.locator('#c_up')).toBeHidden();
+  // Sans lien : toujours fermé
+  await page.goto('/?n=2#inscription'); await pret(page);
+  await expect(page.locator('#c_fer')).toBeVisible(); await expect(page.locator('#c_art')).toBeHidden();
+});

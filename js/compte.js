@@ -12,6 +12,16 @@ var ATXT="",ROLE="",INV="";
 // Inscriptions fermées en attendant l'ouverture (23/12/2026). Pour ouvrir : OUVERT=true ici ET, dans la base, reglages.inscriptions_ouvertes = true (le vrai verrou est là : trigger bloquer_inscriptions).
 // « kz_ouvert » : seulement pour les tests automatiques ; affiche les écrans, mais le serveur refuse quand même.
 var OUVERT=false;try{if(localStorage.getItem("kz_ouvert")=="1")OUVERT=true}catch(e){}
+// Artisans invités avant l'ouverture : ?artisan=CODE (lien personnel, essai plus long). Le code est vérifié dans la base (table liens_artisans, trigger bloquer_inscriptions).
+var ART="",ART_J=0,OUV0=OUVERT;
+(function(){try{var c=new URLSearchParams(location.search).get("artisan");if(c){sessionStorage.setItem("bd_art",c);history.replaceState(null,"",location.pathname+"#inscription")}ART=sessionStorage.getItem("bd_art")||""}catch(e){}})();
+function artFini(){ART="";ART_J=0;OUVERT=OUV0;try{sessionStorage.removeItem("bd_art")}catch(e){}}
+async function artisanVue(){if(!ART||S)return;var b=$("c_art");b.hidden=false;b.textContent="Vérification de votre invitation…";
+ var r;try{r=await SB.rpc("infos_lien_artisan",{p_code:ART})}catch(e){r={error:e}}if(S)return;
+ if(r.error){b.textContent="Votre invitation n’a pas pu être vérifiée. Vérifiez votre réseau, puis rouvrez le lien.";return}
+ if(!r.data){artFini();b.textContent="Ce lien d’invitation a déjà servi ou n’est plus valable. Si vous avez créé votre compte, touchez « Se connecter ».";route();return}
+ ART_J=r.data;OUVERT=true;WHO="e";setWho();b.textContent="Vous faites partie des premiers artisans invités à essayer Kazdom. Créez votre compte : "+ART_J+" jours gratuits, sans carte bancaire.";route()}
+function essJ(){return ART_J||5}
 function fermeVue(){var f=!OUVERT&&!S;$("ouv_b").hidden=!f;
  document.querySelectorAll("[data-ouv]").forEach(function(b){if(!b.dataset.to)b.dataset.to=b.textContent;b.textContent=f?"Ouverture prochaine":b.dataset.to});
  $("h_note").textContent=f?"La démonstration est accessible à tous, sans compte.":"Sans carte bancaire. Sans engagement.";
@@ -19,8 +29,8 @@ function fermeVue(){var f=!OUVERT&&!S;$("ouv_b").hidden=!f;
 function accueilEtat(){
  if(typeof accueilMoi=="function"&&!$("v-accueil").hidden)accueilMoi();
  var a=!!S,h=$("h_cta"),pn=$("p_note");
- var p=estPart();h.textContent=p?"Voir mes annonces":a?"Accéder à mon espace":"Essayer gratuitement 5 jours";h.setAttribute("href",p?"#annonces":a?"#espace":"#inscription");$("h_part").setAttribute("href",a?"#annonces":"#particulier");$("h_part2").setAttribute("href",a?"#annonces":"#particulier");
- pn.textContent=p?"Ces formules sont destinées aux entreprises. Pour les particuliers, Kazdom est gratuit.":a?(ATXT||"Vous êtes connecté."):"5 jours d’essai gratuit sur toutes les formules.";
+ var p=estPart();h.textContent=p?"Voir mes annonces":a?"Accéder à mon espace":"Essayer gratuitement "+essJ()+" jours";h.setAttribute("href",p?"#annonces":a?"#espace":"#inscription");$("h_part").setAttribute("href",a?"#annonces":"#particulier");$("h_part2").setAttribute("href",a?"#annonces":"#particulier");
+ pn.textContent=p?"Ces formules sont destinées aux entreprises. Pour les particuliers, Kazdom est gratuit.":a?(ATXT||"Vous êtes connecté."):essJ()+" jours d’essai gratuit sur toutes les formules.";
  document.querySelectorAll("[data-pl]").forEach(function(b){
   if(!b.dataset.t)b.dataset.t=b.textContent;
   var abonne=typeof ABO!="undefined"&&ABO&&ABO.stripe_subscription_id&&ABO.statut!="annule";
@@ -42,6 +52,7 @@ route=function(){var h=location.hash,a=!!S,p=estPart(),prot=["#espace","#marches
  ["n_a","n_e","n_m","n_p","n_f"].forEach(function(i){$(i).classList.toggle("on",i==cur_);if(i==cur_)$(i).setAttribute("aria-current","page");else $(i).removeAttribute("aria-current")});
  if(m&&E){marches();alertes();dossiers()}if(d&&E)ouvrirDossier();if(an)mesAnnonces();accueilEtat();scrollTo(0,0)};
 async function boot(){
+ if(ART){artFini();$("c_art").hidden=true;setWho()}
  if(estPart()){mesAnnonces();return}
  if(INV){var ai=await SB.rpc("accepter_invitation",{p_code:INV});try{sessionStorage.removeItem("bd_inv")}catch(e){}INV="";if(typeof invitationVue=="function")invitationVue();
   if(ai.error){var em=ai.error.message;alert(/deja_membre/.test(em)?"Ce compte fait déjà partie d’une entreprise sur Kazdom. Pour rejoindre une autre équipe, créez un compte avec une autre adresse e-mail.":/formule_equipe/.test(em)?"La formule de l’entreprise qui vous invite ne permet plus d’ajouter un employé. Prévenez votre patron.":/equipe_complete/.test(em)?"L’équipe est déjà complète. Prévenez votre patron.":"Ce lien d’invitation n’est plus valable. Demandez un nouveau lien à votre patron.")}}
@@ -83,7 +94,7 @@ $("c_up").onclick=async function(){if(!OUVERT)return;var nm=$("c_nom").value.tri
  var b=this,ml=$("c_mail").value.trim();renvoi("");
  if(!mailOk(ml)){msg("Vérifiez l’adresse e-mail.");return}
  if($("c_pw").value.length<6){msg("Choisissez un mot de passe d’au moins 6 caractères.");return}
- b.disabled=true;var r;try{r=await SB.auth.signUp({email:ml,password:$("c_pw").value,options:{emailRedirectTo:location.origin+location.pathname,data:INV?{nom:nm,invite:true,cgu:CGU_VERSION}:WHO=="p"?{type:"particulier",nom:nm,cgu:CGU_VERSION}:{cgu:CGU_VERSION,nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}})}catch(e){r={error:e}}b.disabled=false;
+ b.disabled=true;var r;try{r=await SB.auth.signUp({email:ml,password:$("c_pw").value,options:{emailRedirectTo:location.origin+location.pathname,data:INV?{nom:nm,invite:true,cgu:CGU_VERSION}:WHO=="p"?{type:"particulier",nom:nm,cgu:CGU_VERSION}:{lien_artisan:ART_J?ART:undefined,cgu:CGU_VERSION,nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}})}catch(e){r={error:e}}b.disabled=false;
  if(r.error){msg(errCx(r.error,1));return}
  if(r.data.session){msg("");location.hash=((r.data.user&&r.data.user.user_metadata)||{}).type=="particulier"?"#annonces":"#accueil"}else msg("Presque fini\u00a0! Un e-mail de confirmation vient de vous être envoyé par Kazdom (contact@kazdom.fr). Ouvrez-le et touchez «\u00a0Confirmer mon adresse\u00a0» : votre compte s’ouvrira. Pensez à regarder dans les courriers indésirables. Si vous avez déjà un compte avec cette adresse, connectez-vous simplement."),renvoi(ml)};
 // Mot de passe oublié : même réponse que le compte existe ou non (ne pas révéler qui a un compte)
@@ -120,7 +131,7 @@ var IN={},WHO="e";
 function setWho(){document.querySelectorAll("#c_who [data-w]").forEach(function(b){b.classList.toggle("on",b.dataset.w==WHO)});var p=WHO=="p";
  $("c_nl").textContent=p?"Votre nom (pour créer un compte)":"Nom de l’entreprise (pour créer un compte)";$("c_nom").placeholder=p?"Prénom et nom":"Commencez à écrire le nom…";$("c_nom").setAttribute("autocomplete",p?"name":"organization");$("c_sug").innerHTML="";PK={};
  $("c_nl").textContent=p?"Votre prénom et nom":"Nom de l’entreprise";
- $("c_foot").textContent=p?"Gratuit pour les particuliers : publiez vos travaux, les entreprises intéressées vous laissent leurs coordonnées.":"5 jours d’essai gratuit, sans engagement, sans carte bancaire.";modeCx()}
+ $("c_foot").textContent=p?"Gratuit pour les particuliers : publiez vos travaux, les entreprises intéressées vous laissent leurs coordonnées.":essJ()+" jours d’essai gratuit, sans engagement, sans carte bancaire.";modeCx()}
 /* Écran de connexion : deux modes, « in » (se connecter) et « up » (créer un compte). Google : bouton masqué tant que la connexion Google n'est pas configurée dans Supabase (GOOGLE=false). */
 // Deux autres modes : « oubli » (#motdepasse, demander le lien) et « nv » (retour du lien reçu par e-mail : choisir un nouveau mot de passe).
 var MODE="in",MODE_A="",GOOGLE=false;
@@ -130,7 +141,7 @@ function modeCx(){var up=MODE=="up",fer=up&&!OUVERT,ou=MODE=="oubli",nv=MODE=="n
  document.querySelectorAll("#c_mode [data-m]").forEach(function(b){var on=b.dataset.m==(up?"up":"in");b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
  $("c_h").textContent=fer?"Kazdom ouvre bientôt":INV&&up?"Rejoindre l’équipe":up?"Créer votre compte":ou?"Mot de passe oublié":nv?"Nouveau mot de passe":"Bon retour sur Kazdom";
  $("c_upb").hidden=$("c_cgul").hidden=$("c_up").hidden=$("c_foot").hidden=!up;$("c_in").hidden=MODE!="in";$("c_oub").hidden=MODE!="in";
- $("c_mode").hidden=ou||nv;$("c_oui").hidden=$("c_oue").hidden=!ou;$("c_nvv").hidden=$("c_pw2").hidden=$("c_pw2l").hidden=!nv;$("c_dem").hidden=!up;
+ $("c_mode").hidden=ou||nv;if(ART_J)$("c_who").hidden=$("c_whol").hidden=true;else if(!INV)$("c_who").hidden=$("c_whol").hidden=false;if($("c_art").textContent)$("c_art").hidden=ou||nv||!!S;$("c_oui").hidden=$("c_oue").hidden=!ou;$("c_nvv").hidden=$("c_pw2").hidden=$("c_pw2l").hidden=!nv;$("c_dem").hidden=!up;
  $("c_mail").hidden=$("c_maill").hidden=nv;$("c_pw").hidden=$("c_pwl").hidden=ou;
  $("c_g").hidden=$("c_ou").hidden=!GOOGLE||ou||nv||(up&&(WHO=="p"||!!INV));
  $("c_pwl").textContent=up?"Mot de passe (6 caractères minimum)":nv?"Nouveau mot de passe (6 caractères minimum)":"Mot de passe";$("c_pw").setAttribute("autocomplete",up||nv?"new-password":"current-password");
