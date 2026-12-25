@@ -134,7 +134,7 @@ Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après cha
 - Modèle de l'e-mail de confirmation en français : `emails/confirmation.html` (à coller dans Supabase › Authentication › Emails › Templates › Confirm signup ; sujet « Confirmez votre adresse e-mail – Kazdom »). `signUp` envoie `emailRedirectTo` = adresse du site ouvert.
 
 ## Mot de passe oublié (25/12/2026)
-`#motdepasse` (MODE "oubli") : `resetPasswordForEmail`, même réponse que le compte existe ou non. Le lien reçu ramène sur le site avec `type=recovery` : `RECUP` (lu avant `createClient` dans compte.js) affiche MODE "nv" (nouveau mot de passe deux fois, `updateUser`, déconnexion des autres appareils). `LIEN_KO` : lien expiré. Modèle de l'e-mail : `emails/mot-de-passe.html`, à coller dans Supabase › Authentication › Emails › Templates › Reset password, sujet « Choisissez un nouveau mot de passe – Kazdom » (À FAIRE par l'utilisateur ; sinon l'e-mail part en anglais).
+`#motdepasse` (MODE "oubli") : `resetPasswordForEmail`, même réponse que le compte existe ou non. Le lien reçu ramène sur le site avec `type=recovery` : `RECUP` (lu avant `createClient` dans compte.js) affiche MODE "nv" (nouveau mot de passe deux fois, `updateUser`, déconnexion des autres appareils). `LIEN_KO` : lien expiré. Le lien vers la démonstration (`#c_dem`) n'apparaît que sur « Créer un compte » (choix de l'utilisateur). Modèle de l'e-mail : `emails/mot-de-passe.html`, à coller dans Supabase › Authentication › Emails › Templates › Reset password, sujet « Choisissez un nouveau mot de passe – Kazdom » (À FAIRE par l'utilisateur ; sinon l'e-mail part en anglais).
 
 ## Réglages à rétablir avant le lancement
 - « Confirm email » : ACTIF, vérifié le 25/12/2026 (`mailer_autoconfirm` = false).

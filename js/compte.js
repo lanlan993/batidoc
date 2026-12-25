@@ -109,7 +109,7 @@ function modeCx(){var up=MODE=="up",fer=up&&!OUVERT,ou=MODE=="oubli",nv=MODE=="n
  document.querySelectorAll("#c_mode [data-m]").forEach(function(b){var on=b.dataset.m==(up?"up":"in");b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
  $("c_h").textContent=fer?"Kazdom ouvre bientôt":INV&&up?"Rejoindre l’équipe":up?"Créer votre compte":ou?"Mot de passe oublié":nv?"Nouveau mot de passe":"Bon retour sur Kazdom";
  $("c_upb").hidden=$("c_cgul").hidden=$("c_up").hidden=$("c_foot").hidden=!up;$("c_in").hidden=MODE!="in";$("c_oub").hidden=MODE!="in";
- $("c_mode").hidden=ou||nv;$("c_oui").hidden=$("c_oue").hidden=!ou;$("c_nvv").hidden=$("c_pw2").hidden=$("c_pw2l").hidden=!nv;$("c_dem").hidden=nv;
+ $("c_mode").hidden=ou||nv;$("c_oui").hidden=$("c_oue").hidden=!ou;$("c_nvv").hidden=$("c_pw2").hidden=$("c_pw2l").hidden=!nv;$("c_dem").hidden=!up;
  $("c_mail").hidden=$("c_maill").hidden=nv;$("c_pw").hidden=$("c_pwl").hidden=ou;
  $("c_g").hidden=$("c_ou").hidden=!GOOGLE||ou||nv||(up&&(WHO=="p"||!!INV));
  $("c_pwl").textContent=up?"Mot de passe (6 caractères minimum)":nv?"Nouveau mot de passe (6 caractères minimum)":"Mot de passe";$("c_pw").setAttribute("autocomplete",up||nv?"new-password":"current-password");

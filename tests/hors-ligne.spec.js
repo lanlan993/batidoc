@@ -881,8 +881,8 @@ test('démonstration sans compte : devis d’exemple, rien n’est enregistré, 
   await page.click('#demo_b a[href="#accueil"]');
   await expect(page.locator('#v-accueil')).toBeVisible();
   expect(await page.evaluate(() => [$('cli').value, L.length, $('e_nom').value, document.body.classList.contains('demo')])).toEqual(['', 0, 'Mon entreprise à moi', false]);
-  // lien aussi depuis la page de connexion
-  await page.goto('/#connexion');
+  // lien aussi depuis la page « Créer un compte »
+  await page.goto('/#inscription');
   await expect(page.locator('#v-connexion a[href="#demo"]')).toBeVisible();
 });
 
@@ -1544,8 +1544,13 @@ test('mentions légales : éditeur identifié, plus rien à compléter', async (
 });
 
 test('mot de passe oublié : demande du lien, même réponse pour tous, champs vérifiés', async ({ page }) => {
-  await page.goto('/#connexion'); await pret(page);
+  // Lien vers la démonstration : seulement pour ceux qui n'ont pas encore de compte
+  await page.goto('/#inscription'); await pret(page);
+  await expect(page.locator('#c_dem')).toBeVisible();
+  await page.goto('/#connexion');
+  await expect(page.locator('#c_dem')).toBeHidden();
   await page.click('#c_oub a');
+  await expect(page.locator('#c_dem')).toBeHidden();
   await expect(page.locator('#c_h')).toHaveText('Mot de passe oublié');
   for (const id of ['#c_pw', '#c_in', '#c_mode', '#c_oub', '#c_pw2', '#c_nvv']) await expect(page.locator(id), id).toBeHidden();
   let corps = null, statut = 200;
