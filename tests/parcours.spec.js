@@ -15,7 +15,7 @@ async function sansEmail(page) {
   await page.route(/\/auth\/v1\/signup/, async route => {
     const b = JSON.parse(route.request().postData() || '{}');
     const h = { apikey: CLE[2], Authorization: 'Bearer ' + CLE[2], 'Content-Type': 'application/json' };
-    const c = await route.fetch({ url: CLE[1] + '/rest/v1/rpc/creer_compte_test', method: 'POST', headers: h, postData: JSON.stringify({ p_email: b.email, p_mdp: b.password, p_data: b.data || {} }) });
+    const c = await route.fetch({ url: CLE[1] + '/rest/v1/rpc/creer_compte_test', method: 'POST', headers: h, postData: JSON.stringify({ p_email: b.email, p_mdp: b.password, p_data: b.data || {}, p_cle: process.env.KZ_CLE_TEST || '' }) });
     if (!c.ok()) return route.fulfill({ response: c });
     const t = await route.fetch({ url: CLE[1] + '/auth/v1/token?grant_type=password', method: 'POST', headers: h, postData: JSON.stringify({ email: b.email, password: b.password }) });
     return route.fulfill({ response: t });
@@ -1920,4 +1920,22 @@ test('alertes de marchés : création, e-mail du matin activable, suppression', 
   await expect(page.locator('#a_mail')).not.toBeChecked();
   await page.click('#a_l [data-a]');
   await expect(page.locator('#a_l')).toContainText('Aucune alerte');
+});
+
+test('mot de passe oublié : le lien reçu ouvre le choix, le nouveau mot de passe marche, l’ancien non', async ({ page, browser }) => {
+  const email = await inscrire(page, 'part', 'Test Motdepasse');
+  // Le lien de l'e-mail ramène sur le site avec une session dans l'adresse : on reproduit cette adresse avec une vraie session
+  const frais = await (await browser.newContext()).newPage();
+  const s = await page.evaluate(async ([e, m]) => { const c = supabase.createClient(SB.supabaseUrl, SB.supabaseKey, { auth: { persistSession: false, storageKey: 'x' } }); return (await c.auth.signInWithPassword({ email: e, password: m })).data.session; }, [email, MDP]);
+  frais.on('dialog', d => d.accept());
+  await frais.goto('/#access_token=' + s.access_token + '&refresh_token=' + s.refresh_token + '&expires_in=3600&expires_at=' + s.expires_at + '&token_type=bearer&type=recovery');
+  await expect(frais.locator('#c_h')).toHaveText('Nouveau mot de passe', { timeout: 15_000 });
+  await expect.poll(() => frais.evaluate(() => !!S)).toBe(true);
+  await expect(frais.locator('#c_nvv')).toBeVisible();
+  await frais.fill('#c_pw', 'NouveauBatidoc!77'); await frais.fill('#c_pw2', 'NouveauBatidoc!77'); await frais.click('#c_nvv');
+  await expect(frais).toHaveURL(/#annonces$/, { timeout: 15_000 });
+  const essai = m => frais.evaluate(async ([e, m]) => { const c = supabase.createClient(SB.supabaseUrl, SB.supabaseKey, { auth: { persistSession: false, storageKey: 'y' } }); return !(await c.auth.signInWithPassword({ email: e, password: m })).error; }, [email, m]);
+  expect(await essai(MDP)).toBe(false);
+  expect(await essai('NouveauBatidoc!77')).toBe(true);
+  nouveaux.push(frais); nouveaux.splice(nouveaux.indexOf(page), 1);
 });

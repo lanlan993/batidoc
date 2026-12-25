@@ -392,6 +392,7 @@ body.demo #sheet::after,body.demo .a4-in::after{content:"EXEMPLE";position:absol
 .cx-ou{text-align:center;margin:12px 0 0}
 .cx-foot{text-align:center;margin-top:10px}
 .cx-sw{text-align:center;margin:14px 0 0;font-size:15px}.cx-sw a{color:var(--ac);font-weight:600}
+.cx-oub{text-align:right;margin:8px 0 0;font-size:15px}.cx-oub a{color:var(--ac);font-weight:600;display:inline-block;padding:8px 0}
 .cx-demo{display:block;text-align:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--bd);color:var(--ac);font-weight:600;text-decoration:none;font-size:15px}
 /* Accueil aéré : bulles */
 .hero{position:relative;padding:72px 22px 64px;isolation:isolate;overflow:hidden}

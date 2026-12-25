@@ -1542,3 +1542,45 @@ test('mentions légales : éditeur identifié, plus rien à compléter', async (
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('mot de passe oublié : demande du lien, même réponse pour tous, champs vérifiés', async ({ page }) => {
+  await page.goto('/#connexion'); await pret(page);
+  await page.click('#c_oub a');
+  await expect(page.locator('#c_h')).toHaveText('Mot de passe oublié');
+  for (const id of ['#c_pw', '#c_in', '#c_mode', '#c_oub', '#c_pw2', '#c_nvv']) await expect(page.locator(id), id).toBeHidden();
+  let corps = null, statut = 200;
+  await page.route(/auth\/v1\/recover/, r => { corps = r.request(); return r.fulfill({ status: statut, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: statut == 200 ? '{}' : '{"code":"over_email_send_rate_limit","msg":"x"}' }); });
+  await page.click('#c_oue');
+  await expect(page.locator('#cmsg')).toContainText('Indiquez l’adresse e-mail');
+  expect(corps).toBe(null);
+  await page.fill('#c_mail', 'client@example.com');
+  statut = 429; await page.click('#c_oue');
+  await expect(page.locator('#cmsg')).toContainText('Attendez une minute');
+  statut = 200; await page.click('#c_oue');
+  await expect(page.locator('#cmsg')).toContainText('Si un compte existe avec cette adresse');
+  expect(JSON.parse(corps.postData()).email).toBe('client@example.com');
+  expect(decodeURIComponent(corps.url())).toContain('redirect_to=http://localhost:8765/');
+  await expect(page.locator('#c_oue')).toBeDisabled();
+  await page.click('#c_sw a');
+  await expect(page.locator('#c_in')).toBeVisible();
+  await expect(page.locator('#cmsg')).toHaveText('');
+});
+
+test('lien reçu par e-mail : expiré, puis nouveau mot de passe vérifié avant envoi', async ({ page }) => {
+  await page.goto('/#error=access_denied&error_code=otp_expired&error_description=x'); await pret(page);
+  await expect(page.locator('#cmsg')).toContainText('Ce lien a expiré ou a déjà servi');
+  await expect(page.locator('#c_in')).toBeVisible();
+  await page.goto('/?n=1#connexion'); await pret(page);
+  let envois = 0;
+  await page.route(/auth\/v1\/user/, r => { envois++; return r.abort(); });
+  await page.evaluate(() => { S = null; RECUP = true; history.replaceState(null, '', '/'); route(); });
+  await expect(page.locator('#c_h')).toHaveText('Nouveau mot de passe');
+  for (const id of ['#c_mail', '#c_in', '#c_mode', '#c_oub', '#c_dem', '#c_oue']) await expect(page.locator(id), id).toBeHidden();
+  await page.fill('#c_pw', 'abc'); await page.click('#c_nvv');
+  await expect(page.locator('#cmsg')).toContainText('au moins 6 caractères');
+  await page.fill('#c_pw', 'abcdef1'); await page.fill('#c_pw2', 'abcdef2'); await page.click('#c_nvv');
+  await expect(page.locator('#cmsg')).toContainText('pas identiques');
+  await page.fill('#c_pw2', 'abcdef1'); await page.click('#c_nvv');
+  await expect(page.locator('#cmsg')).toContainText('n’est plus valable');
+  expect(envois).toBe(0);
+});

@@ -1,4 +1,7 @@
 // Kazdom — connexion à Supabase, inscription, navigation entre les pages, chargement de l’entreprise
+// Retour depuis un lien reçu par e-mail, lu AVANT createClient (qui vide l'adresse) : RECUP = lien « mot de passe oublié » ; LIEN_KO = lien expiré ou déjà utilisé
+var RECUP=/[#&]type=recovery(&|$)/.test(location.hash)&&/access_token=/.test(location.hash),LIEN_KO=/[#&]error(_code)?=/.test(location.hash);
+if(LIEN_KO)history.replaceState(null,"",location.pathname+"#connexion");
 var SB=supabase.createClient("https://mojkugqpxlkkirxkmxcx.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1vamt1Z3FweGxra2lyeGtteGN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDY1MjIsImV4cCI6MjExMzEyMjUyMn0.P371pFuohAz4JSZ5-GOXtos0IuWHjEjSATDRklWccec");
 var S=null,E=null,AB=false,BT=0,LK=false,MK=[],SU={},EF="",PK={},DOCS=[],T,TERR=["martinique","guadeloupe","guyane","saint_martin"],COL={nom:"nom",siret:"siret",adr:"adresse",tel:"telephone",mail:"email",ass:"assurance_decennale",forme:"forme_capital",rcs:"rcs",tvai:"tva_intra",zone:"assurance_zone",dech:"dechets_collecte",iban:"iban",bic:"bic"};
 function msg(t){$("cmsg").textContent=t}
@@ -28,6 +31,8 @@ function estPart(){return!!S&&((S.user&&S.user.user_metadata)||{}).type=="partic
 route=function(){var h=location.hash,a=!!S,p=estPart(),prot=["#espace","#marches","#dossier","#annonces"];
  if(h=="#particulier"){if(a){location.hash="#annonces";return}WHO="p";setWho();MODE="up";h="#connexion"}
  else if(h=="#inscription"){if(a){location.hash=p?"#annonces":"#accueil";return}MODE="up";h="#connexion"}
+ else if(h=="#motdepasse"){if(a){location.hash=p?"#annonces":"#accueil";return}MODE="oubli";h="#connexion"}
+ else if(RECUP&&(h==""||h.indexOf("access_token=")>-1)){MODE="nv";h="#connexion"}
  else if(h=="#connexion")MODE="in";else if(!a)MODE="in";modeCx();
  if(p&&(h=="#espace"||h=="#marches"||h=="#dossier")){location.hash="#annonces";return}
  var e=h=="#espace"&&a,m=h=="#marches"&&a,d=h=="#dossier"&&a,an=h=="#annonces"&&a,c=h=="#connexion"||(prot.indexOf(h)>-1&&!a),fq=h=="#faq";
@@ -60,6 +65,22 @@ $("c_up").onclick=async function(){if(!OUVERT)return;var nm=$("c_nom").value.tri
  var r=await SB.auth.signUp({email:$("c_mail").value.trim(),password:$("c_pw").value,options:{emailRedirectTo:location.origin+location.pathname,data:INV?{nom:nm,invite:true,cgu:CGU_VERSION}:WHO=="p"?{type:"particulier",nom:nm,cgu:CGU_VERSION}:{cgu:CGU_VERSION,nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}});
  if(r.error){msg(r.error.message);return}
  if(r.data.session){msg("");location.hash=((r.data.user&&r.data.user.user_metadata)||{}).type=="particulier"?"#annonces":"#accueil"}else msg("Presque fini\u00a0! Un e-mail de confirmation vient de vous être envoyé par Kazdom (contact@kazdom.fr). Ouvrez-le et touchez «\u00a0Confirmer mon adresse\u00a0» : votre compte s’ouvrira. Pensez à regarder dans les courriers indésirables.")};
+// Mot de passe oublié : même réponse que le compte existe ou non (ne pas révéler qui a un compte)
+$("c_oue").onclick=async function(){var b=this,m=$("c_mail").value.trim();if(!mailOk(m)){msg("Indiquez l’adresse e-mail de votre compte.");return}
+ b.disabled=true;var r;try{r=await SB.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname})}catch(e){r={error:e}}
+ if(r.error){b.disabled=false;msg(r.error.status==429?"Vous venez déjà de demander un lien. Attendez une minute, puis réessayez.":"L’e-mail n’a pas pu partir. Vérifiez votre connexion, puis réessayez.");return}
+ msg("Si un compte existe avec cette adresse, un e-mail vient de partir. Ouvrez-le et touchez « Choisir un nouveau mot de passe ». Pensez à regarder dans les courriers indésirables.");
+ setTimeout(function(){b.disabled=false},60000)};
+$("c_nvv").onclick=async function(){var b=this,a=$("c_pw").value;
+ if(a.length<6){msg("Choisissez un mot de passe d’au moins 6 caractères.");return}
+ if(a!=$("c_pw2").value){msg("Les deux mots de passe ne sont pas identiques.");return}
+ if(!S){msg("Ce lien n’est plus valable. Revenez à la connexion et demandez-en un nouveau.");$("c_sw").innerHTML='<a href="#motdepasse">Demander un nouveau lien</a>';return}
+ b.disabled=true;var r;try{r=await SB.auth.updateUser({password:a})}catch(e){r={error:e}}b.disabled=false;
+ if(r.error){var k=r.error.code||"";msg(k=="same_password"?"C’est déjà votre mot de passe actuel. Choisissez-en un autre.":k=="weak_password"?"Ce mot de passe est trop facile à deviner. Choisissez-en un autre, plus long.":"Le mot de passe n’a pas pu être changé. Réessayez, ou demandez un nouveau lien.");return}
+ RECUP=false;$("c_pw").value=$("c_pw2").value="";
+ try{await SB.auth.signOut({scope:"others"})}catch(e){} // déconnecte les autres appareils
+ alert("Votre mot de passe est changé. Vous êtes connecté.");location.hash=estPart()?"#annonces":"#accueil"};
+if(LIEN_KO)msg("Ce lien a expiré ou a déjà servi. Connectez-vous, ou touchez « Mot de passe oublié ? » pour recevoir un nouveau lien.");
 $("c_g").onclick=function(){SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+"#accueil"}})};
 $("out").onclick=function(){SB.auth.signOut()};
 var NJ={"1000":"Entrepreneur individuel","5498":"EURL","5499":"SARL","5710":"SAS","5720":"SASU","5599":"SA","6540":"SCI"};
@@ -80,15 +101,19 @@ function setWho(){document.querySelectorAll("#c_who [data-w]").forEach(function(
  $("c_nl").textContent=p?"Votre prénom et nom":"Nom de l’entreprise";
  $("c_foot").textContent=p?"Gratuit pour les particuliers : publiez vos travaux, les entreprises intéressées vous laissent leurs coordonnées.":"5 jours d’essai gratuit, sans engagement, sans carte bancaire.";modeCx()}
 /* Écran de connexion : deux modes, « in » (se connecter) et « up » (créer un compte). Google : bouton masqué tant que la connexion Google n'est pas configurée dans Supabase (GOOGLE=false). */
-var MODE="in",GOOGLE=false;
-function modeCx(){var up=MODE=="up",fer=up&&!OUVERT;
+// Deux autres modes : « oubli » (#motdepasse, demander le lien) et « nv » (retour du lien reçu par e-mail : choisir un nouveau mot de passe).
+var MODE="in",MODE_A="",GOOGLE=false;
+function modeCx(){var up=MODE=="up",fer=up&&!OUVERT,ou=MODE=="oubli",nv=MODE=="nv";
+ if(MODE_A&&MODE_A!=MODE)msg("");MODE_A=MODE;
  document.querySelector("#v-connexion .cx").classList.toggle("fer",fer);$("c_fer").hidden=!fer;
  document.querySelectorAll("#c_mode [data-m]").forEach(function(b){var on=b.dataset.m==(up?"up":"in");b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
- $("c_h").textContent=fer?"Kazdom ouvre bientôt":INV&&up?"Rejoindre l’équipe":up?"Créer votre compte":"Bon retour sur Kazdom";
- $("c_upb").hidden=$("c_cgul").hidden=$("c_up").hidden=$("c_foot").hidden=!up;$("c_in").hidden=up;
- $("c_g").hidden=$("c_ou").hidden=!GOOGLE||(up&&(WHO=="p"||!!INV));
- $("c_pwl").textContent=up?"Mot de passe (6 caractères minimum)":"Mot de passe";$("c_pw").setAttribute("autocomplete",up?"new-password":"current-password");
- $("c_sw").innerHTML=up?'Déjà un compte ? <a href="#connexion">Se connecter</a>':'Pas encore de compte ? <a href="#inscription">Créer un compte</a>'}
+ $("c_h").textContent=fer?"Kazdom ouvre bientôt":INV&&up?"Rejoindre l’équipe":up?"Créer votre compte":ou?"Mot de passe oublié":nv?"Nouveau mot de passe":"Bon retour sur Kazdom";
+ $("c_upb").hidden=$("c_cgul").hidden=$("c_up").hidden=$("c_foot").hidden=!up;$("c_in").hidden=MODE!="in";$("c_oub").hidden=MODE!="in";
+ $("c_mode").hidden=ou||nv;$("c_oui").hidden=$("c_oue").hidden=!ou;$("c_nvv").hidden=$("c_pw2").hidden=$("c_pw2l").hidden=!nv;$("c_dem").hidden=nv;
+ $("c_mail").hidden=$("c_maill").hidden=nv;$("c_pw").hidden=$("c_pwl").hidden=ou;
+ $("c_g").hidden=$("c_ou").hidden=!GOOGLE||ou||nv||(up&&(WHO=="p"||!!INV));
+ $("c_pwl").textContent=up?"Mot de passe (6 caractères minimum)":nv?"Nouveau mot de passe (6 caractères minimum)":"Mot de passe";$("c_pw").setAttribute("autocomplete",up||nv?"new-password":"current-password");
+ $("c_sw").innerHTML=nv?"":ou?'<a href="#connexion">← Retour à la connexion</a>':up?'Déjà un compte ? <a href="#connexion">Se connecter</a>':'Pas encore de compte ? <a href="#inscription">Créer un compte</a>'}
 $("c_who").onclick=function(e){var w=e.target.dataset.w;if(w){WHO=w;setWho()}};
 function telOk(t){return(t||"").replace(/[^\d+]/g,"")}
 function mailOk(m){return/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(m||"")}

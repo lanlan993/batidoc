@@ -72,6 +72,7 @@ LOGO (24/12/2026, choix de l'utilisateur, version « B ») : K géométrique bla
 
 ## Tests (à lancer avant chaque envoi)
 - `npm install` une fois, puis `npm test` : tests hors ligne (affichage, calcul des devis, TVA, navigation, menu mobile). Quelques secondes, sans Internet ni compte.
+- PORTE DES TESTS FERMÉE (25/12/2026, migration `porte_des_tests_avec_cle_temporaire`) : `creer_compte_test` exige `p_cle`. Avant un parcours : tirer une clé au hasard (`openssl rand -hex 24`, dans le scratchpad, jamais dans le dépôt), `insert into reglages` la ligne `cle_test` = {"sha256": empreinte, "jusqua": now()+30 min}, lancer avec `KZ_CLE_TEST=<clé> npx playwright test --project=parcours --fully-parallel --workers 4` (20 tests, moins de 3 min), puis SUPPRIMER la ligne `cle_test` et vérifier 0 compte de test.
 - « Confirm email » activé (20/12/2026) : les tests NE passent PAS par une vraie inscription (e-mail vers @example.com = rebond). `sansEmail(page)` (parcours.spec.js) intercepte `/auth/v1/signup` et appelle `creer_compte_test(email, mdp, data)` (SECURITY DEFINER, appelable sans connexion : seulement `test.batidoc.…@example.com`, 30 comptes de test au plus, compte déjà confirmé, aucun e-mail ; migration `creer_compte_test_sans_email`), puis se connecte avec le mot de passe. Toute nouvelle inscription dans un test doit utiliser `sansEmail`.
 - `npm run test:complet` : en plus, parcours réels sur la base Supabase (dossier de réponse, annonce privée de bout en bout) avec des comptes jetables `test.batidoc.…@example.com`, supprimés à la fin par la fonction `supprimer_compte_test()` (refusée pour tout autre compte). Nécessite l'accès réseau à `mojkugqpxlkkirxkmxcx.supabase.co` et `cdn.jsdelivr.net`.
 - Ajouter un test pour chaque nouvelle fonction ou correction.
@@ -132,8 +133,12 @@ Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après cha
 - Supabase › Authentication › SMTP : SMTP personnalisé activé (expéditeur contact@kazdom.fr, nom « Kazdom »). Mot de passe saisi par l'utilisateur, jamais dans la conversation.
 - Modèle de l'e-mail de confirmation en français : `emails/confirmation.html` (à coller dans Supabase › Authentication › Emails › Templates › Confirm signup ; sujet « Confirmez votre adresse e-mail – Kazdom »). `signUp` envoie `emailRedirectTo` = adresse du site ouvert.
 
+## Mot de passe oublié (25/12/2026)
+`#motdepasse` (MODE "oubli") : `resetPasswordForEmail`, même réponse que le compte existe ou non. Le lien reçu ramène sur le site avec `type=recovery` : `RECUP` (lu avant `createClient` dans compte.js) affiche MODE "nv" (nouveau mot de passe deux fois, `updateUser`, déconnexion des autres appareils). `LIEN_KO` : lien expiré. Modèle de l'e-mail : `emails/mot-de-passe.html`, à coller dans Supabase › Authentication › Emails › Templates › Reset password, sujet « Choisissez un nouveau mot de passe – Kazdom » (À FAIRE par l'utilisateur ; sinon l'e-mail part en anglais).
+
 ## Réglages à rétablir avant le lancement
-- Supabase, Authentication : « Confirm email » DÉSACTIVÉ pour les tests. À réactiver avec un SMTP personnalisé (prévu le 20/12/2026 : boîte contact@kazdom.fr chez OVH, SMTP ssl0.ovh.net, mot de passe saisi par l'utilisateur dans Supabase, jamais dans la conversation ; e-mails en français). Les tests de parcours devront alors être adaptés.
+- « Confirm email » : ACTIF, vérifié le 25/12/2026 (`mailer_autoconfirm` = false).
+- Supabase en formule gratuite (pas de sauvegarde automatique) : passer à la formule payante juste avant l'ouverture (l'utilisateur le fait).
 - Activer la protection contre les mots de passe compromis (Supabase, Authentication).
 
 ## À faire, dans l'ordre conseillé
