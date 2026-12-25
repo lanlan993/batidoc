@@ -135,6 +135,8 @@ Sécurité : RLS activée partout. Lancer `get_advisors` (sécurité) après cha
 
 ## Mot de passe oublié (25/12/2026)
 `#motdepasse` (MODE "oubli") : `resetPasswordForEmail`, même réponse que le compte existe ou non. Le lien reçu ramène sur le site avec `type=recovery` : `RECUP` (lu avant `createClient` dans compte.js) affiche MODE "nv" (nouveau mot de passe deux fois, `updateUser`, déconnexion des autres appareils). `LIEN_KO` : lien expiré. Le lien vers la démonstration (`#c_dem`) n'apparaît que sur « Créer un compte » (choix de l'utilisateur). Modèle de l'e-mail : `emails/mot-de-passe.html`, à coller dans Supabase › Authentication › Emails › Templates › Reset password, sujet « Choisissez un nouveau mot de passe – Kazdom » (À FAIRE par l'utilisateur ; sinon l'e-mail part en anglais).
+- Messages de connexion et d'inscription : `errCx(erreur, inscription)` (compte.js), toujours en français. Adresse pas encore confirmée : message exact + bouton `#c_ren` (`renvoi(mail)`, `SB.auth.resend`). Touche Entrée active.
+- CGI → CIBS (vérifié le 25/12/2026, recherche web) : NE PAS changer les mentions des factures pour l'instant ; l'ordonnance 2025-1247, art. 46, dit que les anciennes références au CGI valent références au CIBS. Numéros des nouveaux articles (283-2 nonies, 294) non trouvés dans une source officielle.
 
 ## Réglages à rétablir avant le lancement
 - « Confirm email » : ACTIF, vérifié le 25/12/2026 (`mailer_autoconfirm` = false).

@@ -58,13 +58,34 @@ async function boot(){
  if(c.data&&c.data.length){C=c.data.map(function(x){return[x.corps_metier,x.designation,x.unite,+x.prix_indicatif]});if(typeof ajouterMesPrest=="function")ajouterMesPrest(true);rangerCatalogue();chips();cat()}
  await chargerAbo(id);$("e_rauto").disabled=ROLE=="membre"||!niveauPro();BOOT_FINI=true;accueilEtat();
  await docs();$("num").value=nextNum();tot();fillM();accueilEtat();if(typeof equipeRendu=="function")equipeRendu();if(ES=="cha"&&typeof rentabilite=="function")rentabilite();if(location.hash=="#marches"){marches();alertes();dossiers()}if(location.hash=="#dossier")ouvrirDossier(1)}
-$("c_in").onclick=async function(){var r=await SB.auth.signInWithPassword({email:$("c_mail").value.trim(),password:$("c_pw").value});if(r.error){msg("E-mail ou mot de passe incorrect.");return}msg("");location.hash=((r.data.user&&r.data.user.user_metadata)||{}).type=="particulier"?"#annonces":"#accueil"};
+// Erreurs de connexion et d'inscription, toujours en français (codes de Supabase Auth)
+function errCx(e,up){var k=e&&e.code||"",t=e&&e.message||"",st=e&&e.status;
+ if(k=="email_not_confirmed"||/not confirmed/i.test(t))return"Votre adresse e-mail n’est pas encore confirmée. Ouvrez l’e-mail envoyé par Kazdom et touchez « Confirmer mon adresse », ou demandez-en un nouveau.";
+ if(st==429||/rate_limit/.test(k))return"Trop d’essais à la suite. Attendez quelques minutes, puis réessayez.";
+ if(k=="user_already_exists"||k=="email_exists"||/already registered/i.test(t))return"Cette adresse a déjà un compte. Touchez « Se connecter ».";
+ if(k=="weak_password")return"Ce mot de passe est trop facile à deviner. Choisissez-en un autre, plus long.";
+ if(k=="email_address_invalid"||k=="validation_failed")return"Vérifiez l’adresse e-mail.";
+ if(k=="invalid_credentials"||/invalid login/i.test(t))return"E-mail ou mot de passe incorrect.";
+ if(!st||/fetch/i.test(t))return"Pas de connexion à Internet. Vérifiez votre réseau, puis réessayez.";
+ return up?"Le compte n’a pas pu être créé. Réessayez dans quelques minutes.":"La connexion n’a pas marché. Réessayez dans quelques minutes."}
+var REN="";
+function renvoi(m){REN=m;$("c_ren").hidden=!m;$("c_ren").disabled=false}
+$("c_ren").onclick=async function(){var b=this;if(!REN)return;b.disabled=true;var r;try{r=await SB.auth.resend({type:"signup",email:REN,options:{emailRedirectTo:location.origin+location.pathname}})}catch(e){r={error:e}}
+ if(r.error){msg(r.error.status==429?"Un e-mail vient déjà de partir. Attendez une minute, puis réessayez.":errCx(r.error,1));b.disabled=false;return}
+ msg("C’est renvoyé. Pensez à regarder dans les courriers indésirables.");setTimeout(function(){b.disabled=false},60000)};
+["c_mail","c_pw","c_pw2"].forEach(function(i){$(i).addEventListener("keydown",function(e){if(e.key!="Enter")return;e.preventDefault();var b=$({in:"c_in",up:"c_up",oubli:"c_oue",nv:"c_nvv"}[MODE]);if(b&&!b.disabled)b.click()})});
+$("c_in").onclick=async function(){var b=this,m=$("c_mail").value.trim();renvoi("");if(!m||!$("c_pw").value){msg("Indiquez votre e-mail et votre mot de passe.");return}
+ b.disabled=true;var r;try{r=await SB.auth.signInWithPassword({email:m,password:$("c_pw").value})}catch(e){r={error:e}}b.disabled=false;
+ if(r.error){msg(errCx(r.error));if(r.error.code=="email_not_confirmed"||/not confirmed/i.test(r.error.message))renvoi(m);return}msg("");location.hash=((r.data.user&&r.data.user.user_metadata)||{}).type=="particulier"?"#annonces":"#accueil"};
 var CGU_VERSION="2026-12-24";
 $("c_up").onclick=async function(){if(!OUVERT)return;var nm=$("c_nom").value.trim();if(!nm){msg(WHO=="p"||INV?"Indiquez votre nom.":"Indiquez le nom de votre entreprise.");return}
  if(!$("c_cgu").checked){msg("Cochez la case pour accepter les conditions d’utilisation et la politique de confidentialité.");return}
- var r=await SB.auth.signUp({email:$("c_mail").value.trim(),password:$("c_pw").value,options:{emailRedirectTo:location.origin+location.pathname,data:INV?{nom:nm,invite:true,cgu:CGU_VERSION}:WHO=="p"?{type:"particulier",nom:nm,cgu:CGU_VERSION}:{cgu:CGU_VERSION,nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}});
- if(r.error){msg(r.error.message);return}
- if(r.data.session){msg("");location.hash=((r.data.user&&r.data.user.user_metadata)||{}).type=="particulier"?"#annonces":"#accueil"}else msg("Presque fini\u00a0! Un e-mail de confirmation vient de vous être envoyé par Kazdom (contact@kazdom.fr). Ouvrez-le et touchez «\u00a0Confirmer mon adresse\u00a0» : votre compte s’ouvrira. Pensez à regarder dans les courriers indésirables.")};
+ var b=this,ml=$("c_mail").value.trim();renvoi("");
+ if(!mailOk(ml)){msg("Vérifiez l’adresse e-mail.");return}
+ if($("c_pw").value.length<6){msg("Choisissez un mot de passe d’au moins 6 caractères.");return}
+ b.disabled=true;var r;try{r=await SB.auth.signUp({email:ml,password:$("c_pw").value,options:{emailRedirectTo:location.origin+location.pathname,data:INV?{nom:nm,invite:true,cgu:CGU_VERSION}:WHO=="p"?{type:"particulier",nom:nm,cgu:CGU_VERSION}:{cgu:CGU_VERSION,nom_entreprise:nm,siret:PK.siret||"",adresse:PK.adr||"",forme_juridique:PK.forme||""}}})}catch(e){r={error:e}}b.disabled=false;
+ if(r.error){msg(errCx(r.error,1));return}
+ if(r.data.session){msg("");location.hash=((r.data.user&&r.data.user.user_metadata)||{}).type=="particulier"?"#annonces":"#accueil"}else msg("Presque fini\u00a0! Un e-mail de confirmation vient de vous être envoyé par Kazdom (contact@kazdom.fr). Ouvrez-le et touchez «\u00a0Confirmer mon adresse\u00a0» : votre compte s’ouvrira. Pensez à regarder dans les courriers indésirables. Si vous avez déjà un compte avec cette adresse, connectez-vous simplement."),renvoi(ml)};
 // Mot de passe oublié : même réponse que le compte existe ou non (ne pas révéler qui a un compte)
 $("c_oue").onclick=async function(){var b=this,m=$("c_mail").value.trim();if(!mailOk(m)){msg("Indiquez l’adresse e-mail de votre compte.");return}
  b.disabled=true;var r;try{r=await SB.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname})}catch(e){r={error:e}}
@@ -104,7 +125,7 @@ function setWho(){document.querySelectorAll("#c_who [data-w]").forEach(function(
 // Deux autres modes : « oubli » (#motdepasse, demander le lien) et « nv » (retour du lien reçu par e-mail : choisir un nouveau mot de passe).
 var MODE="in",MODE_A="",GOOGLE=false;
 function modeCx(){var up=MODE=="up",fer=up&&!OUVERT,ou=MODE=="oubli",nv=MODE=="nv";
- if(MODE_A&&MODE_A!=MODE)msg("");MODE_A=MODE;
+ if(MODE_A&&MODE_A!=MODE){msg("");renvoi("")}MODE_A=MODE;
  document.querySelector("#v-connexion .cx").classList.toggle("fer",fer);$("c_fer").hidden=!fer;
  document.querySelectorAll("#c_mode [data-m]").forEach(function(b){var on=b.dataset.m==(up?"up":"in");b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
  $("c_h").textContent=fer?"Kazdom ouvre bientôt":INV&&up?"Rejoindre l’équipe":up?"Créer votre compte":ou?"Mot de passe oublié":nv?"Nouveau mot de passe":"Bon retour sur Kazdom";

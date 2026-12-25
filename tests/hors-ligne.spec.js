@@ -1589,3 +1589,35 @@ test('lien reçu par e-mail : expiré, puis nouveau mot de passe vérifié avant
   await expect(page.locator('#cmsg')).toContainText('n’est plus valable');
   expect(envois).toBe(0);
 });
+
+test('inscription et connexion : messages en français, e-mail à confirmer, renvoi du lien', async ({ page }) => {
+  const h = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'X-Supabase-Api-Version', 'x-supabase-api-version': '2024-01-01' }, js = 'application/json';
+  let rep = {}, renvois = 0, inscr = 0;
+  const jouer = r => r.fulfill({ status: rep.s, contentType: js, headers: h, body: JSON.stringify(rep.b) });
+  await page.route(/auth\/v1\/signup/, r => { inscr++; return jouer(r); });
+  await page.route(/auth\/v1\/token/, jouer);
+  await page.route(/auth\/v1\/resend/, r => { renvois++; return r.fulfill({ status: 200, contentType: js, headers: h, body: '{}' }); });
+  await page.goto('/#inscription'); await pret(page);
+  const dit = t => expect(page.locator('#cmsg')).toContainText(t);
+  await page.fill('#c_nom', 'Essai BTP'); await page.check('#c_cgu');
+  await page.fill('#c_mail', 'pasunemail'); await page.fill('#c_pw', 'abc'); await page.click('#c_up'); await dit('Vérifiez l’adresse');
+  await page.fill('#c_mail', 'x@example.com'); await page.click('#c_up'); await dit('au moins 6 caractères');
+  expect(inscr).toBe(0);
+  await page.fill('#c_pw', 'abcdef1');
+  for (const [s, code, t] of [[422, 'user_already_exists', 'a déjà un compte'], [422, 'weak_password', 'trop facile'], [429, 'over_email_send_rate_limit', 'Trop d’essais'], [500, 'unexpected_failure', 'n’a pas pu être créé']]) {
+    rep = { s, b: { code, message: 'English text' } }; await page.click('#c_up'); await dit(t);
+  }
+  await expect(page.locator('#c_ren')).toBeHidden();
+  rep = { s: 200, b: { id: 'u', email: 'x@example.com', identities: [] } };
+  await page.click('#c_up'); await dit('Presque fini'); await expect(page.locator('#c_ren')).toBeVisible();
+  await page.goto('/#connexion');
+  await expect(page.locator('#c_ren')).toBeHidden(); await expect(page.locator('#cmsg')).toHaveText('');
+  rep = { s: 400, b: { code: 'invalid_credentials', message: 'Invalid login credentials' } };
+  await page.fill('#c_mail', 'x@example.com'); await page.fill('#c_pw', 'faux123'); await page.press('#c_pw', 'Enter'); await dit('incorrect');
+  await expect(page.locator('#c_ren')).toBeHidden();
+  rep = { s: 400, b: { code: 'email_not_confirmed', message: 'Email not confirmed' } };
+  await page.click('#c_in'); await dit('pas encore confirmée');
+  await page.click('#c_ren'); await dit('C’est renvoyé');
+  expect(renvois).toBe(1); await expect(page.locator('#c_ren')).toBeDisabled();
+  await page.unroute(/auth\/v1\/token/); await page.click('#c_in'); await dit('Pas de connexion à Internet');
+});
