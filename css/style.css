@@ -970,3 +970,15 @@ body.mt-on{overflow:hidden}
   .plan .btn{grid-row:4;font-size:14px;padding:10px 16px}
   .plan.hl{margin-top:12px;padding-top:18px}
 }
+/* Guide « Bien démarrer » (guide.html) */
+.guide-page{max-width:900px}.guide-page h1{text-align:center;margin:18px 0 8px}.gd-c{text-align:center}.gd-s{text-align:center;line-height:2;margin:12px 0 8px}
+.guide-page a:not(.btn){color:var(--ac);font-weight:600}
+.gd-e{display:grid;gap:18px;padding:26px 0;border-bottom:1px solid var(--bd);scroll-margin-top:70px}
+.gd-e h2{display:flex;align-items:center;gap:12px;margin:0 0 12px;text-align:left}
+.gd-n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ac);color:var(--act);display:grid;place-items:center;font-size:18px}
+.gd-e ol,.gd-f ul{margin:0 0 12px;padding-left:22px;line-height:1.55}.gd-e li,.gd-f li{margin:8px 0}
+.gd-i{display:grid;gap:14px;justify-items:center;align-content:start}
+.gd-i img{width:100%;max-width:310px;height:auto;border:1px solid var(--bd);border-radius:18px;display:block}
+.gd-f{margin-top:26px}.gd-f .btn{display:block;text-align:center}
+@media(min-width:760px){.gd-e{grid-template-columns:1fr 330px;gap:36px;align-items:start}.gd-e:nth-of-type(even) .gd-x{order:2}.gd-e:nth-of-type(even){grid-template-columns:330px 1fr}}
+.aide-g{display:inline-block;margin-top:10px;color:var(--ac);font-weight:600}

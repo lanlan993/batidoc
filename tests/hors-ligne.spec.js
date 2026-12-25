@@ -45,7 +45,7 @@ test('la FAQ a sa propre page, ouverte par l’onglet du menu', async ({ page })
   await expect(page.locator('#v-faq')).toBeVisible();
   await expect(page.locator('#v-accueil')).toBeHidden();
   await expect(page.locator('#n_f')).toHaveClass(/on/);
-  await expect(page.locator('#v-faq .faq details')).toHaveCount(11);
+  await expect(page.locator('#v-faq .faq details')).toHaveCount(12);
   await page.locator('#v-faq summary').first().click();
   await expect(page.locator('#v-faq details').first()).toContainText('Devis et factures conformes');
 });
@@ -1644,4 +1644,20 @@ test('lien personnel d’un artisan invité : inscription ouverte pour lui seul,
   // Sans lien : toujours fermé
   await page.goto('/?n=2#inscription'); await pret(page);
   await expect(page.locator('#c_fer')).toBeVisible(); await expect(page.locator('#c_art')).toBeHidden();
+});
+
+test('guide « Bien démarrer » : 6 étapes, images chargées, liens depuis le site, pas de débordement', async ({ page }) => {
+  await page.goto('/'); await pret(page);
+  for (const l of ['footer', '#faq_guide', '#aide_c']) await expect(page.locator(l + ' a[href="guide.html"]'), l).toHaveCount(1);
+  for (const w of [360, 1280]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.goto('/guide.html');
+    await expect(page.locator('.gd-e')).toHaveCount(6);
+    const r = await page.evaluate(async () => {
+      const im = [...document.querySelectorAll('.gd-i img')];
+      for (const i of im) { i.loading = 'eager'; await i.decode(); }
+      return [im.length, im.every(i => i.naturalWidth == 780 && i.alt && i.naturalHeight == 2 * i.getAttribute('height')), document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('.gd-s a')].every(a => document.querySelector(a.getAttribute('href')))];
+    });
+    expect(r).toEqual([8, true, true, true]);
+  }
 });
