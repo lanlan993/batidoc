@@ -167,3 +167,6 @@ Instagram @kazdom.fr (compte professionnel séparé du Compte Meta personnel, NE
 - Toujours rappeler de consulter l'avis officiel avant de répondre à un marché.
 - Ne pas stocker de données personnelles de contact issues du BOAMP : seul le nom de l'acheteur est conservé.
 - Ne jamais afficher les coordonnées d'un particulier aux entreprises.
+
+## Alertes marchés : nom du territoire (27/12/2026, M75)
+- `js/marches.js` : une nouvelle alerte est enregistrée avec le vrai nom du territoire (« Guyane · Peinture ») ; `nomAlerte()` corrige à l'affichage les anciennes (« guyane · Peinture »). Test hors ligne dédié (76 tests hors ligne).
