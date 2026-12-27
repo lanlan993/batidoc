@@ -175,3 +175,8 @@ Instagram @kazdom.fr (compte professionnel séparé du Compte Meta personnel, NE
 - Bloc `<div class="pw"><input type="password"><button class="pw-v">` (connexion, inscription, nouveau mot de passe, suppression du compte). `pwVoir(zone, vrai|faux)` dans `js/compte.js` : un geste agit sur tous les champs du même bloc ; tout se masque au changement d'écran et à l'envoi. Symbole de l'œil seul, sans mot (choix de l'utilisateur), `aria-label` pour les lecteurs d'écran.
 - Champs remplis par le navigateur : couleurs du site gardées en mode sombre (`:-webkit-autofill`).
 - E-mail « mot de passe oublié » en français collé dans Supabase par l'utilisateur le 27/12/2026 (corps vu en français dans un vrai e-mail).
+
+## Stores : ordre décidé avec l'utilisateur (27/12/2026)
+- Rien avant l'ouverture : Kazdom s'installe déjà depuis le site (PWA). Ordre : 1) début janvier 2027, Stripe puis ouverture ; 2) janvier, retours des artisans invités et des premiers clients ; 3) **février 2027 : en reparler et commencer par le Play Store** ; 4) App Store ensuite, si des clients le demandent et si les abonnements couvrent le coût annuel.
+- Abonnement vendu sur kazdom.fr, rien à vendre dans l'application (commissions). Avant toute dépense, revérifier sur les sites officiels : prix des comptes développeur, règles sur les abonnements, essai avec testeurs demandé par Google aux comptes personnels, refus par Apple des simples sites web.
+- Pas de logo officiel Apple ou Google sur le site tant que l'application n'est pas dans le store.
