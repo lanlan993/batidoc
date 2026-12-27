@@ -170,3 +170,8 @@ Instagram @kazdom.fr (compte professionnel séparé du Compte Meta personnel, NE
 
 ## Alertes marchés : nom du territoire (27/12/2026, M75)
 - `js/marches.js` : une nouvelle alerte est enregistrée avec le vrai nom du territoire (« Guyane · Peinture ») ; `nomAlerte()` corrige à l'affichage les anciennes (« guyane · Peinture »). Test hors ligne dédié (76 tests hors ligne).
+
+## Œil des mots de passe (27/12/2026, M76)
+- Bloc `<div class="pw"><input type="password"><button class="pw-v">` (connexion, inscription, nouveau mot de passe, suppression du compte). `pwVoir(zone, vrai|faux)` dans `js/compte.js` : un geste agit sur tous les champs du même bloc ; tout se masque au changement d'écran et à l'envoi. Symbole de l'œil seul, sans mot (choix de l'utilisateur), `aria-label` pour les lecteurs d'écran.
+- Champs remplis par le navigateur : couleurs du site gardées en mode sombre (`:-webkit-autofill`).
+- E-mail « mot de passe oublié » en français collé dans Supabase par l'utilisateur le 27/12/2026 (corps vu en français dans un vrai e-mail).

@@ -1570,6 +1570,35 @@ test('mentions légales : éditeur identifié, plus rien à compléter', async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('mot de passe : œil pour voir ou masquer, masqué au changement d’écran, pas de débordement', async ({ page }) => {
+  for (const w of [320, 1100]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.goto('/#connexion'); await pret(page);
+    await page.fill('#c_pw', 'essai-123');
+    const b = page.locator('.pw:has(#c_pw) .pw-v');
+    await expect(b).toHaveAttribute('aria-label', 'Voir le mot de passe');
+    await expect(b.locator('.pw-b')).toBeHidden();
+    await expect(page.locator('.pw:has(#c_pw2) .pw-v')).toBeHidden();
+    await b.click();
+    await expect(page.locator('#c_pw')).toHaveAttribute('type', 'text');
+    await expect(b).toHaveAttribute('aria-label', 'Masquer le mot de passe');
+    await expect(b.locator('.pw-b')).toBeVisible();
+    await expect(page.locator('#c_pw')).toHaveValue('essai-123');
+    await b.click();
+    await expect(page.locator('#c_pw')).toHaveAttribute('type', 'password');
+    await b.click();
+    await page.evaluate(() => { location.hash = '#motdepasse'; });
+    await expect(page.locator('#c_pw')).toHaveAttribute('type', 'password');
+    await expect(b).toBeHidden();
+    // Nouveau mot de passe : un seul geste montre les deux champs
+    await page.evaluate(() => { for (const i of ['c_pw', 'c_pw2']) document.getElementById(i).hidden = false; });
+    await b.click();
+    await expect(page.locator('#c_pw2')).toHaveAttribute('type', 'text');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.goto('about:blank');
+  }
+});
+
 test('mot de passe oublié : demande du lien, même réponse pour tous, champs vérifiés', async ({ page }) => {
   // Lien vers la démonstration : seulement pour ceux qui n'ont pas encore de compte
   await page.goto('/#inscription'); await pret(page);

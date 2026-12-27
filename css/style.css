@@ -1001,3 +1001,12 @@ footer .soc{display:inline-block;margin-top:10px}footer .soc a{display:inline-bl
 .sg-f .tsit tr:not(.ptl):not(.sst){justify-content:space-between}
 .sg-f .tsit td:nth-child(2)::before{content:"Marché HT"}.sg-f .tsit td:nth-child(3)::before{content:"Mois passé"}.sg-f .tsit td:nth-child(4)::before{content:"Ce mois"}.sg-f .tsit td:nth-child(5)::before{content:"Cumulé"}.sg-f .tsit td:nth-child(6)::before{content:"À facturer HT"}
 }
+
+/* Mots de passe : œil pour voir / masquer (M76). Barré = le mot de passe est visible, toucher pour le masquer */
+.pw{position:relative}.pw>input{padding-right:52px!important}
+.pw-v{position:absolute;right:4px;top:4px;height:40px;width:44px;padding:0;border:0;border-radius:8px;background:none;color:var(--mu);display:flex;align-items:center;justify-content:center;cursor:pointer}.pw-v[aria-pressed="true"]{color:var(--ac)}.pw-v .pw-b{display:none}.pw-v[aria-pressed="true"] .pw-b{display:inline}
+.pw>input[hidden]+.pw-v{display:none}.pw-v:focus-visible{outline:2px solid var(--ac)}
+.pw+label{margin-top:12px}
+input::-ms-reveal,input::-ms-clear{display:none}
+/* Champ rempli par le navigateur : garder les couleurs du site (sinon champ blanc en mode sombre) */
+input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--tx);box-shadow:0 0 0 60px var(--bg) inset;caret-color:var(--tx)}

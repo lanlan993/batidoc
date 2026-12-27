@@ -79,6 +79,12 @@ function errCx(e,up){var k=e&&e.code||"",t=e&&e.message||"",st=e&&e.status;
  if(k=="invalid_credentials"||/invalid login/i.test(t))return"E-mail ou mot de passe incorrect.";
  if(!st||/fetch/i.test(t))return"Pas de connexion à Internet. Vérifiez votre réseau, puis réessayez.";
  return up?"Le compte n’a pas pu être créé. Réessayez dans quelques minutes.":"La connexion n’a pas marché. Réessayez dans quelques minutes."}
+// Œil des mots de passe (voir / masquer) : agit sur tous les champs du même bloc, et tout se masque au changement d'écran ou à l'envoi
+function pwVoir(z,v){z.querySelectorAll(".pw").forEach(function(d){var i=d.querySelector("input"),b=d.querySelector(".pw-v");i.type=v?"text":"password";i.spellcheck=false;i.setAttribute("autocapitalize","off");
+ b.setAttribute("aria-label",v?"Masquer le mot de passe":"Voir le mot de passe");b.setAttribute("aria-pressed",v?"true":"false")})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".pw-v");if(b)pwVoir(b.closest(".pw").parentElement,b.getAttribute("aria-pressed")!="true")});
+["c_in","c_up","c_nvv"].forEach(function(i){$(i).addEventListener("click",function(){pwVoir($("c_pw").closest(".pw").parentElement,false)})});
+window.addEventListener("hashchange",function(){pwVoir(document,false)});
 var REN="";
 function renvoi(m){REN=m;$("c_ren").hidden=!m;$("c_ren").disabled=false}
 $("c_ren").onclick=async function(){var b=this;if(!REN)return;b.disabled=true;var r;try{r=await SB.auth.resend({type:"signup",email:REN,options:{emailRedirectTo:location.origin+location.pathname}})}catch(e){r={error:e}}
