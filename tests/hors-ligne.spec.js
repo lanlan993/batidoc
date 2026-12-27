@@ -1241,6 +1241,11 @@ test('annonces privées pour toutes les formules : Essentiel voit les privés, m
   const eq = await voir('equipe', ''); expect(eq.types).toEqual([]); expect(eq.texte).not.toContain('Choisir la formule');
 });
 
+test('alertes : le territoire s’affiche avec sa majuscule, même pour une ancienne alerte', async ({ page }) => {
+  await page.goto('/'); await pret(page);
+  expect(await page.evaluate(() => ['guyane · Peinture', 'saint martin', 'Martinique · Plomberie', 'Peinture · école'].map(nomAlerte))).toEqual(['Guyane · Peinture', 'Saint-Martin', 'Martinique · Plomberie', 'Peinture · école']);
+});
+
 test('alertes : la note « annonces privées » s’affiche en Essentiel et Pro, pas en Équipe', async ({ page }) => {
   await page.goto('/'); await pret(page);
   for (const [fo, cachee] of [['essentiel', false], ['pro', false], ['equipe', true]]) {
