@@ -391,6 +391,7 @@ test('pages légales, liens du pied de page et case d’acceptation à l’inscr
   await page.click('#c_up');
   await expect(page.locator('#v-connexion')).toContainText('Cochez la case');
   await expect(page.locator('footer .soc a[href="https://www.instagram.com/kazdom.fr/"]')).toHaveText('Instagram');
+  await expect(page.locator('footer .soc a[href="https://www.facebook.com/profile.php?id=61598231846455"]')).toHaveText('Facebook');
   await page.goto('/legal.html');
   for (const h of ['#mentions', '#confidentialite', '#conditions']) await expect(page.locator(h + ' h1')).toBeVisible();
   await expect(page.locator('#confidentialite')).toContainText('Supprimer mon compte');
