@@ -983,3 +983,21 @@ body.mt-on{overflow:hidden}
 @media(min-width:760px){.gd-e{grid-template-columns:1fr 330px;gap:36px;align-items:start}.gd-e:nth-of-type(even) .gd-x{order:2}.gd-e:nth-of-type(even){grid-template-columns:330px 1fr}}
 .aide-g{display:inline-block;margin-top:10px;color:var(--ac);font-weight:600}
 footer .soc{display:inline-block;margin-top:10px}footer .soc a{display:inline-block;padding:6px 2px}
+
+/* Devis à signer et facture reçue, lus sur un téléphone : une prestation = son nom, puis « quantité × prix » et le total à droite (27/12/2026) */
+@media(max-width:560px){
+.sg-f .tw{overflow:visible}
+.sg-f table:not(.rcp),.sg-f table:not(.rcp) tbody{display:block}
+.sg-f table:not(.rcp) tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;padding:7px 4px;border-bottom:1px solid #ddd}
+.sg-f table:not(.rcp) tr:has(th){display:none}
+.sg-f table:not(.rcp) td{border:0;padding:0}
+.sg-f table:not(.rcp) td:first-child{flex:0 0 100%;overflow-wrap:anywhere}
+.sg-f table:not(.rcp) td:last-child:not(:first-child){margin-left:auto;font-weight:600}
+.sg-f table:not(.rcp):not(.tsit) tr:not(.ptl):not(.sst) td:nth-child(4)::before{content:"× "}
+.sg-f table:not(.rcp):not(.tsit) tr:not(.ptl):not(.sst) td:nth-child(n+4)::after{content:" HT"}
+.sg-f table:not(.rcp) tr.ptl{background:#efe9dc}
+.sg-f table:not(.rcp) tr.sst td:first-child{flex:1 1 0;text-align:left}
+.sg-f .tsit tr:not(.ptl):not(.sst) td:not(:first-child)::before{display:block;font-size:10.5px;font-weight:400;color:#666}
+.sg-f .tsit tr:not(.ptl):not(.sst){justify-content:space-between}
+.sg-f .tsit td:nth-child(2)::before{content:"Marché HT"}.sg-f .tsit td:nth-child(3)::before{content:"Mois passé"}.sg-f .tsit td:nth-child(4)::before{content:"Ce mois"}.sg-f .tsit td:nth-child(5)::before{content:"Cumulé"}.sg-f .tsit td:nth-child(6)::before{content:"À facturer HT"}
+}

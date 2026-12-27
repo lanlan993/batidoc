@@ -79,9 +79,9 @@ async function envoyerFactureConv(id){var c=CV;fermerConv();location.hash="#espa
  if(r.error){$("dv_msg").textContent=errCv(r.error);$("dv_msg").hidden=false;return}
  location.hash="#marches";await ouvrirConv(c.marche_id,c.entreprise_id);var e=$("cv_e");if(e)e.textContent="Facture envoyée ✓ Le client voit le montant et vos coordonnées de paiement."}
 async function voirFactureConv(mid){var r=await SB.from("messages_annonces").select("facture_numero,facture_contenu").eq("id",mid).single();if(r.error||!r.data||!r.data.facture_contenu){alert("Facture introuvable.");return}
- var d=document.createElement("div");d.className="chp cv-fv";d.id="cv_fv";var css=location.origin+location.pathname.replace(/[^/]*$/,"")+"css/style.css";
+ var d=document.createElement("div");d.className="chp cv-fv";d.id="cv_fv";
  d.innerHTML='<div class="chp-b" role="dialog" aria-modal="true" aria-label="Facture n° '+esc(r.data.facture_numero)+'"><p class="cv-t" style="text-align:center">Facture n° '+esc(r.data.facture_numero)+'</p><iframe class="sg-doc" title="Facture" sandbox="" referrerpolicy="no-referrer"></iframe><button type="button" class="chp-x" id="cv_fvx">Fermer</button></div>';
- document.body.appendChild(d);d.querySelector("iframe").srcdoc='<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="'+esc(css)+'"><style>body{margin:0;padding:8px;background:#fff;color:#222}</style></head><body>'+r.data.facture_contenu+'</body></html>';
+ document.body.appendChild(d);d.querySelector("iframe").srcdoc=pageCadre(r.data.facture_contenu);
  d.onclick=function(e){if(e.target==d||e.target.id=="cv_fvx")d.remove()}}
 // Ouvre le devis dans « Mes documents » (aperçu = copie figée signée), crée ou reprend le lien de signature, le poste, puis revient
 async function envoyerDevisConv(id){var c=CV;fermerConv();location.hash="#espace";if(typeof ongletEspace=="function")ongletEspace("docs");

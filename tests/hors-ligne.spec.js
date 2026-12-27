@@ -456,6 +456,26 @@ test('lien de signature d’un devis : page du client seule, lien non valable sa
   await expect(page.locator('#v-accueil')).toBeVisible();
 });
 
+test('devis à signer sur téléphone : rien ne dépasse du cadre, les montants sont visibles ; tableau normal sur ordinateur', async ({ page }) => {
+  const ligne = '<tr><td>Fourniture et pose de carrelage grès cérame grand format</td><td class="n">12.5</td><td>m²</td><td class="n">1 125,00 €</td><td class="n">14 062,50 €</td></tr>';
+  const devis = '<div class="pdf-s"><div class="tw"><table><tr><th>Désignation</th><th class="n">Qté</th><th>Unité</th><th class="n">PU HT</th><th class="n">Total HT</th></tr><tr class="ptl"><td colspan="5">1. Carrelage et faïence</td></tr>' + ligne + '<tr class="sst"><td colspan="4">Sous-total Carrelage et faïence</td><td class="n">14 062,50 €</td></tr></table></div></div>';
+  const situation = '<div class="pdf-s"><div class="tw"><table class="tsit"><tr><th rowspan="2">Désignation</th><th class="n" rowspan="2">Marché HT</th><th class="c" colspan="3">Avancement</th><th class="n" rowspan="2">À facturer HT</th></tr><tr><th class="n">Mois passé</th><th class="n">Ce mois</th><th class="n">Cumulé</th></tr><tr><td>Maçonnerie des murs porteurs</td><td class="n">114 062,50 €</td><td class="n">33,33 %</td><td class="n">33,33 %</td><td class="n">66,66 %</td><td class="n">38 017,03 €</td></tr></table></div></div>';
+  await page.goto('/'); await pret(page);
+  for (const largeur of [320, 390, 1100]) {
+    await page.setViewportSize({ width: largeur, height: 740 });
+    for (const html of [devis, situation]) {
+      await page.evaluate(h => { document.querySelectorAll('.sg-doc').forEach(x => x.remove()); const f = document.createElement('iframe'); f.className = 'sg-doc'; f.setAttribute('sandbox', ''); document.body.prepend(f); remplirCadre(h); }, html);
+      const cadre = page.frameLocator('.sg-doc'), total = cadre.locator('td.n').last();
+      await expect(total).toBeVisible();
+      await expect(cadre.locator('.tw table')).toHaveCSS('display', largeur < 560 ? 'block' : 'table');
+      const m = await cadre.locator('body').evaluate(b => ({ l: innerWidth, d: Math.max(b.scrollWidth, ...[...b.querySelectorAll('td')].map(x => x.getBoundingClientRect().right)) }));
+      expect(m.d, 'largeur ' + largeur).toBeLessThanOrEqual(m.l);
+    }
+  }
+  // Message du navigateur de test propre à un cadre isolé (sandbox) : sans effet, écarté ici seulement
+  for (let i = erreurs.length; i--;) if (/'serviceWorker' property.*sandboxed/.test(erreurs[i])) erreurs.splice(i, 1);
+});
+
 test('paiements : retard calculé, textes de relance (rappel, relance, mise en demeure)', async ({ page }) => {
   await page.goto('/'); await pret(page);
   const r = await page.evaluate(() => {

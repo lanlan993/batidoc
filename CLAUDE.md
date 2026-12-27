@@ -147,6 +147,9 @@ Lien personnel `https://kazdom.fr/?artisan=CODE` : 3 liens créés (« Artisan 1
 ## Réseaux sociaux (27/12/2026)
 Instagram @kazdom.fr (compte professionnel séparé du Compte Meta personnel, NE PAS les relier) et page Facebook « Kazdom » (catégorie Logiciels, https://www.facebook.com/profile.php?id=61598231846455). Annonce « ouvre bientôt » publiée sur les deux. Liens en bas de l'accueil : `footer .soc`. À l'ouverture : remplacer « Ouverture bientôt » dans les bios et le bouton Facebook « En savoir plus » par « S'inscrire ».
 
+## Devis à signer sur téléphone (27/12/2026, M74)
+- `pageCadre(html)` (js/signature.js) fabrique le document du cadre isolé `.sg-doc` (devis à signer ET facture reçue dans la messagerie), `<body class="sg-f">`, avec la feuille de style de la page (même `?v=`). Sous 560 px (fin de css/style.css) : une prestation = son nom, puis « quantité × prix » et le total à droite ; situations : libellés au-dessus de chaque chiffre. Ordinateur, PDF et « Mes documents » inchangés. Test : « devis à signer sur téléphone » (320, 390 et 1100 px).
+
 ## Réglages à rétablir avant le lancement
 - « Confirm email » : ACTIF, vérifié le 25/12/2026 (`mailer_autoconfirm` = false).
 - Supabase en formule gratuite (pas de sauvegarde automatique) : passer à la formule payante juste avant l'ouverture (l'utilisateur le fait).

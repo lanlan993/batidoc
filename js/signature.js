@@ -42,11 +42,10 @@ if(SIGCODE){route=(function(r){return function(){["v-accueil","v-faq","v-connexi
 async function pageSignature(){var c=$("sg_c"),r=await SB.rpc("infos_signature",{p_code:SIGCODE}),d=r.data;
  if(r.error||!d){c.innerHTML='<h2>Lien non valable</h2><p>Ce lien de signature n’existe pas. Demandez un nouveau lien à l’entreprise.</p>';return}
  var tete='<h2>Devis n° '+esc(d.numero)+'</h2><p>Proposé par <b>'+esc(d.entreprise)+'</b>.</p>';
- var css=location.origin+location.pathname.replace(/[^/]*$/,"")+"css/style.css";
  var cadre='<iframe class="sg-doc" title="Devis à signer" sandbox="" referrerpolicy="no-referrer"></iframe>';
  var etat={signe:"✅ Ce devis a été signé le "+(d.signe_le?dateHeure(d.signe_le):"")+" par "+esc(d.signataire||"")+". Merci !",refuse:"Ce devis a été refusé.",annule:"Ce lien n’est plus valable : le devis a été modifié ou le lien a été annulé. Demandez un nouveau lien à l’entreprise.",expire:"Ce lien a expiré. Demandez un nouveau lien à l’entreprise."}[d.statut];
  var retr=d.particulier?'<p class="note">Droit de rétractation : vous disposez d’un délai de 14 jours à compter de la signature pour vous rétracter, sans avoir à vous justifier (article L221-18 du Code de la consommation), en le faisant savoir à l’entreprise par écrit. Si vous souhaitez que les travaux commencent avant la fin de ce délai, dites-le expressément à l’entreprise.</p>':'';
- if(etat){c.innerHTML=tete+'<p class="sg-etat">'+etat+'</p>'+cadre;remplirCadre(d.contenu,css);return}
+ if(etat){c.innerHTML=tete+'<p class="sg-etat">'+etat+'</p>'+cadre;remplirCadre(d.contenu);return}
  c.innerHTML=tete+'<p class="note">Lisez le devis, puis signez en bas de la page.</p>'+cadre
   +'<div class="sg-f"><label for="sg_nom">Votre nom et prénom</label><input id="sg_nom" autocomplete="name" maxlength="120">'
   +'<label class="cgu"><input type="checkbox" id="sg_ok"> <span>J’ai lu ce devis et je l’accepte : <b>bon pour accord</b>.</span></label>'
@@ -54,7 +53,7 @@ async function pageSignature(){var c=$("sg_c"),r=await SB.rpc("infos_signature",
   +retr+'<button class="btn" type="button" id="sg_go">Signer le devis</button><p class="note" id="sg_m" role="status"></p>'
   +'<details class="sg-r"><summary>Refuser ce devis</summary><label for="sg_mot">Motif (facultatif)</label><input id="sg_mot" maxlength="500"><button class="btn o sm" type="button" id="sg_ref">Refuser le devis</button></details>'
   +'<p class="note">Signature électronique simple. Seront enregistrés : votre nom, votre signature, la date et l’heure, votre adresse IP et votre navigateur, pour prouver la signature. Ils sont transmis à l’entreprise et conservés avec le devis.</p></div>';
- remplirCadre(d.contenu,css);var trace=zoneSignature($("sg_cv"));
+ remplirCadre(d.contenu);var trace=zoneSignature($("sg_cv"));
  $("sg_eff").onclick=trace.effacer;
  $("sg_go").onclick=async function(){var n=$("sg_nom").value.trim(),m=$("sg_m");
   if(n.length<2){m.textContent="Écrivez votre nom et prénom.";return}if(!$("sg_ok").checked){m.textContent="Cochez « bon pour accord » pour accepter le devis.";return}if(trace.vide()){m.textContent="Signez dans le cadre.";return}
@@ -62,7 +61,9 @@ async function pageSignature(){var c=$("sg_c"),r=await SB.rpc("infos_signature",
   if(x.error){this.disabled=false;m.textContent=/lien_/.test(x.error.message)?"Ce lien n’est plus valable. Demandez un nouveau lien à l’entreprise.":"La signature n’a pas pu être enregistrée. Vérifiez votre connexion et réessayez.";return}
   pageSignature()};
  $("sg_ref").onclick=async function(){this.disabled=true;var x=await SB.rpc("refuser_devis",{p_code:SIGCODE,p_motif:$("sg_mot").value});if(x.error){this.disabled=false;$("sg_m").textContent="Le refus n’a pas pu être enregistré.";return}pageSignature()}}
-function remplirCadre(html,css){var f=document.querySelector(".sg-doc");if(f)f.srcdoc='<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="'+esc(css)+'"><style>body{margin:0;padding:8px;background:#fff;color:#222}</style></head><body>'+html+'</body></html>'}
+// Cadre isolé (sans script) d'un devis ou d'une facture ; classe « sg-f » : sur téléphone, chaque prestation passe sur deux lignes (css/style.css)
+function pageCadre(html){var l=document.querySelector('link[href*="css/style.css"]');return'<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="'+esc(l?l.href:"")+'"><style>body{margin:0;padding:8px;background:#fff;color:#222}</style></head><body class="sg-f">'+html+'</body></html>'}
+function remplirCadre(html){var f=document.querySelector(".sg-doc");if(f)f.srcdoc=pageCadre(html)}
 // Zone de signature au doigt (pointer events), image PNG
 function zoneSignature(cv){var ctx,vide=true,bas=false,dpr=Math.min(2,window.devicePixelRatio||1);
  function taille(){var w=cv.clientWidth||300,h=cv.clientHeight||160;cv.width=w*dpr;cv.height=h*dpr;ctx=cv.getContext("2d");ctx.scale(dpr,dpr);ctx.lineWidth=2.2;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#1a1a1a";vide=true}
