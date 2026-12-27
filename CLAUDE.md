@@ -144,6 +144,9 @@ Lien personnel `https://kazdom.fr/?artisan=CODE` : 3 liens créés (« Artisan 1
 ## Guide « Bien démarrer » (25/12/2026)
 `guide.html` : 6 étapes en images (`icons/guide/*.webp`, 780 px de large, captures d'un compte d'essai avec entreprise et prix fictifs). Liens : bandeau « Bien démarrer » de l'accueil, FAQ (`#faq_guide`), pied de page, plan du site. Si un écran montré change, refaire l'image et bumper `?v=` de guide.html.
 
+## Réseaux sociaux (27/12/2026)
+Instagram @kazdom.fr (compte professionnel séparé du Compte Meta personnel, NE PAS les relier) et page Facebook « Kazdom » (catégorie Logiciels). Annonce « ouvre bientôt » publiée sur les deux. Liens en bas de l'accueil : `footer .soc`. À l'ouverture : remplacer « Ouverture bientôt » dans les bios et le bouton Facebook « En savoir plus » par « S'inscrire ».
+
 ## Réglages à rétablir avant le lancement
 - « Confirm email » : ACTIF, vérifié le 25/12/2026 (`mailer_autoconfirm` = false).
 - Supabase en formule gratuite (pas de sauvegarde automatique) : passer à la formule payante juste avant l'ouverture (l'utilisateur le fait).

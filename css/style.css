@@ -982,3 +982,4 @@ body.mt-on{overflow:hidden}
 .gd-f{margin-top:26px}.gd-f .btn{display:block;text-align:center}
 @media(min-width:760px){.gd-e{grid-template-columns:1fr 330px;gap:36px;align-items:start}.gd-e:nth-of-type(even) .gd-x{order:2}.gd-e:nth-of-type(even){grid-template-columns:330px 1fr}}
 .aide-g{display:inline-block;margin-top:10px;color:var(--ac);font-weight:600}
+footer .soc{display:inline-block;margin-top:10px}footer .soc a{display:inline-block;padding:6px 2px}
