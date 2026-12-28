@@ -1722,6 +1722,7 @@ test('guide : sommaire en 6 cases alignées, images qui apparaissent en descenda
   for (const [w, col] of [[320, 2], [360, 2], [375, 2], [390, 2], [560, 3], [768, 3], [900, 6], [1280, 6]]) {
     await page.setViewportSize({ width: w, height: 800 });
     await page.goto('/guide.html?w=' + w);
+    await page.addStyleTag({ content: '.gd-s a{font-family:"DejaVu Sans",Verdana,sans-serif!important}' }); // police large : le texte passe à la ligne, il ne déborde jamais
     const r = await page.evaluate(() => { const b = [...document.querySelectorAll('.gd-s a')].map(a => a.getBoundingClientRect()); return [b.length, b.filter(x => Math.abs(x.top - b[0].top) < 2).length, b.every(x => x.height >= 44 && Math.abs(x.width - b[0].width) < 1), [...document.querySelectorAll('.gd-s a')].every(a => a.scrollWidth <= a.clientWidth), document.documentElement.scrollWidth <= innerWidth]; });
     expect(r).toEqual([6, col, true, true, true]);
   }

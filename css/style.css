@@ -974,8 +974,8 @@ body.mt-on{overflow:hidden}
 .guide-page{max-width:900px}.guide-page h1{text-align:center;margin:18px 0 8px}.gd-c{text-align:center}
 .guide-page a:not(.btn){color:var(--ac);font-weight:600}
 /* Sommaire du guide : 6 cases (demande de l'utilisateur, 28/12/2026) */
-.gd-s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0 6px}
-.guide-page .gd-s a{display:flex;align-items:center;gap:7px;min-height:56px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:14px;color:var(--tx);font-size:16px;line-height:1.2;text-decoration:none}
+.gd-s{display:grid;align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0 6px}
+.guide-page .gd-s a{display:flex;align-items:center;gap:7px;min-height:56px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:14px;color:var(--tx);font-size:16px;line-height:1.2;text-decoration:none;white-space:normal;overflow-wrap:anywhere}
 .guide-page .gd-s a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}@media(hover:hover){.guide-page .gd-s a:hover{border-color:var(--ac)}}
 .gd-s .gd-n{width:26px;height:26px;font-size:15px;font-weight:700}
 @media(max-width:374px){.guide-page .gd-s a{flex-direction:column;justify-content:center;text-align:center}}
