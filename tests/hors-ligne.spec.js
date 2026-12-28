@@ -1717,3 +1717,23 @@ test('guide « Bien démarrer » : 6 étapes, images chargées, liens depuis le 
     expect(r).toEqual([8, true, true, true]);
   }
 });
+
+test('guide : sommaire en 6 cases alignées, images qui apparaissent en descendant', async ({ page }) => {
+  for (const [w, col] of [[320, 2], [360, 2], [375, 2], [390, 2], [560, 3], [768, 3], [900, 6], [1280, 6]]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.goto('/guide.html?w=' + w);
+    const r = await page.evaluate(() => { const b = [...document.querySelectorAll('.gd-s a')].map(a => a.getBoundingClientRect()); return [b.length, b.filter(x => Math.abs(x.top - b[0].top) < 2).length, b.every(x => x.height >= 44 && Math.abs(x.width - b[0].width) < 1), [...document.querySelectorAll('.gd-s a')].every(a => a.scrollWidth <= a.clientWidth), document.documentElement.scrollWidth <= innerWidth]; });
+    expect(r).toEqual([6, col, true, true, true]);
+  }
+  const im = page.locator('#facture img');
+  await expect(im).toHaveClass(/ap/);
+  await page.click('.gd-s a[href="#facture"]');
+  await expect(page.locator('#facture h2')).toBeInViewport();
+  await expect(im).not.toHaveClass(/ap/);
+  await expect(im).toHaveCSS('opacity', '1');
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator('#prestations img.ap')).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/guide.html?r');
+  await expect(page.locator('.gd-i img.ap')).toHaveCount(0);
+});

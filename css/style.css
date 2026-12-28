@@ -971,8 +971,17 @@ body.mt-on{overflow:hidden}
   .plan.hl{margin-top:12px;padding-top:18px}
 }
 /* Guide « Bien démarrer » (guide.html) */
-.guide-page{max-width:900px}.guide-page h1{text-align:center;margin:18px 0 8px}.gd-c{text-align:center}.gd-s{text-align:center;line-height:2;margin:12px 0 8px}
+.guide-page{max-width:900px}.guide-page h1{text-align:center;margin:18px 0 8px}.gd-c{text-align:center}
 .guide-page a:not(.btn){color:var(--ac);font-weight:600}
+/* Sommaire du guide : 6 cases (demande de l'utilisateur, 28/12/2026) */
+.gd-s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0 6px}
+.guide-page .gd-s a{display:flex;align-items:center;gap:7px;min-height:56px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:14px;color:var(--tx);font-size:16px;line-height:1.2;text-decoration:none}
+.guide-page .gd-s a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}@media(hover:hover){.guide-page .gd-s a:hover{border-color:var(--ac)}}
+.gd-s .gd-n{width:26px;height:26px;font-size:15px;font-weight:700}
+@media(max-width:374px){.guide-page .gd-s a{flex-direction:column;justify-content:center;text-align:center}}
+@media(max-width:559px){.guide-page h1.pt{font-size:clamp(20px,6.2vw,26px);padding:0}}
+@media(min-width:560px){.gd-s{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.gd-s{grid-template-columns:repeat(6,minmax(0,1fr))}.guide-page .gd-s a{flex-direction:column;justify-content:center;text-align:center;padding:14px 6px}}
 .gd-e{display:grid;gap:18px;padding:26px 0;border-bottom:1px solid var(--bd);scroll-margin-top:70px}
 .gd-e h2{display:flex;align-items:center;gap:12px;margin:0 0 12px;text-align:left}
 .gd-n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ac);color:var(--act);display:grid;place-items:center;font-size:18px}

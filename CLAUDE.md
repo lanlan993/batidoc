@@ -180,3 +180,6 @@ Instagram @kazdom.fr (compte professionnel séparé du Compte Meta personnel, NE
 - Rien avant l'ouverture : Kazdom s'installe déjà depuis le site (PWA). Ordre : 1) début janvier 2027, Stripe puis ouverture ; 2) janvier, retours des artisans invités et des premiers clients ; 3) **février 2027 : en reparler et commencer par le Play Store** ; 4) App Store ensuite, si des clients le demandent et si les abonnements couvrent le coût annuel.
 - Abonnement vendu sur kazdom.fr, rien à vendre dans l'application (commissions). Avant toute dépense, revérifier sur les sites officiels : prix des comptes développeur, règles sur les abonnements, essai avec testeurs demandé par Google aux comptes personnels, refus par Apple des simples sites web.
 - Pas de logo officiel Apple ou Google sur le site tant que l'application n'est pas dans le store.
+
+## Guide : sommaire en cases et images au défilement (28/12/2026, M77)
+- `guide.html` : `.gd-s` = 6 cases (2 par ligne sur téléphone, 3 sur tablette, 6 à partir de 900 px ; numéro au-dessus du texte sous 375 px). `js/guide.js` : les images apparaissent en descendant (classes `.ap`/`.vu` de l'accueil), sauf avec « Réduire les animations ». Bumper aussi les `?v=` de `guide.html` quand `css/style.css` ou `js/guide.js` change.
