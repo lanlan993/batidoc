@@ -25,6 +25,7 @@ function formSalarie(s){s=s||{};return'<div class="cl-f"><h3>'+(s.id?"Modifier l
  +'<label for="sl_poste">Poste</label><input id="sl_poste" maxlength="80" value="'+esc(s.poste||"")+'" placeholder="Ex. : maçon, chef d’équipe, manœuvre">'
  +'<div class="rt-f"><div><label for="sl_brut">Taux horaire brut (€)</label><input id="sl_brut" type="number" min="0" max="1000" step="any" value="'+(s.id?+s.taux_brut:"")+'" placeholder="Ex. : 13,50"></div><div><label for="sl_cout">Coût horaire chargé (€)</label><input id="sl_cout" type="number" min="0" step="any" value="'+(s.id?+s.cout_horaire:"")+'" placeholder="Ex. : 30"></div></div>'
  +'<p class="note">Le taux brut figure sur le relevé d’heures (pour la paie). Le coût chargé (salaire + charges) sert à calculer la main-d’œuvre et la marge des chantiers.</p>'
+ +'<p class="note">Dans le coût chargé, pensez à compter aussi la cotisation à la caisse des congés payés du BTP. Votre comptable peut vous donner le bon montant.</p>'
  +'<div class="row"><button class="btn sm" type="button" data-sl="ok">Enregistrer</button><button class="btn o sm" type="button" data-sl="annul">Annuler</button></div><p class="note" id="sl_msg" role="status">'+flash()+'</p></div>'}
 // Grille de la semaine : SLG[jour] = [{ch, h}]
 function chargerGrille(s){var ws=heuresSal(s.id,SLW,jPlus(SLW,6));SLG=JOURS.map(function(_,i){var dd=jPlus(SLW,i);return ws.filter(function(d){return d.date_depense==dd}).map(function(d){return{ch:d.chantier_id,h:+d.heures||""}})})}

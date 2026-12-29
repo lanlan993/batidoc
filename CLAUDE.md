@@ -85,7 +85,7 @@ LOGO (24/12/2026, choix de l'utilisateur, version « B ») : K géométrique bla
 - Facture émise : verrouillée (triggers `proteger_documents` et `proteger_lignes`). Numérotation sans trou et avoirs : faits le 19/12/2026 (F-2026-001, A-2026-001…, par entreprise et par année, heure de la Martinique).
 - Marchés publics : import BOAMP par `importer_boamp(jours)`, pg_cron `importer-boamp` toutes les 6 heures (départements 971, 972, 973, 978). Classement par métier approximatif.
 - Marchés privés (annonces) : publiées par des particuliers ou des entreprises, visibles seulement dans l'application par les entreprises ayant un accès actif. 30 jours maximum, 10 annonces en ligne par personne, aucune coordonnée de l'auteur dans l'annonce (trigger `marche_prive_regles`). Les entreprises cliquent « Je suis intéressé » et laissent leurs coordonnées (`marches_interets`) ; seul l'auteur les lit via `interets_mes_annonces()`. « Signaler » (`marches_signalements`) : 3 signalements masquent l'annonce. pg_cron `clore-annonces-privees` ferme les annonces expirées chaque jour.
-- Dossier de réponse : « Répondre » crée le dossier et ses 15 pièces en une opération (`creer_dossier(entreprise, marche)`), cases, fichiers joints (bucket privé `dossiers`, 10 Mo, chemin `entreprise/dossier/…` vérifié par trigger), statut, notes, suppression, « Créer un devis BatiDoc ». Testé en ligne le 18/12/2026.
+- Dossier de réponse : « Répondre » crée le dossier et ses 16 pièces en une opération (`creer_dossier(entreprise, marche)`), cases, fichiers joints (bucket privé `dossiers`, 10 Mo, chemin `entreprise/dossier/…` vérifié par trigger), statut, notes, suppression, « Créer un devis BatiDoc ». Testé en ligne le 18/12/2026.
 
 ## Paiement des abonnements (Stripe)
 - Clé secrète Stripe : uniquement dans les secrets Supabase (`STRIPE_SECRET_KEY`, Edge Functions > Secrets). Jamais dans le site ni dans la conversation.
@@ -183,3 +183,8 @@ Instagram @kazdom.fr (compte professionnel séparé du Compte Meta personnel, NE
 
 ## Guide : sommaire en cases et images au défilement (28/12/2026, M77)
 - `guide.html` : `.gd-s` = 6 cases (2 par ligne sur téléphone, 3 sur tablette, 6 à partir de 900 px ; numéro au-dessus du texte sous 375 px). `js/guide.js` : les images apparaissent en descendant (classes `.ap`/`.vu` de l'accueil), sauf avec « Réduire les animations ». Bumper aussi les `?v=` de `guide.html` quand `css/style.css` ou `js/guide.js` change.
+
+## Caisse des congés payés du BTP Antilles-Guyane (29/12/2026, M79)
+- Dossier de réponse, étape « Si vous êtes retenu » : pièce facultative `conges` (certificat, lien congesbtp-ag.fr), dans `creer_dossier` (dossiers créés depuis le 29/12/2026 ; les anciens ne sont pas modifiés). Fiche salarié : rappel de compter cette cotisation dans le coût chargé.
+- N'afficher AUCUN taux (celui des Antilles-Guyane n'a pas été vérifié), pas de calcul de cotisation ni de paie, pas de logo de la caisse, pas de partenariat laissé entendre.
+- Idées proposées, pas encore décidées : dossier « Mes attestations » avec rappel avant la date de fin (après l'ouverture), congés et absences des salariés (si des artisans le demandent).

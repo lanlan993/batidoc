@@ -28,7 +28,7 @@ async function lireDossier(c){
 var DSO=null,ETD=["Candidature","Offre","Dépôt","Si vous êtes retenu"],ETA=["Présentez votre entreprise","Vos prix et votre méthode","Envoyez votre offre à temps","À préparer seulement si vous gagnez"];
 function nomEt(c){return String(c||"").replace(/^\d+\.\s*/,"")}
 function rangEt(c){var i=ETD.indexOf(nomEt(c));return i<0?9:i}
-function lienPiece(p){var u=p.url_aide||"";return okurl(u)?'<a class="ds-l" href="'+esc(u)+'" target="_blank" rel="noopener">'+(p.code=="urssaf"?"Aller sur urssaf.fr":p.code=="fisc"?"Aller sur impots.gouv.fr":"Formulaire officiel")+' ↗</a>':""}
+function lienPiece(p){var u=p.url_aide||"";return okurl(u)?'<a class="ds-l" href="'+esc(u)+'" target="_blank" rel="noopener">'+(p.code=="urssaf"?"Aller sur urssaf.fr":p.code=="fisc"?"Aller sur impots.gouv.fr":p.code=="conges"?"Aller sur congesbtp-ag.fr":"Formulaire officiel")+' ↗</a>':""}
 // Dossier de l'acheteur (DCE) : lien lu dans l'avis BOAMP (marches.url_dce, url_depot). direct = page du marché, sinon accueil de la plateforme.
 function lienDce(m){var u=okurl(m.url_dce)?m.url_dce:okurl(m.url_depot)?m.url_depot:"",d=u&&u==m.url_dce&&/^https?:\/\/[^\/]+\/./.test(u),h=u.replace(/^https?:\/\/(www\.)?/,"").split(/[\/?#]/)[0];return{u:u,direct:!!d,hote:h}}
 function carteDce(m){var l=lienDce(m),av=okurl(m.url)?m.url:"";

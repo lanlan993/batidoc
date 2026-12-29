@@ -136,7 +136,8 @@ test('dossier de réponse : pièces, statut, notes, fichier, devis, suppression'
   await page.click('#m_tabs [data-ty="public"]'); await page.selectOption('#m_t', 'tous');
   await page.locator('#m_l [data-d]').first().click();
   await expect(page).toHaveURL(/#dossier$/);
-  await expect(page.locator('#d_c input[type=checkbox]')).toHaveCount(15);
+  await expect(page.locator('#d_c input[type=checkbox]')).toHaveCount(16);
+  await expect(page.locator('#d_c [data-et="Si vous êtes retenu"]')).toContainText('Certificat de congés payés du BTP');
   await expect(page.locator('#d_c .ds-dce > a')).toHaveAttribute('href', /^https?:/);
   await expect(page.locator('#d_c .ds-e')).toHaveCount(4);
   await expect(page.locator('#d_c .ds-e[open]')).toHaveCount(0);

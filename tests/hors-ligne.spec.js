@@ -1285,7 +1285,7 @@ test('dossier de réponse : étapes repliables, dépôt avant « si vous êtes r
   await page.goto('/#marches');
   await page.evaluate(() => {
     const P = (code, categorie, position, o) => ({ id: code, code, categorie, position, libelle: 'Pièce ' + code, aide: 'Aide ' + code, obligatoire: true, fait: false, ...o });
-    window.PIECES = [P('dc1', '1. Candidature', 0, { url_aide: 'https://www.economie.gouv.fr/x' }), P('kbis', '1. Candidature', 1, { obligatoire: false }), P('prix', '2. Offre', 2), P('urssaf', '3. Si vous êtes retenu', 3, { url_aide: 'https://www.urssaf.fr' }), P('depot', '4. Dépôt', 4, { fichier_path: 'a/b', fichier_nom: 'un-fichier-au-nom-vraiment-tres-long-pour-le-telephone.pdf' })];
+    window.PIECES = [P('dc1', '1. Candidature', 0, { url_aide: 'https://www.economie.gouv.fr/x' }), P('kbis', '1. Candidature', 1, { obligatoire: false }), P('prix', '2. Offre', 2), P('urssaf', '3. Si vous êtes retenu', 3, { url_aide: 'https://www.urssaf.fr' }), P('conges', '3. Si vous êtes retenu', 4, { obligatoire: false, url_aide: 'https://congesbtp-ag.fr/' }), P('depot', '4. Dépôt', 5, { fichier_path: 'a/b', fichier_nom: 'un-fichier-au-nom-vraiment-tres-long-pour-le-telephone.pdf' })];
     SB.from = () => { const q = { then: ok => ok({ data: null }) }; ['select', 'eq', 'update'].forEach(k => { q[k] = () => q; });
       q.maybeSingle = async () => ({ data: { id: 'd', statut: 'en_cours', marches: { titre: 'Rénovation de la mairie', acheteur: 'Commune', url: 'https://www.boamp.fr/x', url_dce: 'https://www.achatpublic.com/dce?id=1', url_depot: 'https://www.achatpublic.com', date_limite: new Date(Date.now() + 3 * 864e5 + 36e5).toISOString() }, dossier_pieces: PIECES } }); return q; };
     window.route = () => {}; // la fin du chargement ne doit pas remplacer la page simulée
@@ -1312,6 +1312,9 @@ test('dossier de réponse : étapes repliables, dépôt avant « si vous êtes r
   await expect(page.locator('#d_c details[open]')).toHaveCount(2);
   await expect(page.locator('#d_c [data-et="Dépôt"]')).toContainText('📎 un-fichier');
   await expect(page.locator('#d_c [data-et="Si vous êtes retenu"]')).toContainText('Aller sur urssaf.fr');
+  // Certificat congés payés : facultatif, il ne compte pas dans les pièces prêtes
+  await expect(page.locator('#d_c [data-et="Si vous êtes retenu"] a[href="https://congesbtp-ag.fr/"]')).toHaveText('Aller sur congesbtp-ag.fr ↗');
+  expect(await page.evaluate(() => formSalarie(null))).toContain('caisse des congés payés du BTP');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
