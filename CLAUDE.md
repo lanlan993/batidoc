@@ -188,3 +188,11 @@ Instagram @kazdom.fr (compte professionnel séparé du Compte Meta personnel, NE
 - Dossier de réponse, étape « Si vous êtes retenu » : pièce facultative `conges` (certificat, lien congesbtp-ag.fr), dans `creer_dossier` (dossiers créés depuis le 29/12/2026 ; les anciens ne sont pas modifiés). Fiche salarié : rappel de compter cette cotisation dans le coût chargé.
 - N'afficher AUCUN taux (celui des Antilles-Guyane n'a pas été vérifié), pas de calcul de cotisation ni de paie, pas de logo de la caisse, pas de partenariat laissé entendre.
 - Idées proposées, pas encore décidées : dossier « Mes attestations » avec rappel avant la date de fin (après l'ouverture), congés et absences des salariés (si des artisans le demandent).
+
+## Plan décidé avec l'utilisateur : passeport administratif, puis annuaire (29/12/2026)
+- Vient de son idée « BATILINK » (réseau de pros du BTP). Décision : PAS de deuxième site ni de deuxième marque, le meilleur va dans Kazdom. Déjà couvert : annonces de sous-traitance, messagerie, marchés publics, alertes.
+- Ordre : 1) janvier 2027, ouverture sans rien ajouter de gros ; 2) demander aux 3 artisans invités combien de fois par an on leur réclame leurs papiers ; 3) si la réponse est « souvent », faire le PASSEPORT ADMINISTRATIF (remplace l'idée « Mes attestations ») ; 4) vers 50 entreprises inscrites, ouvrir l'ANNUAIRE.
+- Passeport (formules Pro et Équipe proposées) : Kbis, vigilance URSSAF, assurances, congés payés du BTP, qualifications ; stockage privé, date de fin saisie ou confirmée par l'artisan, rappel avant la date de fin, partage par un lien qui expire et peut être annulé. Règles légales à revérifier sur les sites officiels avant d'écrire les textes.
+- Annuaire : chaque entreprise choisit d'y apparaître (jamais par défaut), aucune coordonnée publiée sans son accord.
+- Jamais de badge « vérifié » ou « certifié » : un papier déposé n'est pas une preuve d'authenticité.
+- Plus tard, non décidé : résumé des appels d'offres par IA, fournisseurs, avis, profils sponsorisés.
